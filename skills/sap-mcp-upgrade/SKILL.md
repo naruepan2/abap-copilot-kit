@@ -1,12 +1,11 @@
 ---
 name: sap-mcp-upgrade
 description: >-
-  User-invoked only: list the currently installed MCP/skill versions beside the
-  available versions with their evidence sources, then ask before upgrading any
-  one of them. Read-only detect by default; no install, config edit or restart
-  without explicit approval. Use when asked to check MCP updates, upgrade arc-1
-  or sap-ai-dev-toolkit, refresh installed skills, or inspect a newly installed
-  server's version.
+  User-invoked only: compare each mcp.json MCP server's local version with the
+  newest available version, list only new versions (not VS Code extensions),
+  then ask which MCP to update or whether to update all available. Skills are
+  reported separately. Read-only detect; no install, config edit or restart
+  without approval.
 disable-model-invocation: true
 ---
 
@@ -22,6 +21,9 @@ first; ask second; change nothing until the user answers.
   skills in the two user roots.
 - Does not own: VS Code extensions (a different discovery surface), SAP systems,
   credentials, hosts, users or connection names.
+- Upgrade candidates are MCP servers declared in `mcp.json` only. MCP servers
+  contributed by VS Code extensions update through their extension: list them as
+  Excluded, never as candidates or as part of "upgrade all".
 - Default mode is DETECT. APPLY happens only for items the user names.
 - Never auto-install, auto-pin, auto-restart or edit an installer-owned `SKILL.md`.
 
@@ -29,64 +31,108 @@ first; ask second; change nothing until the user answers.
 
 1. Read the source snapshot `docs/reference/mcp-server-sources.md`. It is a
    snapshot, not a registry — enumerate the live config again every run.
-2. Enumerate `mcp.json` servers. Classify each launch shape: pinned npm package,
-   unpinned `npx`/`github:` spec, hosted HTTP, or launcher script. Never guess a
-   repository from a server key or a tool name; an unknown source stays
-   `UNVERIFIED SOURCE`.
+2. Enumerate `mcp.json` servers (VS Code user config and, where relevant, the
+   Copilot CLI config). These are the only upgrade candidates. Classify each
+   launch shape: pinned npm package, unpinned `npx`/`github:` spec, hosted HTTP,
+   or launcher script. Never guess a repository from a server key or a tool name;
+   an unknown source stays `UNVERIFIED SOURCE`. Enumerate extension
+   `mcpServerDefinitionProviders` separately and carry them only into the
+   Excluded list, never into the candidate table.
 3. Enumerate skills from both roots (`~/.copilot/skills`, `~/.agents/skills`).
    Read only `name` and `description`; do not load whole skill bodies into
    context.
-4. For each pinned npm package: read the installed version from its installed
-   `package.json`, and the available version from the matching GitHub release or
-   npm registry. For an unpinned `npx` spec, "available" is the registry `latest`.
-   For a hosted service, report the upstream release but state that the deployed
+4. For every candidate, establish a **local version** first: installed
+   `package.json` for a pinned npm package, the resolved version in the local
+   npm/uv cache or the Copilot CLI config for an unpinned spec, or `NOT_LOCAL`
+   when no local copy exists. Then read the newest available version from the
+   matching GitHub release or registry (`latest`). A hosted service has no local
+   version to compare: report its upstream release but state that the deployed
    endpoint version was not queried.
-5. Group by resolved package identity. Two server entries backed by one package
-   are one candidate, not two.
-6. For every candidate record: key, launch class, source repository, installed
-   version, available version, upgrade method, evidence path and risk.
+5. Compare the two. A candidate goes into the checklist only when a newer
+   version is available, including an unpinned spec whose local version is older
+   or unknown (`NOT_LOCAL`): that is still a real upgrade to a known version.
+   Up-to-date, hosted-only and unverified-source candidates go into a separate
+   not-in-checklist list with a reason; never silently drop a failed check.
+6. Group by resolved package identity. Two server entries backed by one package
+   are one candidate, not two. For every candidate record: key, launch class,
+   source, local version, available version, upgrade method, evidence path, risk
+   and whether a newer version exists.
+
+Completion: every candidate is an `mcp.json` server; extension-provided servers
+appear only in the Excluded list; nothing was installed, pinned or restarted.
 
 ## 2. SHOW — mandatory before asking
 
-Present a table first. One row per candidate, with all of these columns:
+Present these tables first, in this order. **Only MCP servers from `mcp.json` are
+candidates.** Extension-provided servers go under Excluded, never in a checklist.
 
-| server / skill | current version | available version | source | evidence | upgrade method | status |
-|---|---|---|---|---|---|---|
+### Version checklist — new versions only (mcp.json servers outside extensions)
 
-Rules for the table:
+| check | MCP server (`mcp.json` key) | local version | new available | source | evidence | upgrade method | status | safe order |
+|---|---|---|---|---|---|---|---|---|
 
-- `source` is the repository or registry URL that was actually checked, not a
-  guessed one. An unknown source reads `UNVERIFIED SOURCE` with the reason.
+List **only** rows where `new available` is newer than `local version`, or where
+the local version is `NOT_LOCAL` and a version is available. Number `check` 1..N
+for every listed row; all of them are selectable in SELECT. One row per resolved
+package identity, not per server key.
+
+### Not in checklist — no new version or not comparable
+
+| MCP server (`mcp.json` key) | reason |
+|---|---|
+| (enumerate live) | `UP_TO_DATE` / `HOSTED_ONLY` / `UNVERIFIED_SOURCE` — say which and why |
+
+Every candidate not in the checklist appears here, so a missing version check
+stays visible instead of looking like an up-to-date server.
+
+### Skills — reported, never part of "upgrade all MCP"
+
+| skill | current | available | evidence | status |
+|---|---|---|---|---|
+
+### Excluded — provided by VS Code extensions
+
+| server | why excluded |
+|---|---|
+| (enumerate live from extension manifests) | updates with its extension; out of scope |
+
+Rules for the tables:
+
+- `source` is the repository or registry URL actually checked, not a guessed one.
+  Unknown source reads `UNVERIFIED SOURCE` with the reason.
 - `evidence` names where each version came from: installed `package.json` path,
   GitHub release page, npm registry metadata, or the hosted endpoint's own
   health/status response. Two versions need two evidence references.
-- `status` uses `UP_TO_DATE`, `UPDATE_AVAILABLE`, `UNPINNED`, `HOSTED_ONLY`,
-  `UNVERIFIED_SOURCE` or `SKIP` with a one-line reason.
+- `status` is `UPDATE_AVAILABLE` for every checklist row; the not-in-checklist
+  list carries `UP_TO_DATE`, `HOSTED_ONLY` or `UNVERIFIED_SOURCE` with a reason.
 - State the check date and that live `tools/list` is authoritative for the tool
   surface, not for package version.
 - Do not hide a failed or missing check. `UNVERIFIED` is a result, not a blank.
-- Do not recommend an order of upgrades here — that is the next step after the
-  user has seen the facts.
+- Compute the safety order as data; selection happens in SELECT.
 
-If the user asks only to check versions, stop after this table.
+If the user asks only to check versions, stop after these tables. If the
+checklist has no rows, report that no new MCP version is available and stop
+there — do not ask a scope question with nothing to select.
 
-## 3. SELECT — radio first, checkbox only when needed
+## 3. SELECT — one radio, then one checkbox
 
-Ask **one** radio question about scope:
+Ask **one** radio question. It covers MCP servers from the checklist only; skills
+and extension-provided servers are never in "upgrade all":
 
 ```text
-Upgrade scope:
- ○ (suggested) Selected only — tick exact rows next; safest, per-item rollback
- ○ Upgrade all available — every UPDATE_AVAILABLE row, in the auto safety order
- ○ No upgrade — stop after the SHOW table
+Which MCP would you like to update? (mcp.json servers only)
+ ○ (suggested) Select which MCP to update — tick exact checklist rows next
+ ○ Upgrade all available MCP servers — every checklist row, in safe order
+ ○ No upgrade — stop after the SHOW tables
 ```
 
-Suggested answer is `Selected only`: the table may contain grouped, unpinned or
-unverified rows, so a blanket "all" hides a decision. `Upgrade all` is reasonable
-only when every row is a clean, verified, independent `UPDATE_AVAILABLE`.
+Every checklist row is a selectable new version. Choosing `Select which MCP`
+lets the user update an exact subset; choosing `Upgrade all available MCP
+servers` applies the whole checklist. The two choices must both be offered.
 
 Compute the **safety order automatically**; do not ask the user to reorder it.
-Show it as data in the SHOW table, one reason per row:
+It is already recorded in the checklist's `safe order` column; the class reasons
+are:
 
 | safety class | order | reason |
 |---|---|---|
@@ -95,13 +141,15 @@ Show it as data in the SHOW table, one reason per row:
 | `mcp.json` edit (pinning) | last | affects restart; skipped if an earlier item fails |
 | hosted / UNVERIFIED / grouped | not in sequence | no local action, or no confirmed version |
 
-If the user chose `Selected only`, ask **one** follow-up checkbox with the exact
-`UPDATE_AVAILABLE` rows already listed in that order. Every option must state the
-command, old → new version, backup path, rollback command and restart need.
+If the user chose `Select which MCP`, ask **one** follow-up checkbox listing the
+checklist rows by `check` number and server key, in safe order. Every option must
+state the command, local → new version, backup path, rollback command and restart
+need. Currently unpinned rows offer pinning to the shown version; skill and
+extension-provided servers are absent from the checkbox.
 Selecting a `mcp.json` pin row **is** the approval for that config edit — the
 checkbox shows its backup and rollback, so do not ask a third question.
 
-`No upgrade` or a blank answer: stop. A "yes" to the SHOW table alone is not
+`No upgrade` or a blank answer: stop. A "yes" to the SHOW tables alone is not
 consent to apply.
 
 At most two questions total. Never ask the user to choose the order.
