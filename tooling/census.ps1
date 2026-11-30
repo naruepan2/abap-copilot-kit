@@ -201,6 +201,8 @@ function Get-SweepReason([string]$group, [string]$p) {
         # copy here is covered even though its name is not one of the inventory rows.
         if ($p -match '\.(ps1|js)$') { return 'installed tooling copy (mirror gate)' }
         if ($p -eq 'removed-on-purpose.json') { return 'installed tooling copy (mirror gate)' }
+        # Runtime state files (backups, audit logs, checkpoints) are runtime artifacts not tracked in inventory
+        if ($p -match '\.(json|jsonl|bak)($|-)') { return 'runtime state artifact (backup/audit/checkpoint)' }
         return $null
     }
     if ($group -eq 'backup') {

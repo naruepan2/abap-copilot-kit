@@ -196,6 +196,10 @@ These are not from the source tables above; they are carried forward so they are
 | Cross-harness ledger, graph server and T3 multi-writer | `PENDING` / not qualified | same |
 | `agents/abap-developer-by-pongg.agent.md` mojibake reported by git diff | `RESOLVED` | Bytes were verified `E2 80 94` (valid UTF-8 em dash) in working tree and live profile; the mojibake was a PowerShell pipe display artifact, not file corruption. The diff is a real tools-unpin plus Fast-path addition and is safe to commit. |
 | Content-level skill-version scan (compare installed `SKILL.md` + supporting files with upstream `main` and install-time commit; no install/edit) | `APPLIED` (`c36ff82`) — skill lives in `~/.agents/skills`, outside the repo | `~/.agents/skills/skill-version-scan/{SKILL.md,scan.ps1}`; trigger = caveman v4.2.0 re-check 2026-11-25; `sap-mcp-upgrade` still owns upgrades; no source row because no rule changed |
+| Confidence Score formula (w1-w4 weights) for UAT exit — replaces test pass rate with structural gates + assumption risk | `IDEA` | Extend `evidence-and-uat.md` + `validate_evidence_manifest.py`; trigger = real run where test pass rate unavailable but structural gates passed |
+| Spec Clarity Score threshold (70%, configurable) gate at Spec Intake | `IDEA` | Extend `auto-abap-delivery` step 2 + `validate_run.py`; trigger = real spec intake where score < 70% caused rework > 2hr |
+| Error-pattern library per RAP layer (YAML + confidence) for activation errors | `IDEA` | New `references/error-pattern-library.md` + Scribe Agent; trigger = real RAP activation error not in library caused >2hr debug |
+| 6-role team topology (Architect, Dev Classic, Dev RAP, Reviewer, Activation, Scribe) | `IDEA` | Extend `dynamic-agent-team.md` + `auto-abap-delivery` step 7; trigger = real T2 run where current topology caused bottleneck > 30min |
 
 ## How to maintain this register
 
