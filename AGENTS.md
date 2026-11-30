@@ -80,6 +80,6 @@ Pick an input tier first. It decides what you read, not what you answer.
 
 ## Never
 
-- Store a password, token, key, or credential in any file.
+- Store a password, token, key, or credential in any file. Never commit or push credential material to git — not in source, config, tests, examples, docs, or history. Use `@secret` indirection and the Windows Credential Manager instead; label any illustrative value as a placeholder, never a usable value. If a credential reaches the staging area or a commit, stop, do not push, report it, and let the owner decide the rewrite/rotation path.
 - Commit customer identifiers (SID, client, transport). `Projects/*` is gitignored.
 - State a guess as fact. Write `UNVERIFIED` and name the check instead.
