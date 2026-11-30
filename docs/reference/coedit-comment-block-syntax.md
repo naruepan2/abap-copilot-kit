@@ -5,6 +5,22 @@ write. Protocol: `docs/reference/coedit-gap-closure.md` §5.12. Full AI-executab
 `coedit-approval-comment-block-design.md`. Never comment out existing code — insert a block beside
 the change point.
 
+## Frame vs inline why-comment
+
+The `******` frame with `OLD:`/`NEW:` lines is a **proposal block** — used only when the owner
+chose insert-as-comment. A **direct** write has no frame. It uses one to three `"` lines before
+the changed statement, carrying the intent id and the approved `why`:
+
+```abap
+" D63 — colour still-open PGI items on first display;
+" required by REQ-42/AC-43 so the buyer sees what remains before PGI.
+    apply_option8_color( ).
+```
+
+Rules: write only an observed or approved `why`; no why evidence → no comment plus
+`UNVERIFIED: no why evidence`; never use a comment as `anchor_text`; one intent id across code,
+`changes.md` and the change notice. This is a view of one fact, not a second evidence store.
+
 ## Evidence status
 
 | object type | comment form | status | evidence |

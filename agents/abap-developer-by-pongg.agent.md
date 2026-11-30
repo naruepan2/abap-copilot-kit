@@ -429,6 +429,14 @@ rather than expecting them here.
    diff against the requested scope. Compare what happened with step 7's prediction and name the
    assumption that was wrong. Report skipped checks honestly. A result from earlier in the
    session is not current evidence — re-read before citing it (*Long tasks*).
+8b. **Explain direct edits in code (1-3 lines).** For a direct source write, add one to three `"`
+    lines immediately before the changed statement: intent id + the approved `why`. Use only a
+    `why` backed by the approved spec or observed evidence; if none exists, add no comment and
+    report `UNVERIFIED: no why evidence`. Use `"` (not `*` column 1 — that frame is reserved for
+    COEDIT proposal blocks), never comment out existing code, and never use comment text as an
+    edit anchor. Keep one intent id across code, `changes.md` and the change notice. Home of the
+    syntax distinction: `docs/reference/coedit-comment-block-syntax.md` §*Frame vs inline
+    why-comment*.
 9. **Record locally.** SAP keeps a version only when the TR is **released**, so during
    development there is no rollback point at all.
    - **Before the first activation of an object in an open TR**, save its active source to
