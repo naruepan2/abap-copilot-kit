@@ -20,6 +20,8 @@ Companion source depth follows the selected profile; it is part of source profil
 - `MAXIMUM`: every readable method body for in-scope companion classes, expanded until a verified terminal or explicit limitation.
 - `CUSTOM`: set companion source depth separately from other dimensions.
 
+**Read order for non-root classes (companion, helper, or test class).** Read the public contract or signatures first through whatever read tool the session exposes, then read only the method bodies a claim needs. Do not fetch whole-class source for a non-root class. Escalate to full source only when the signature list cannot identify the relevant methods, recording the reason and an evidence ID. Reading full source for a companion or test class does not upgrade its claims beyond the methods actually cited; a method-body claim without cited lines stays `INTERPRETATION`. This is a read-depth policy, not a tool-name requirement: use the read capabilities the current session actually exposes.
+
 A companion class listed in a diagram without method-body evidence is `INTERPRETATION` (or `NOT_COLLECTED` when unreadable), never `OBSERVED` at behavior level.
 
 ## Document detail levels (derived, not separately selectable)
