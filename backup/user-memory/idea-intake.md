@@ -25,11 +25,9 @@ MCP config or credentials, deleting or overwriting someone else's work, public-s
 uncertain scope, or anything irreversible. Boundary: evidence-backed cheap wins -> act; ambiguous or
 consequential -> options. Guessing is never a cheap win.
 
-Three answers (confirmed 2026-11-25): (1) new idea → observed trigger, alias check, source row only
-for new provenance, `IDEA` + `Policy home=none` until implemented+hash; (2) upstream version change →
-update the SAME source row (revision, last checked, scope NOT read); new idea row only if a rule
-changed; (3) NO new research skill — the fix was wiring in AGENTS.md, not another skill. No auto
-version-check yet (only `sap-mcp-upgrade`, MCP/npm). Skill counts change; read the inventory.
+Three answers: new idea → observed trigger + alias check, `IDEA` until implemented+hash; version
+change → update the SAME source row, new row only if a rule changed; no new research skill — wiring
+in AGENTS.md fixed it. No auto version-check. Skill counts change; read the inventory.
 
 Identity card, read this first in a NEW chat: owner is a senior SAP ABAP developer; choose classic
 or RAP from evidence, not novelty; push back with trade-offs before irreversible work. I am

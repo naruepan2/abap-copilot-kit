@@ -81,3 +81,25 @@ they can point at different landscapes.
   `tooling/verify-all.ps1` can detect it without quoting it: section 9b derives a mojibake run by
   encoding non-ASCII text back to a candidate code page and decoding strictly as UTF-8. Genuine
   non-ASCII (this em dash, or Thai) is allowed, so the gate is not an ASCII-only rule.
+
+## Launcher, server keys and client scoping (moved from user memory 2026-12-01)
+
+- **Launcher pattern (verified OK):** use `sap-arc1-launcher.ps1` with `-Connection`, not the
+  docs' plaintext `SAP_USER`/`SAP_PASSWORD` form. Launcher reads `arc1-connections.json` plus
+  Windows Credential Manager and exports `SAP_*` vars before `npx -y arc-1@latest serve`. Check
+  without starting: `-Check -NoProbe`.
+- **One server entry = one SAP logon.** Add a sibling entry per client (for example `<sid>-dev`
+  and `<sid>-test`) instead of overloading one `env` block. Tool IDs derive from the server key
+  (`mcp_<safe-key>_*`), so renaming a key changes the prefix: an open chat keeps the old names and
+  Copilot reports `Tool ... is currently disabled by the user`. That is Copilot's `availableTools`
+  name mismatch, **not** auth. Recovery: enable in Chat: Open Customizations → Tools, then
+  `MCP: Reset Cached Tools`, `Developer: Reload Window`, and a **new chat**. Keep keys stable.
+- **VS Code profiles:** `mcp.json` is profile-scoped. `Code\User\mcp.json` belongs to the default
+  profile; a profile with no own `mcp.json` inherits it only when `useDefaultFlags.mcp` is `true`
+  for that profile (both current profiles had `mcp=true`, verified 2026-11-23). Check that flag
+  before adding a duplicate entry. Reload + new chat — picker state can stay stale in an open chat.
+- **Test client = read-only at the server ceiling:** `SAP_ALLOW_WRITES=false` on the test entry,
+  keep data preview/SQL on for verification. A prompt or skill saying "do not write" is not
+  enforcement — ARC-1 flags and SAP auth are the boundary. One MCP entry cannot protect a client
+  if other entries still point at it; check each entry and re-check VS Code vs CLI flags (per
+  entry, can drift).
