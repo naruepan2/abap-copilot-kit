@@ -32,6 +32,7 @@ text that has to stay identical in three places already.
 | v0.13.3 | 2026-11-25 | One register status cell corrected from a verified commit hash | `49d0946` |
 | v0.13.4 | 2026-11-25 | Model-change handoff note and pingpong-partner alias | `3cbb627` |
 | v0.13.5 | 2026-11-25 | Pingpong skills, scan fixes, identity card and FRIDAY alias | `2cfbe30` |
+| v0.13.6 | 2026-12-01 | Read-back validator and lean always-on surface | `57c358a` |
 
 `verify-all.ps1` section 9f checks that every tag has a row and every row names a real tag.
 Add the new row in the same commit as the release notes, before creating the tag. Do not rewrite
