@@ -4,11 +4,20 @@ Controls the *presentation* of a Technical Specification. It never relaxes canon
 
 ## One content source, many renditions
 
-The Markdown artifact is the single authored source of the analysis. Word, Word-ready, and any future HTML rendition are **derived** from it: change the Markdown, re-derive the rest. Do not hand-author a second version of the content in another format, because two authored copies drift and the drift is invisible in review. When a rendition cannot carry some content (for example Mermaid in Word), state the degradation explicitly in the deliverable; do not delete the content and do not invent a replacement.
+The Markdown artifact is the single authored source of the analysis. Word, Word-ready, and any future HTML rendition are **derived** from it: change the Markdown, re-derive the rest. Never embed workflow or approval state (for example "not yet approved") as hard-coded prose in a generated artifact — describe the artifact's actual state (for example "embedded as static SVG; no library loaded"); a later owner decision otherwise turns the text false. Do not hand-author a second version of the content in another format, because two authored copies drift and the drift is invisible in review. When a rendition cannot carry some content (for example Mermaid in Word), state the degradation explicitly in the deliverable; do not delete the content and do not invent a replacement.
+
+**Derive the HTML shell, do not write it.** Copy the canonical prefix (head + header + aside + layout) and the `<script id="shell-js">` suffix from `templates/samples/technical-specification-sample.html` verbatim; regenerate only the article bodies. Marker-by-marker copying is not enough: a delivered HTML must have four panels (`data-doc` × `data-lang`), a complete `<style id="shell-style">` block, and working toggles, verified in a real browser. **TH-only or EN-only exception:** when a single-language HTML would blank its only panel on `langToggle`, hide that toggle with CSS (`display:none`) and record the reason in Document Control; do not remove the canonical shell. This prevents the recurrence seen in both 2026-11-30 RE tests (hand-written shell; regex `<style>` missing the id-qualified tag).
+
+### Deliverable scope by chosen format
+The format selected in preflight Q5 is what the user receives. When `HTML` is selected — including `EN+TH` — the deliverable is **one** `.html` file only; do not place the derived `.md` build sources next to it as reader-facing artifacts. Keep those build sources under a clearly named `_build/` subdirectory (or delete them only with explicit approval) so the rendition can be re-derived. The HTML must use the canonical sample shell: four switchable panels (`ts-th`, `prd-th`, `ts-en`, `prd-en`), `langToggle`, `shell-js`, and heading IDs that the TOC builder can address; Mermaid is embedded as static SVG when the owner approved static embedding. The minimum shell also includes the hamburger button (`navToggle`), a `.scrim` overlay, and a single sidebar state on `<html data-sidebar="open|closed">` with `setSidebar` / `resetSidebar`, breakpoint reset, click-outside close, and close-on-TOC on mobile. Declare every DOM element the JS references before using it — a missing `var side = document.getElementById('sidePanel')` is a runtime `ReferenceError` that a syntax check will not catch. Never claim an HTML deliverable is complete with a missing language toggle, missing hamburger, missing TOC or an unwired panel. Keep theme (`id="theme"`), Quick Word export (`id="exportWord"`) and print (`id="print"`) buttons from the canonical sample; label the Word export honestly as text-and-tables-only when diagrams/styling are omitted. Use one breakpoint value in CSS and JS (`max-width:48rem`); sweep narrow, mid and wide viewports so the scrim never covers content. Set `history.scrollRestoration = 'manual'` so a reload cannot restore a scroll offset that hides the title behind the fixed shell. When an HTML CSS or JS edit is required, prefer re-deriving from the build source over editing the rendered file; if a direct patch is unavoidable, validate the CSSOM (no dropped declarations, no missing semicolons) and re-run the full browser check afterwards.
 
 ## Writing files
 
 Write deliverable content with a file-writing tool, not through a shell heredoc, `cat >`, `echo >`, or an inline script. Long and non-ASCII text (Thai, CJK, box-drawing, quotes) breaks shell quoting, and every failed retry re-emits the whole document. Create the file in one write, then read it back to verify the content survived intact.
+
+For static SVG Mermaid, prefix every internal id and every `#id` selector in the SVG `<style>` block per panel/language (for example `ts-th-dependency-*`, `prd-en-user-flow-*`); renaming only the `id=` attribute leaves stale selectors that corrupt node styling. After rebuild assert the bare id count is zero (`bare_id=0`) and each panel prefix appears.
+
+When a rendition is generated by a PowerShell 5.1 script, check the script's encoding before running it: PowerShell 5.1 reads a BOM-less `.ps1` as ANSI, so Thai literals in here-strings become mojibake while content read from `.md` with `[IO.File]::ReadAllText(path, [Text.Encoding]::UTF8)` stays correct. Inspect `[IO.File]::ReadAllBytes($script)[0..2]`; save with a UTF-8 BOM if bytes `239,187,191` are absent, and write the output with `UTF8Encoding($false)`. After generating HTML, reopen it and assert that known Thai literals are intact and mojibake patterns are absent.
 
 ## Output format choices
 
@@ -45,6 +54,8 @@ pandoc "<SPEC>.md" -o "<SPEC>.docx" --reference-doc="<REFERENCE>.docx" --toc --t
 ```
 
 `--reference-doc` carries fonts, styles, and margins. Without it, pandoc's default styling usually renders Thai text poorly.
+
+Mermaid v11 renders node labels inside `<foreignObject><div class="nodeLabel">`; with the default `white-space:break-spaces; max-width:200px; width:200px`, long object names wrap into 2–3 lines inside a 24px-high foreignObject and are clipped. After embedding static SVG, normalise those label divs to `white-space:nowrap; max-width:none; width:auto` (or render with `htmlLabels:false` / a label-safe config) and verify in the browser that every `.nodeLabel` is single-line. A graph with the right node count but clipped names is a defect, not a pass.
 
 For the HTML sample's browser export, the button must promise a genuine `.docx` but its tooltip must state the limits: text, headings and tables only — no TOC field, page numbers, images or brand styles. Use the script or pandoc path when that fidelity is required. Never relabel it as `.doc`, and never claim it carries the reference template's full styling.
 
@@ -83,6 +94,22 @@ Word does not render Mermaid. Choose one and state which was used:
 2. Keep the Mermaid block as a labelled source block and tell the reader it must be rendered separately.
 
 Always keep a short caption naming the branch/domain the diagram covers and its relationship kinds. A diagram that cannot be rendered still belongs in the dependency/path registries; the picture is never the evidence.
+
+## Mermaid in HTML renditions
+
+An HTML deliverable is not complete with a raw `<pre class="mermaid">` block. Either render each diagram to static SVG and embed it in `<figure class="mermaid-static">`, or load a pinned, explicitly identified Mermaid library and render it at runtime — never an unpinned CDN by default. Keep the Mermaid source in a labelled `<details>` block so the diagram stays inspectable and diffable.
+
+Order of work:
+1. Render the diagram to SVG with an authorized local renderer and save the SVG under `_build/`.
+2. Embed the SVG in each language panel. When panels share one SVG, its internal id must be unique per panel: replace every occurrence of the SVG's internal id, including all selectors inside its inline `<style>`, with a panel prefix (for example `wsgraph` → `th-wsgraph` and `en-wsgraph`). Renaming only `id="..."` leaves stale selectors and produces unreadable dark-filled nodes.
+3. Verify in the generated HTML: `<svg>` count equals the number of embedded diagrams, no bare source id remains, and Mermaid fences appear only inside the labelled details block.
+4. Open the HTML over localhost HTTP and confirm the graph visually. A raw Mermaid block that was never rendered is `NOT_COLLECTED` as a graph, not a pass.
+
+```powershell
+python -m http.server <port> --bind 127.0.0.1 --directory <project-folder>
+```
+
+Then open `http://127.0.0.1:<port>/<file>.html`. The integrated browser's `file://` error `403 Forbidden — File does not reside within a trusted folder` is an environment restriction, not an artifact failure; do not edit the HTML because of it.
 
 ## Fonts for Thai output
 

@@ -4,20 +4,21 @@ Resolve the decisions below from the request and available context first. Infer 
 
 Ask only about decisions that remain ambiguous, cannot be safely discovered, and materially affect scope or writes. Collect every missing decision into one batch of questions; do not ask in repeated rounds, and do not ask a question the request already answered.
 
-## Q1. What should be produced?
-Ask only if the request does not make the deliverable clear.
-1. `TECHNICAL_SPECIFICATION`: one approved file built from the selected template; include root-appropriate architecture/processing, full-name graphs when useful, outputs, evidence, limits, risks, tests, and applicable appendices.
-2. `CHAT_ANALYSIS`: provide the analysis in chat only; create no file. Keep evidence, full canonical names, scope, limitations, and completion status visible in the response.
-3. `BOTH`: produce the Technical Specification and provide a concise chat summary. Do not redo or materially shorten the analysis in the summary; point to the file for detail.
+## Q1. Delivery presentation (mode)
+Ask only if the request does not make the presentation clear. This question decides *how the result is delivered*, not which document is written — that is Q1b. The three values below are stable internal enum values; when asking the user, show the friendly label followed by the enum in parentheses.
+1. **Write artifacts** (`TECHNICAL_SPECIFICATION`): write the document set explicitly chosen in Q1b (`TS_ONLY`, `PRD_ONLY` or `TS_PRD`) from the selected template; include root-appropriate architecture/processing, full-name graphs when useful, outputs, evidence, limits, risks, tests, and applicable appendices.
+2. **Chat only** (`CHAT_ANALYSIS`): provide the analysis in chat only; create no file and record `CHAT_ONLY` in Q1b without asking. Keep evidence, full canonical names, scope, limitations, and completion status visible in the response.
+3. **Write + chat summary** (`BOTH`): write the document set chosen in Q1b and provide a concise chat summary. Do not redo or materially shorten the analysis in the summary; point to the file(s) for detail.
 
-All three modes use the same discovery, evidence, and interpretation workflow. Only presentation and artifact-specific validation differ. If the user's request explicitly says “chat only” or “no file,” select `CHAT_ANALYSIS` without asking again. If it explicitly requests a specification file, select `TECHNICAL_SPECIFICATION` unless it also asks for a chat summary.
+All three modes use the same discovery, evidence, and interpretation workflow. Only presentation and artifact-specific validation differ. If the user's request explicitly says “chat only” or “no file,” select `CHAT_ANALYSIS` without asking again. If it explicitly requests a file/artifact, select `TECHNICAL_SPECIFICATION` (or `BOTH` when a chat summary is requested); the exact document set still comes from Q1b.
 
 ## Q1b. After the reverse engineering: which document(s)?
-Ask this only when the request has not settled it, and collect it with Q1/Q3/Q5/Q6 in one batch. Offer:
-1. `TS_ONLY` — **default** — Technical Specification only.
-2. `PRD_ONLY` — Product Requirement Document only; an explicit PRD request is required.
-3. `TS_PRD` — both documents, derived from one analysis and one evidence model; available only after an explicit PRD request, never a default.
+Always include the document-set question in the preflight batch for file modes; ask it with Q1/Q3/Q5/Q6, not in a later round. Offer `TS_ONLY` as the recommended default, but never substitute it silently: the user must explicitly choose among the four options below. A silent `TS_ONLY` is a preflight defect even when the request never mentioned a PRD.
+1. `TS_ONLY` — **recommended default** — Technical Specification only.
+2. `PRD_ONLY` — Product Requirement Document only.
+3. `TS_PRD` — both documents, derived from one analysis and one evidence model.
 4. `CHAT_ONLY` — no documents (equivalent to Q1 `CHAT_ANALYSIS`).
+In chat-only mode skip this question and record `CHAT_ONLY`.
 
 When both are selected, the PRD describes as-is capability unless direct business evidence exists for intent, persona, KPI, vision, or priority (`prd-and-architecture-modules.md`). Never author plausible business content to fill a PRD. A PRD-only request still runs the same read-only discovery; it does not relax evidence rules.
 
@@ -31,10 +32,12 @@ This is optional. If the user asks for broad/deep/reverse-engineer analysis with
    - Source profile: `DEEP`
    - Document detail: `DETAILED`
 2. `COMPREHENSIVE`, recommended for routine deep reverse engineering: every in-scope root dependency path from a supplied artifact, every relevant custom dependency/call/SQL branch, critical standard continuations, material companions, detailed history, and exhaustive selected deliverable. A supplied artifact's structural occurrences are reconciled in full at every intensity; intensity controls additional source-reading depth, not whether exported rows/paths are silently omitted.
+   - Boundary in plain terms: cover all in-scope custom CDS and the readable wrappers encountered; **systematic recursion into standard-only chains is `MAXIMUM` only**. A custom application is complete here; a standard VDM graph is not claimed complete.
    - Depth: `TO_DATABASE_TABLE_MAXIMUM`
    - Breadth: all relevant custom dependency/call/SQL branches
    - Source profile: `EXTENDED`
    - Document detail: `EXHAUSTIVE`
+Companion class source depth is part of the profile in `document-detail-level.md`: `FOCUSED` reads signatures plus critical-path method bodies, `COMPREHENSIVE` reads method bodies for classes in the diagram/call chain, `MAXIMUM` reads every readable method body to terminal. `CUSTOM` sets it separately. Do not add a separate preflight question for this dimension.
 3. `MAXIMUM`: every supported active dependency path for the selected object kind, including all readable standard wrappers, to physical/valid terminals or explicit limitations; maximum source reading and native reconciliation. Highest time/context cost.
    - Depth: `TO_DATABASE_TABLE_MAXIMUM`
    - Breadth: all reachable in-scope dependency/call/SQL branches
@@ -44,8 +47,10 @@ This is optional. If the user asks for broad/deep/reverse-engineer analysis with
 
 For CDS roots, maximum breadth includes active FROM/JOIN/set-operation/table-function/AMDP and materialized-association paths. It excludes unused, text-only, value-help-only, and navigation-only associations from the SQL denominator. For non-CDS roots, apply the equivalent breadth to relevant calls, exposure, enhancement, and data-dependency relations without treating those as SQL edges. `TO_DATABASE_TABLE_MAXIMUM` is a CDS/SQL depth label only; translate it into the applicable terminal/boundary criterion for other object kinds and say so in the plan.
 
+**Record both `intensity_requested` (what the owner asked for) and `intensity_achieved` (what the evidence supports).** If they differ, state the reason in Document Control and label the run by the achieved profile — never silently promote the requested label. Changing an intensity label mid-task is not a resolution: reopen Q2, re-check provider capability, and record the new decision. A bounded stop with pending paths is not `MAXIMUM`; report the partial scope plus a resume point.
+
 ## Q3. Which template governs the document structure?
-File modes only. Resolve without asking when the request names a template, supplies one, or explicitly keeps the default.
+File modes only. Resolve without asking when the request names a template, supplies one, or explicitly keeps the default. When asking, allow a freeform answer (`allowFreeformInput: true` in the VS Code questions tool): options 2–4 are examples, not a closed enum. A user-typed path, attachment name, or pasted structure is valid input and must be checked for readability before use.
 1. **Canonical default** — `templates/technical-specification.md` of this skill.
 2. **Another file under `templates/`** — the file the user names.
 3. **A user-supplied template** — a path, an attachment, or pasted structure.
@@ -61,7 +66,7 @@ Record the template identity and provenance (path, or `USER_SUPPLIED`/`PASTED`, 
 Infer from the request language when clear. Ask only when it is genuinely ambiguous, or when a bilingual deliverable was requested without saying which language leads.
 1. `EN` — English prose.
 2. `TH` — Thai prose, following `thai-output-rules.md`.
-3. `EN+TH` — two files, validated separately, carrying identical facts, counts, evidence, and statuses.
+3. `EN+TH` — two separately validated authored files for Markdown-family outputs, carrying identical facts, counts, evidence, and statuses. With `HTML`, `EN+TH` is one combined `.html` with `data-lang` panels per language; the authored `.md` files remain separate sources.
 
 SAP identifiers, code, status labels, and evidence classes keep their original form in every language. For `EN+TH`, confirm filenames that distinguish each language.
 
@@ -74,7 +79,7 @@ File modes only. Default to `MARKDOWN` with one file per selected document when 
 | `MARKDOWN` | `TS_PRD` | two `.md` files (TS + PRD), validated separately |
 | `MARKDOWN_WORD_READY` | as above | same count, Word-safe syntax in each |
 | `DOCX` | as above | same count, only after converter verification |
-| `HTML` | `TS_ONLY`, `PRD_ONLY`, or `TS_PRD` | **one** `.html` containing both selected documents as switchable panels (`data-doc="ts|prd"`), plus one shared evidence model; never one HTML per document |
+| `HTML` | `TS_ONLY`, `PRD_ONLY`, or `TS_PRD` | **one** `.html` only — the sole reader-facing deliverable. Switchable panels (`data-doc="ts|prd"`, `data-lang="th|en"`), one shared evidence model, canonical sample shell with `langToggle`/`shell-js`; never one HTML per document and never ship the `.md` build sources beside it |
 
 Apply `output-packaging.md` for syntax constraints, font choice, converter verification, and Mermaid handling. `HTML` is a derived rendition of the same analysis; it never becomes a second authored source and never changes evidence classification. Never promise `DOCX` before verifying the converter. If it is unavailable, report that plainly and offer `MARKDOWN_WORD_READY` plus the conversion command instead of substituting silently.
 
@@ -91,7 +96,7 @@ This is an internal evidence inventory, not a question for the user. Check curre
 ## Q6. Confirm file destination and existing-file handling
 File modes only. Do not create or save a file until the user has either specified or explicitly approved **all three**: (a) destination directory, (b) exact filename, and (c) what to do if that exact file already exists. A suggested name/path is only a proposal; it is not consent. Do not infer the destination from the current working directory, editor file, previous deliverables, desktop, or a remembered path unless the user explicitly established that location as the default for this task or session.
 
-If any of the three decisions is missing or ambiguous, ask one concise preflight question before writing. Present the exact proposed directory, filename(s), full path(s), and resulting file count, plus one of: create only if absent / overwrite / create versioned copy / choose another path / switch to chat-only. If existence cannot be safely checked, say so and do not claim that the path is new or safe to overwrite. Ask nothing about file paths in `CHAT_ONLY`/`CHAT_ANALYSIS` mode. For `EN+TH`, confirm all paths; for `HTML`, list the single combined path.
+If any of the three decisions is missing or ambiguous, ask one concise preflight question before writing. Present the exact proposed directory, filename(s), full path(s), and resulting file count, plus one of: create only if absent / overwrite / create versioned copy / choose another path / switch to chat-only. Allow a freeform answer (`allowFreeformInput: true` in the VS Code questions tool): the user may type a different directory, filename, or overwrite policy than the offered options. A typed path is consent only for what it states; re-check existence and validate all three decisions before writing. If existence cannot be safely checked, say so and do not claim that the path is new or safe to overwrite. Ask nothing about file paths in `CHAT_ONLY`/`CHAT_ANALYSIS` mode. For `EN+TH`, confirm all paths; for `HTML`, list the single combined path.
 
 Suggested filenames, only when useful and clearly labelled as proposals: `<ROOT>_Technical_Specification.md`, `<ROOT>_Product_Requirement_Document.md`, `<ROOT>_Documentation.html` (single combined HTML). For bilingual Markdown add `_EN`/`_TH`. A suggestion does not set or imply a directory, overwrite policy, or approval. Adjust the extension to the chosen format.
 

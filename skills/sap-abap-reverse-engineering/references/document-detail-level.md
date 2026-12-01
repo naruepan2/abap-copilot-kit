@@ -11,6 +11,15 @@
 | `MAXIMUM` | `TO_DATABASE_TABLE_MAXIMUM` | all reachable in-scope branches, including readable standard wrappers | `EXTENDED` | `EXHAUSTIVE` |
 | `CUSTOM` | user-set per dimension | user-set | user-set | user-set |
 
+Companion source depth follows the selected profile; it is part of source profile, not a separate preflight question:
+
+- `FOCUSED`: public signatures plus method bodies only for methods cited on critical paths.
+- `COMPREHENSIVE`: public signatures plus method bodies for companion classes shown in the dependency diagram, exposure chain or call chain; each method-body claim needs line evidence.
+- `MAXIMUM`: every readable method body for in-scope companion classes, expanded until a verified terminal or explicit limitation.
+- `CUSTOM`: set companion source depth separately from other dimensions.
+
+A companion class listed in a diagram without method-body evidence is `INTERPRETATION` (or `NOT_COLLECTED` when unreadable), never `OBSERVED` at behavior level.
+
 ## Document detail levels (derived, not separately selectable)
 
 - `DETAILED`: root-appropriate dependency/call structure, joins and set operations when applicable, filters, calculations, field groups, configuration, authorization, edge cases, and tests.

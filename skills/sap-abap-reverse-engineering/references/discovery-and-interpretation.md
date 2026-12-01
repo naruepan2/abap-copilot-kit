@@ -6,6 +6,7 @@ Use this format- and object-agnostic contract for every root object. The Depende
 - Take the exact root identifier, destination/client, scope, delivery mode, and safety limits from the prompt or already-confirmed session context when available.
 - Discover object type, package, source, dependencies, and material companions with authorized safe reads where available. Do not ask the user to enumerate facts that can be discovered safely.
 - Inventory explicit attachments and workspace paths before asking whether evidence exists. Treat an available dependency artifact as input evidence.
+- When the root identifier looks like a scenario or ID (`<prefix><digits>` or bare digits), search the exact name and wildcard forms `*<digits>*` / `*<prefix>*<digits>*` in the same read wave. An exact-name miss is not evidence that the root is absent; record `Expected but Missing` only after at least two bounded wildcard probes.
 - Ask only for missing information that cannot be safely discovered and blocks the next step, such as an unconfirmed target system. Bundle necessary questions once.
 - Respect `TECHNICAL_SPECIFICATION`, `CHAT_ANALYSIS`, or `BOTH`: investigation and evidence standards remain the same; chat-only creates no file.
 
@@ -25,12 +26,17 @@ A supplied export is a baseline for its declared root/scope/version, not proof o
 
 Deduplicate source reads by verified canonical object/version, but never deduplicate distinct occurrences, paths, or native metrics. Keep `occurrence_count`, `unique_object_count`, `source_read_count`, and `selected_scope_count` separate. Record whether the root is included in each count.
 
+**DDLS source-read key:** `DDDDLSRC.DDLNAME` is stored uppercase. Apply `UPPER()` to the query key only; keep the name returned by the provider as the canonical object name — an uppercased query key is never presented as the canonical name. A mixed-case `IN` query against this column returns no rows and is not evidence that the source is missing.
+
+**Physical DDIC terminal before close:** when a dependency resolves to a table-like name, check `DD02L` (`TABCLASS`, `AS4LOCAL`) and `TADIR` (`OBJECT`) through an authorized read before declaring it unresolved. An active `TABL`/`VIEW` is a `PHYSICAL_TERMINAL`; a `DDLS` name continues to source read; neither found is `PARSER_LIMITATION` or `PROVIDER_LIMITED` with an evidence ID. The close-status vocabulary stays in `completion-and-acceptance.md`.
+
 ## 4. Discover by object kind and relationship
 Choose analysis based on the verified root type. Do not assume every dependency graph is a CDS SQL graph.
 - **CDS/DDLS:** trace active `FROM`, joins, set operations, table functions, AMDP/USING dependencies, and materialized associations. Distinguish SQL-producing associations from navigation, text, value-help, and metadata-only associations.
 - **ABAP program/class/function:** identify public entry points and relevant call chains, SQL reads/writes (describe writes as source behavior only; do not execute them), dynamic calls, enhancements/BAdIs, exceptions, and output construction. Mark dynamic or external targets that cannot be resolved.
 - **RAP/service:** trace service binding/definition, projection, behavior definition, handler implementation, actions/determinations/validations, authorization, and backing entities as applicable. Separate exposure edges from implementation and data-dependency edges.
 - **DDIC/configuration/other object:** follow its actual structural or usage relations and document the provider's relation semantics; do not force SQL lineage onto a non-SQL object.
+- **Workflow/framework-generated CDS or AMDP:** after tracing the generated SQL/AMDP stack, search the root's package for companion classes using patterns containing the scenario number and workflow-related terms; read at least class definitions and method signatures. Keep `OBSERVED` class behavior separate from `HYPOTHESIS` class-to-scenario binding; without a workflow definition or binding metadata, do not claim that a class belongs to the scenario.
 
 For common user descriptions, consult `object-type-strategies.md` for candidate mappings and analysis focus. Verify identity/type and probe available authorized read operations before drawing conclusions; the reference describes strategies, not guaranteed provider support. If a mapping is ambiguous, absent, or unreadable, continue through the generic object-kind rules and queue/state workflow, recording evidence and any limitation rather than silently skipping the object. This guidance adds no user preflight question.
 

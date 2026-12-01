@@ -247,8 +247,9 @@ check(".agents/word/brand.docx" in preflight and "Q5b" in preflight,
 skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
 modules = (ROOT / "references" / "prd-and-architecture-modules.md").read_text(encoding="utf-8")
 schema_text = SCHEMA.read_text(encoding="utf-8") if SCHEMA.exists() else ""
-check("`TS_ONLY` — **default**" in preflight and "`TS_PRD` — **default**" not in preflight,
-      "PRD default conflict: TS_ONLY must be the default, PRD opt-in")
+check(("`TS_ONLY` — **default**" in preflight or "`TS_ONLY` — **recommended default**" in preflight)
+      and "`TS_PRD` — **default**" not in preflight,
+      "PRD default conflict: TS_ONLY must be the recommended default, PRD opt-in")
 check("per selected document" in skill and "each written artifact" in skill,
       "workflow does not produce/validate each selected document")
 check("HTML" in schema_text and "`DOCX`, or `HTML`" in skill and "`HTML`" in packaging,
@@ -280,6 +281,27 @@ if agent_file.exists():
           "scalable-analysis.md does not record the JSONL-over-Markdown/SQLite rationale")
 else:
     notes.append("custom agent file not found; mode/intensity mapping check skipped")
+
+# --- optional delivered HTML check -----------------------------------------
+# Usage: python validate_template_kit.py [delivered.html]
+# Default invocation is unchanged. For a delivered HTML, assert the four-panel
+# contract and the shell marker set that the sample itself carries. Pass/fail
+# here is structural only; a real browser click test is still required.
+if len(sys.argv) > 1:
+    delivered = Path(sys.argv[1])
+    if not delivered.exists():
+        failures.append(f"delivered HTML not found: {delivered}")
+    else:
+        delivered_html = delivered.read_text(encoding="utf-8")
+        delivered_panels = re.findall(
+            r'<article class="[^"]*doc[^"]*"[^>]*data-doc="(ts|prd)"[^>]*data-lang="(th|en)"[^>]*>',
+            delivered_html)
+        check(sorted(delivered_panels) == sorted([("ts", "th"), ("prd", "th"), ("ts", "en"), ("prd", "en")]),
+              f"delivered HTML expected four panels, got {delivered_panels}")
+        for token in ('<style id="shell-style">', 'id="shell-js"', 'id="langToggle"',
+                      'id="navToggle"', 'class="scrim"', 'data-sidebar="closed"'):
+            check(token in delivered_html, f"delivered HTML missing shell marker: {token}")
+        notes.append(f"delivered HTML checked structurally: {delivered.name}")
 
 # --- report ----------------------------------------------------------------
 if failures:
