@@ -1989,12 +1989,27 @@
               <code>KNA1</code>, <code>PRCD_ELEMENTS</code>).
             </p>
             <h3>4.2 Dependency graph</h3>
-            <pre class="mermaid">flowchart TD
+            <!-- Mermaid rule: render to static SVG before delivery; keep the source in a
+                 collapsible ledger. Prefix EVERY internal id and url(#id) per panel
+                 (example: en-ts-demo-graph-*) so multi-panel HTML has zero duplicate ids.
+                 Mermaid v11 label divs use white-space:break-spaces + max-width:200px;
+                 long names wrap and get clipped inside a 24px foreignObject. Normalise
+                 .nodeLabel divs to white-space:nowrap; max-width:none; width:auto and
+                 verify clippedLabelCount=0 in the browser. Never ship a bare
+                 <pre class="mermaid"> block as "done". -->
+            <figure class="mermaid-static">
+              <!-- Paste the rendered SVG markup here, with every internal id/url(#id) prefixed per panel. -->
+              <figcaption>Diagram summary — full canonical names in node labels; Appendices A/C are authoritative.</figcaption>
+            </figure>
+            <details class="mermaid-source">
+              <summary>Mermaid source (source ledger — render to static SVG before delivery)</summary>
+              <pre>flowchart TD
     ZC["ZC_DEMO_OPEN_ORDER_MARGIN"] --&gt;|SQL dependency| ZI["ZI_DEMO_OPEN_ORDER_MARGIN"]
     ZI --&gt; BASE["ZI_DEMO_OPEN_ORDER_BASE"]
     ZI --&gt; TXT["ZI_DEMO_CUSTOMER_TEXT"]
     BASE --&gt; VBAK["VBAK"]
     BASE --&gt; VBAP["VBAP"]</pre>
+            </details>
             <p>The diagram is a summary; registries in Appendices A/C are the checkable record.</p>
           </section>
           <section data-module="core">
@@ -2459,6 +2474,8 @@
       // no in-page search box, no DOM mutation, no freeze risk.
       window.addEventListener('scroll', syncToc, { passive: true });
 
+      // Start every reload at the top so the fixed shell never covers the title.
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       render();
     })();
   </script>

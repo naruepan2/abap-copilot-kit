@@ -10,6 +10,7 @@ Use this reference to choose a sensible first discovery path for common user des
 4. Record actual attempted reads, evidence, and any `PROVIDER_LIMITED`, `UNRESOLVED`, or bounded-scope outcome. A limitation may defer a branch, but must retain its close reason and effect on completeness.
 5. Keep relationships distinct: calls, SQL dependencies, service exposure, authorization, configuration, structure, and documentation are not interchangeable.
 6. Read table/data contents only when explicitly relevant and authorized. For `TABU`, `TDAT`, `VDAT`, and `CDAT`, prefer metadata, structure, and usage evidence; avoid bulk content reads. Analyze `XPRA` statically only; never execute it.
+7. For generated workflow/framework CDS or AMDP roots, companion classes are part of discovery, not optional extras. Search the root's package with class-name patterns containing the scenario number and with workflow-related patterns. Read public signatures always; read method bodies to the depth set by Q2 companion source depth (`document-detail-level.md`): critical-path methods for `FOCUSED`, methods of classes in the diagram/call chain for `COMPREHENSIVE`, every readable method body for `MAXIMUM`. Record class behavior as `OBSERVED` only when backed by method-body line evidence; a signature-only class is `INTERPRETATION` at behavior level. Class-to-scenario binding stays `HYPOTHESIS` unless a workflow definition or binding object proves it.
 
 ## Common request-to-discovery strategies
 
@@ -30,6 +31,7 @@ Use this reference to choose a sensible first discovery path for common user des
 | Search Help | `SHLP` is a candidate | Selection method, parameters, referenced table/view and binding/use sites | Search-help metadata/source where available, references | Do not infer runtime value-help behavior from the name alone |
 | Domain | `DOMA` is a candidate | Data type, fixed values/ranges, value table, consuming data elements | Domain metadata and where-used | Fixed values/value table are definition evidence, not proof of application validation |
 | Data Element | `DTEL` is a candidate | Underlying domain/predefined type, labels, search-help binding, consumers | Data-element metadata, domain and references | Labels do not establish business semantics |
+| Workflow-generated CDS/AMDP | `DDLS` plus `CLAS` companions | Trace the generated SQL/AMDP stack, then discover producer/consumer classes in the same package | DDL/AMDP source, class definitions and method signatures, package object inventory | A class in the same package is not proof of scenario binding; mark the binding `HYPOTHESIS` without definition/binding evidence |
 | Other object | Verify type from evidence; no predefined candidate | Apply root-kind-appropriate generic discovery and follow observed relationships | Available authorized metadata/source/references, trying an alternate existing read provider only if allowed and available | Absence from this table never prevents discovery |
 
 ## Practical acceptance check
