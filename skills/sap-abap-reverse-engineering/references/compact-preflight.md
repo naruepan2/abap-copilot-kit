@@ -25,7 +25,7 @@ When both are selected, the PRD describes as-is capability unless direct busines
 Q2 (intensity) and Q4 (language) apply to every mode. Q3 (template), Q5 (output format), and Q6 (file destination) apply only to modes that write files; for `CHAT_ONLY`/`CHAT_ANALYSIS`, skip them entirely.
 
 ## Q2. How intensive should the analysis be?
-This is optional. If the user asks for broad/deep/reverse-engineer analysis without a specific depth, default to `COMPREHENSIVE` and state the profile in the plan; do not block autonomous discovery to ask.
+**File modes (`TECHNICAL_SPECIFICATION` / `BOTH`): include Q2 in the preflight batch and let the owner choose explicitly.** `COMPREHENSIVE` is the recommended default, but never substitute it silently — an undeclared intensity is a preflight defect, the same as a silent `TS_ONLY`. The four enum values below are unchanged; a bounded request maps to `CUSTOM` with an explicit depth/breadth budget, not a new profile name. For `CHAT_ANALYSIS`, default to `COMPREHENSIVE` and state the profile in the plan. This rule governs the owner's *preference*; it does not override the separate rule that discoverable facts (object type, package, dependencies) must not be turned into questions.
 1. `FOCUSED`: critical paths and critical fields only. Faster, smaller, and not exhaustive.
    - Depth: `CRITICAL_PATHS_TO_TERMINAL`
    - Breadth: critical dependency/call branches appropriate to the root kind
