@@ -7,4 +7,4 @@ Other shell bugs found in the same renderer (verify with a localhost HTTP previe
 - `scroll` listener added inside `render()` duplicates on every language switch — register once outside.
 - Sticky header hides anchor targets — add `scroll-margin-top`; reset scroll on panel switch.
 
-Verified 2026-11-26 on `D:\abap-copilot-kit\Projects\GSD\WS91100001\_build\render.ps1`.
+Verified 2026-11-26 on a generated RE HTML build script in a gitignored private project record (path withheld from public memory).
