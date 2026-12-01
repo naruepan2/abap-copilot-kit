@@ -7,6 +7,7 @@ the analysis inside a document is correct or whether evidence is genuine.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -31,6 +32,35 @@ notes: list[str] = []
 def check(condition: bool, message: str) -> None:
     if not condition:
         failures.append(message)
+
+
+MOJIBAKE_MARKERS = ("\u00c3", "\u00e2\u20ac", "\u0e42\u20ac", "\u0e23\u2014", "\ufffd")
+PLACEHOLDER_RE = re.compile(r"\{\{[A-Z_][A-Z0-9_]*\}\}")
+EVIDENCE_RE = re.compile(r"\bEV-\d{3}\b")
+DIAGRAM_TYPES = ("flowchart", "graph ", "sequenceDiagram", "erDiagram", "classDiagram")
+
+
+def read_delivered(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        failures.append(f"delivered artifact is not valid UTF-8: {path.name} ({exc})")
+        return ""
+
+
+def check_common(text: str, label: str) -> None:
+    leftovers = sorted(set(PLACEHOLDER_RE.findall(text)))
+    check(not leftovers, f"{label} has unreplaced template placeholders: {leftovers[:6]}")
+    for marker in MOJIBAKE_MARKERS:
+        if marker in text:
+            check(False, f"{label} contains mojibake {marker.encode('unicode_escape').decode('ascii')}")
+    for phrase in ("not yet approved", "pending approval", "todo_apply", "approval_state"):
+        check(phrase not in text.lower(), f"{label} embeds workflow approval state: {phrase}")
+
+
+def shell_style_hash(text: str) -> str:
+    match = re.search(r'<style id="shell-style">(.*?)</style>', text, re.S)
+    return hashlib.sha256(match.group(1).encode("utf-8")).hexdigest() if match else ""
 
 
 # --- canonical template ----------------------------------------------------
@@ -285,26 +315,85 @@ if agent_file.exists():
 else:
     notes.append("custom agent file not found; mode/intensity mapping check skipped")
 
-# --- optional delivered HTML check -----------------------------------------
-# Usage: python validate_template_kit.py [delivered.html]
-# Default invocation is unchanged. For a delivered HTML, assert the four-panel
-# contract and the shell marker set that the sample itself carries. Pass/fail
-# here is structural only; a real browser click test is still required.
-if len(sys.argv) > 1:
-    delivered = Path(sys.argv[1])
-    if not delivered.exists():
-        failures.append(f"delivered HTML not found: {delivered}")
-    else:
-        delivered_html = delivered.read_text(encoding="utf-8")
-        delivered_panels = re.findall(
-            r'<article class="[^"]*doc[^"]*"[^>]*data-doc="(ts|prd)"[^>]*data-lang="(th|en)"[^>]*>',
-            delivered_html)
-        check(sorted(delivered_panels) == sorted([("ts", "th"), ("prd", "th"), ("ts", "en"), ("prd", "en")]),
-              f"delivered HTML expected four panels, got {delivered_panels}")
-        for token in ('<style id="shell-style">', 'id="shell-js"', 'id="langToggle"',
-                      'id="navToggle"', 'class="scrim"', 'data-sidebar="closed"'):
-            check(token in delivered_html, f"delivered HTML missing shell marker: {token}")
-        notes.append(f"delivered HTML checked structurally: {delivered.name}")
+# --- delivered artifacts ---------------------------------------------------
+# Usage: python validate_template_kit.py [--delivered <path>] ...
+# The legacy positional form is still accepted. This is the structural
+# read-back replacement: it checks the delivered shell and content contract so
+# a model need not re-emit whole artifacts merely to inspect them. It never
+# judges analysis correctness or evidence genuineness, and it does not replace
+# the browser click test or final acceptance.
+delivered_paths: list[Path] = []
+args = sys.argv[1:]
+index = 0
+while index < len(args):
+    arg = args[index]
+    if arg == "--delivered":
+        index += 1
+        if index >= len(args):
+            failures.append("--delivered requires a path")
+            break
+        delivered_paths.append(Path(args[index]))
+    elif not arg.startswith("--"):
+        delivered_paths.append(Path(arg))
+    index += 1
+
+if delivered_paths:
+    md_texts: dict[str, str] = {}
+    html_texts: dict[str, str] = {}
+    for delivered in delivered_paths:
+        if not delivered.exists():
+            failures.append(f"delivered artifact not found: {delivered}")
+            continue
+        label = delivered.name
+        text = read_delivered(delivered)
+        if not text:
+            continue
+        check_common(text, label)
+        if delivered.suffix.lower() == ".md":
+            md_texts[label] = text
+            fences = text.count("```")
+            check(fences % 2 == 0, f"{label} has unbalanced code fences: {fences}")
+            blocks = re.findall(r"```mermaid\s*\n(.*?)```", text, re.S)
+            for number, block in enumerate(blocks, 1):
+                check(any(kind in block for kind in DIAGRAM_TYPES),
+                      f"{label} mermaid block {number} has no diagram type")
+            notes.append(f"{label}: diagrams={len(blocks)}, evidence={len(set(EVIDENCE_RE.findall(text)))}")
+        elif delivered.suffix.lower() == ".html":
+            html_texts[label] = text
+            panels = re.findall(
+                r'<article class="[^"]*doc[^"]*"[^>]*data-doc="(ts|prd)"[^>]*data-lang="(th|en)"[^>]*>',
+                text)
+            check(sorted(panels) == sorted([("ts", "th"), ("prd", "th"), ("ts", "en"), ("prd", "en")]),
+                  f"{label} expected four panels, got {panels}")
+            for token in ('<style id="shell-style">', 'id="shell-js"', 'id="langToggle"',
+                          'id="navToggle"', 'id="theme"', 'id="exportWord"', 'id="print"',
+                          'id="toc"', 'id="docs"', 'class="scrim"', 'id="shell-style"',
+                          'sidePanel', 'setSidebar', 'resetSidebar'):
+                check(token in text, f"{label} missing shell marker: {token}")
+            for stale in ('id="search"', 'id="searchScope"', 'clearMarks', 'scopeBtn',
+                          'search.addEventListener'):
+                check(stale not in text, f"{label} contains removed search UI: {stale}")
+            style_hash = shell_style_hash(text)
+            canonical_hash = shell_style_hash(html) if SAMPLE_HTML.exists() else ""
+            check(bool(style_hash) and style_hash == canonical_hash,
+                  f"{label} shell-style block differs from the canonical sample")
+            for doc in ("ts", "prd"):
+                for lang in ("th", "en"):
+                    match = re.search(r'data-doc="' + doc + r'"[^>]*data-lang="' + lang +
+                                      r'"[^>]*>(.*?)</article>', text, re.S)
+                    check(match is not None and len(match.group(1).strip()) >= 200,
+                          f"{label} panel {doc}/{lang} is missing or effectively empty")
+            notes.append(f"{label}: panels={len(panels)}, evidence={len(set(EVIDENCE_RE.findall(text)))}")
+        else:
+            notes.append(f"{label}: unsupported suffix {delivered.suffix}; structural checks skipped")
+
+    if md_texts and html_texts:
+        md_ev: set[str] = set()
+        for text in md_texts.values():
+            md_ev |= set(EVIDENCE_RE.findall(text))
+        for label, text in html_texts.items():
+            html_ev = set(EVIDENCE_RE.findall(text))
+            check(md_ev <= html_ev, f"{label} evidence parity failed: {sorted(md_ev - html_ev)[:8]}")
 
 # --- report ----------------------------------------------------------------
 if failures:

@@ -11,6 +11,8 @@
 | `MAXIMUM` | `TO_DATABASE_TABLE_MAXIMUM` | all reachable in-scope branches, including readable standard wrappers | `EXTENDED` | `EXHAUSTIVE` |
 | `CUSTOM` | user-set per dimension | user-set | user-set | user-set |
 
+**`MAXIMUM` cost warning.** This is the most expensive profile: it expands readable standard wrapper chains until each path hits a verified terminal, so source reads, tool round-trips and document size all grow several-fold over `COMPREHENSIVE`. A run takes substantially longer — often hours — and can consume a large amount of token/context budget; on a wide standard VDM or framework graph the context window may end before every path closes. Treat it as an explicit, cost-aware owner decision with the warning stated (see `compact-preflight.md` Q2), run it under the wave checkpoints in `scalable-analysis.md`, and when a limit is reached report the partial scope plus a resume point instead of promoting the label. `COMPREHENSIVE` already completes a custom application; `MAXIMUM` buys only the additional standard-wrapper recursion, so choose it when that specific completeness is required, not for a general "deeper" run. A bounded deep run is `CUSTOM` with a stated budget, not `MAXIMUM` with an early stop.
+
 Companion source depth follows the selected profile; it is part of source profile, not a separate preflight question:
 
 - `FOCUSED`: public signatures plus method bodies only for methods cited on critical paths.

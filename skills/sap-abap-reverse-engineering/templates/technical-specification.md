@@ -9,7 +9,7 @@
 <!-- Presentation selection: 1–3 simple facts → bullets; 4+ records or multi-attribute facts → table; flow over 3 meaningful steps → numbered flow; more than 4 interacting components → Mermaid; complex mutating/authorized/dynamic/public component → dedicated subsection. -->
 ## 1. Document Control
 {{DOCUMENT_CONTROL}}
-<!-- Include source system/client, extraction date, requested scope/intensity profile, evidence baseline (or NOT_PROVIDED), verified root type and dominant archetype plus additional architecture classes, template identity and provenance (path, or USER_SUPPLIED/PASTED, plus version/hash when available), output language (EN/TH/EN+TH), output format (MARKDOWN/MARKDOWN_WORD_READY/DOCX/HTML) with converter status, document version, status, and limitations. Record `intensity_requested` and `intensity_achieved` separately; when they differ, state the reason and label the run by the achieved profile. For Word output record the font family/size and reference document used. Never invent missing metadata. -->
+<!-- Include source system/client, extraction date, requested scope/intensity profile, evidence baseline (or NOT_PROVIDED), verified root type and dominant archetype plus additional architecture classes, template identity and provenance (path, or USER_SUPPLIED/PASTED, plus version/hash when available), output language (EN/TH/EN+TH), output format (MARKDOWN/MARKDOWN_WORD_READY/DOCX/HTML) with converter status, document version, status, and limitations. Record `intensity_requested` and `intensity_achieved` separately; when they differ, state the reason and label the run by the achieved profile. For `MAXIMUM`, also record the owner's cost acknowledgement (long runtime, high token/context use, possible partial result with a resume point). For Word output record the font family/size and reference document used. Never invent missing metadata. -->
 ## 2. Technical Overview
 {{TECHNICAL_OVERVIEW}}
 <!-- Lead with business intent, then the mechanism as a trailing annotation; never a bare event or statement list. Summarize observed entry points, major flow, outputs, and risks. Separate requirement intent from observed implementation. -->
@@ -25,7 +25,7 @@
 {{LAYER_HIERARCHY}}
 ### 4.2 Dependency / Execution Graphs
 {{SQL_EXECUTION_GRAPHS}}
-<!-- Split large graphs by meaningful branch/domain. Use full canonical names and edge/path IDs. Distinguish SQL dependencies from calls, associations, exposure, and inventory-only relationships. Prefer Mermaid flowchart; use sequenceDiagram for ordered interaction, erDiagram only with evidenced cardinality, classDiagram only when structure matters. Mark inferred or unresolved edges distinctly. For Word output, state that Mermaid must be rendered separately. -->
+<!-- Split large graphs by meaningful branch/domain. Use full canonical names and edge/path IDs. Distinguish SQL dependencies from calls, associations, exposure, and inventory-only relationships. Prefer Mermaid flowchart; use sequenceDiagram for ordered interaction, erDiagram only with evidenced cardinality, classDiagram only when structure matters. Mark inferred or unresolved edges distinctly. For Word output, state that Mermaid must be rendered separately. More than four interacting components in scope requires at least one diagram here or in 4.1, unless Appendix G records a valid exemption. -->
 ## 5. Inputs, Parameters and Selection Behavior (when applicable)
 {{PARAMETERS_SELECTION}}
 ## 6. Processing and Dependency Design
@@ -85,6 +85,7 @@
 {{UNRESOLVED_ITEMS}}
 ## Appendix G. Mermaid Graphs
 {{MERMAID_GRAPHS}}
+<!-- List every diagram with its ID, type, location in the document, and the branch/domain it covers. Only when no diagram exists, write `NO_DIAGRAM` and record the interacting-component count plus a valid exemption: four or fewer in-scope components, or a named structural limitation. "Omitted by design" without a count and a valid exemption is an acceptance defect, not a decision. See `references/technical-specification-contract.md` and `references/final-acceptance-review.md`. -->
 ## Appendix H. Output Field Classification Ledger
 {{OUTPUT_FIELD_LEDGER}}
 ## Appendix I. Change and Transport Evidence

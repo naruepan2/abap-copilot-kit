@@ -4,13 +4,12 @@
 
 User memory `*.md` in `%APPDATA%\Code\User\globalStorage\github.copilot-chat\memory-tool\memories\`
 loads ~first **200 lines** every request. Repo memory loads on demand. Budget: `verify-all.ps1` §4.
-Paths, repo visibility, hook and tool-prefix detail:
-`<kit-root>/docs/reference/memory-setup.md` (kit root: `$env:ABAP_KIT_ROOT` or the pin in
-`~/.copilot/state/kit-root.txt`).
+Paths, repo visibility, hook/tool-prefix detail and the 404 caveat:
+`<kit-root>/docs/reference/memory-setup.md`. Canonical kit-root definition for all memory files:
+`$env:ABAP_KIT_ROOT` or the pin in `~/.copilot/state/kit-root.txt`.
 
 - Framework repo (GitHub `naruepan2/abap-copilot-kit`) is **public**.
   `Projects/` is gitignored: no system, client, customer, host or user in a tracked file.
-  Detail and the 404 caveat: `docs/reference/memory-setup.md`.
 
 ## How this user works
 
@@ -30,7 +29,7 @@ Paths, repo visibility, hook and tool-prefix detail:
 
 ## Two rules that bite in practice
 
-- **Hook firing is per event, not per harness.** Never report a hook as having run without a log
-  line or a changed file as evidence. Per-event table: `docs/reference/environment.md`.
+- **Hook firing is per event, not per harness.** Never report a hook as run without a log line or
+  changed file as evidence; per-event table in `docs/reference/environment.md`.
 - **Agent `tools:` prefixes**: MCP server = `mcp.json` key; extension tool = one explicit
-  `<extensionId>/<toolName>` line (wildcard yields zero). Detail: `docs/reference/memory-setup.md`.
+  `<extensionId>/<toolName>` line (wildcard yields zero).

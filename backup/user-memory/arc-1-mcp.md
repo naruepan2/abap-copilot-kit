@@ -1,10 +1,8 @@
 # ARC-1 MCP server (arc-mcp/arc-1)
 
-Three layers, updated differently: the npm runtime self-resolves, the plugin package needs
-`copilot plugin update` **with VS Code closed** (os error 32 otherwise), and the skills need
-`npx skills add`. Refreshing skills matters most — they are what load into the prompt, and a new
-skill loads only in a new chat session. Keep it current with `~\.agents\arc1-update.ps1`
-(`-CheckOnly` to report only); monthly is plenty since ARC-1 ships every 1-3 days.
+Three layers, updated differently: npm runtime self-resolves, plugin needs `copilot plugin update`
+with VS Code closed (os error 32), skills need `npx skills add` and load only in a new chat.
+`~\.agents\arc1-update.ps1 -CheckOnly` reports drift; a monthly check is enough.
 
 **TLS when a self-signed SAP cert breaks every call** (everything fails as "network error"): use
 a CA bundle, never `SAP_INSECURE=true` — that accepts any certificate and masks a MITM.
@@ -23,7 +21,5 @@ profile; a profile with no own `mcp.json` inherits it only when `useDefaultFlags
 that profile (both current profiles have `mcp=true`, verified 2026-11-23). Check that flag before
 adding a duplicate entry. Reload + new chat — picker state can stay stale in an open chat.
 
-Rules here: never `SAP_INSECURE=true`; never store a real CA path, host or user in memory or a
-tracked file; a working `abapfs` does not prove the ARC-1 host is fine. Detail on demand (layers,
-TLS ladder, launcher, server keys, picker recovery, profile flags, test ceiling, PS 5.1):
-`<kit-root>/docs/reference/arc-1.md` (kit root: `$env:ABAP_KIT_ROOT` or `~/.copilot/state/kit-root.txt`).
+Detail on demand (layers, TLS ladder, launcher, server keys, picker recovery, profile flags, test
+ceiling, PS 5.1): `<kit-root>/docs/reference/arc-1.md` (kit root: see `memory-setup.md`).

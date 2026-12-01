@@ -75,7 +75,9 @@ Graph groups are selected from the actual root and domain structure (for example
 
 ## Presenting the analysis
 
-Choose the smallest presentation that carries the facts: 1–3 simple facts → bullets; 4+ records or multi-attribute facts → table; a flow with more than 3 meaningful steps → numbered flow; more than 4 interacting components → Mermaid; a complex mutating, transactional, authorized, dynamic or public component → a dedicated subsection; similar components → a catalog table. Presentation never converts an inference into an observation and never replaces an evidence pointer or registry entry.
+Choose the smallest presentation that carries the facts: 1–3 simple facts → bullets; 4+ records or multi-attribute facts → table; a flow with more than 3 meaningful steps → numbered flow; similar components → a catalog table; a complex mutating, transactional, authorized, dynamic or public component → a dedicated subsection. Presentation never converts an inference into an observation and never replaces an evidence pointer or registry entry.
+
+**The diagram trigger is a requirement, not a preference.** When the in-scope graph has more than four interacting components, at least one Mermaid diagram is mandatory, and the smallest-presentation preference above does not suppress it. Count the distinct interacting components the analysis actually touches — callers and callees, exposed entities, service bindings, external systems, transactions, background jobs, configuration providers, and persistent terminals — not architectural layers and not table rows. A layered, table-driven or per-record shape is not an exception: a request/reply or BDC pipeline over more than four components is still over the trigger. State the component count in Appendix G.
 
 ## Writing the narrative sections
 
@@ -88,7 +90,7 @@ For each step, state the business intent, then the technical anchor (event block
 
 ## Final acceptance and validation report
 
-Section 18 and Appendix J carry a short acceptance declaration only. When the user requested a `VALIDATION_REPORT.md`, point to it for detailed checks; do not expand the specification into a checklist. The validation report records results and never adds facts to the analysis. Unrun checks are `NOT_COLLECTED`/`NOT_APPLICABLE`, never `PASS`.
+Section 18 / Appendix J carry a short declaration only; point to a requested `VALIDATION_REPORT.md` instead of expanding the spec into a checklist. That report records results, never adds facts; unrun checks are `NOT_COLLECTED`/`NOT_APPLICABLE`, never `PASS`. Statuses and final review: `completion-and-acceptance.md`.
 
 ## Message and exception references
 
@@ -117,4 +119,4 @@ Diagram rules:
 - Keep full verified object names in node labels; a short node ID is acceptable only when the full name is visible in the same label.
 - Split by branch or domain rather than emitting one all-node graph. If the structure is too large to read, use a table or a path registry instead of a diagram.
 - Validate Mermaid syntax before delivering. For Word output, follow `output-packaging.md` because Word does not render Mermaid.
-- Omit diagrams when they add no value; an inaccurate or decorative diagram is worse than none.
+- Only two exemptions from the mandatory diagram are valid: the in-scope graph has four or fewer interacting components, or a named structural limitation (unreadable source, unresolved root, or an explicitly user-bounded scope) prevents a truthful graph. Record the component count and the exemption reason in Appendix G. "The pipeline looks linear", "a table carries the same facts", and "no diagram was requested" are not exemptions. An inaccurate or decorative diagram is still worse than none, so when the trigger is met, draw the graph accurately instead of skipping it.
