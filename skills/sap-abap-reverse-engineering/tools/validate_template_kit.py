@@ -267,7 +267,10 @@ check(claim_enum is not None and "UNRESOLVED" not in claim_enum.group(0),
       "schema claim_class still accepts UNRESOLVED as a class")
 check("close reason" in (SAMPLE_MD.read_text(encoding="utf-8") if SAMPLE_MD.exists() else ""),
       "sample does not explain limitation close reasons")
-agent_file = Path.home() / ".copilot" / "agents" / "sap-abap-reverse-engineer-by-pongg.agent.md"
+# Prefer the repo-owned agent (the committed authority); fall back to the installed copy.
+agent_file = ROOT / "agents" / "sap-abap-reverse-engineer-by-pongg.agent.md"
+if not agent_file.exists():
+    agent_file = Path.home() / ".copilot" / "agents" / "sap-abap-reverse-engineer-by-pongg.agent.md"
 if agent_file.exists():
     agent_text = agent_file.read_text(encoding="utf-8")
     for token in ("FOCUSED", "CUSTOM", "COMPREHENSIVE", "MAXIMUM"):
