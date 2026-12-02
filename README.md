@@ -13,8 +13,10 @@ SAP tooling changes quickly — servers update, extensions add tools, installers
 This kit stays honest by checking the live surface instead of accumulating instructions that were
 true once.
 
-**Windows only:** credentials live in Windows Credential Manager, paths use `%USERPROFILE%`, and
-the scripts run on PowerShell 5.1. Agent, skill and hook files are portable; the tooling is not.
+**Windows only:** scripts run on PowerShell 5.1 and paths use `%USERPROFILE%`. Active VS Code
+MCP entries keep credentials in VS Code secret storage via `${input:<id>}`; the Connection Manager
+launcher remains a CLI and rollback tool. Agent, skill and hook files are portable; the tooling is
+not. See `docs/reference/arc-1.md` for the current credential and client-identity rules.
 
 **Contents:** [What is here](#what-is-here) · [Read first](#one-fact-worth-reading-before-anything-else) ·
 [Two work modes](#two-work-modes) · [Hooks](#hooks) · [Design](#design-in-one-diagram) ·
@@ -182,27 +184,32 @@ of `git ls-files`. Add `-Detail full` to either script for the full list.
    load only in a fresh chat. An agent absent from the roster is not delegatable.
 2. **MCP servers.** Copy `config-templates/mcp.json.template` to the active profile's `mcp.json`
    and fill every `{{PLACEHOLDER}}`. It is JSONC; remove comments if your editor objects.
-3. **Credentials.** Name a connection instead of putting a password in JSON; the CLI has no Quick
-   Input and its Windows config folder is readable by another group.
+3. **Credentials.** Keep secrets out of JSON. In VS Code use `${input:<id>}` (one input per logon,
+   id distinct per client); the CLI has no Quick Input, so it uses a named connection plus the
+   launcher and Windows Credential Manager. Never put a literal password in `env`.
 
    ```powershell
    tooling\sap-connection.ps1 -Add -Name example-100 -Url https://example.invalid:44300 -Client 100 -User <sap user>
    powershell -ExecutionPolicy Bypass -File tooling\sap-secret.ps1 -Set -Key example-100_SAP_PASSWORD
    ```
 
-   `-Set` stores the value in Windows Credential Manager. Point both harnesses at the launcher
-   from `config-templates/mcp-config.template.json` (`mcpServers` for the CLI, `servers` for VS
-   Code). Leave policy switches such as `SAP_ALLOW_WRITES` and `SAP_ALLOWED_PACKAGES` in `env`, and
-   never set `SAP_URL` or `SAP_USER` twice — the audit checks both files for that.
+   `-Set` stores the CLI value in Windows Credential Manager. The launcher template remains for
+   CLI use and rollback; active VS Code `servers` entries call `npx arc-1 serve` with an input
+   instead. Leave policy switches such as `SAP_ALLOW_WRITES` and `SAP_ALLOWED_PACKAGES` in `env`,
+   and never set `SAP_URL` or `SAP_USER` twice — the audit checks both files for that.
 
    When a script spawns a process, use the interpreter's full path; a bare `powershell` can fail
    with `ENOENT` under a trimmed `PATH`, and the only symptom is that server tools never appear.
    The scripts themselves use `$PSHOME`.
 
-   At startup `sap-auth-probe.js` asks SAP whether the stored password still works. `OK` starts
-   normally; `STALE` opens the Windows prompt, saves the new value and retries; `UNKNOWN`
+   At startup `sap-auth-probe.js` checks the launcher's stored password (CLI path only). `OK`
+   starts normally; `STALE` opens the Windows prompt, saves the new value and retries; `UNKNOWN`
    (network, TLS, server down) reports once and starts, because a broken network is not a bad
    password. The prompt times out after `-PromptTimeoutSec` (default 180 seconds).
+
+   With several SAP servers configured, do not infer a client from the tool name or picker. Read
+   the identity through the same tool prefix; if it does not name the client, ask the owner or the
+   toolkit developer. Full rule: `docs/reference/arc-1.md`.
 
 4. **Settings and profile (optional).** Merge `config-templates/settings.json.template` into your
    own `settings.json`; do not overwrite. Keep `memory-templates/user-profile.md` short — user
