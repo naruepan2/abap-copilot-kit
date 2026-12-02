@@ -97,6 +97,12 @@ they can point at different landscapes.
   update the stored input value; do not edit config text to rotate it. A prompt-string
   `description` must name the server and client it belongs to; verify that description against
   the consuming server's real endpoint before relying on it.
+- **Identify the client before trusting any read.** When more than one ARC-1 server is configured,
+  never infer the target client from a tool prefix, picker state, an earlier answer, or a previous
+  session log. Call `SAPRead(type="SYSTEM")` through the same tool prefix and read the client from
+  that result. If the returned client differs from the one the owner named, stop and report
+  `UNVERIFIED`; do not continue with a guessed client. A picker that lists a tool as enabled is
+  not proof of which server answered, and a renamed key leaves stale names in an open chat.
 - **One server entry = one SAP logon.** Add a sibling entry per client (for example `<sid>-dev`
   and `<sid>-test`) instead of overloading one `env` block. Tool IDs derive from the server key
   (`mcp_<safe-key>_*`), so renaming a key changes the prefix: an open chat keeps the old names and
