@@ -84,20 +84,19 @@ they can point at different landscapes.
 
 ## Launcher, server keys and client scoping (moved from user memory 2026-12-01)
 
-- **Launcher pattern (verified OK):** use `sap-arc1-launcher.ps1` with `-Connection`, not the
-  docs' plaintext `SAP_USER`/`SAP_PASSWORD` form. Launcher reads `arc1-connections.json` plus
-  Windows Credential Manager and exports `SAP_*` vars before `npx -y arc-1@latest serve`. Check
-  without starting: `-Check -NoProbe`.
-- **Credential source per server — one rule, two sanctioned shapes.** Every `servers` entry that
-  authenticates to SAP must keep the secret **out of `mcp.json`**. Use exactly one shape per entry:
-  (a) connection-based launcher — `arc-1-*` with `-Connection` plus Windows Credential Manager,
-  or (b) VS Code `${input:<id>}` — `adam` and `ds4-900`, whose values live in secret storage, not
-  in the file. Never write a literal password into `env`. Do not convert a shape merely for
-  appearance: a launcher cannot take `${input:...}` without changing its contract, and an input
-  value is re-prompted whenever the stored secret is cleared. When a password changes, update
-  **its own store** (the Credential Manager entry or the input value); do not edit config text to
-  rotate it. A prompt-string `description` must name the server and client it belongs to; verify
-  that description against the consuming server's real endpoint before relying on it.
+- **Launcher stays as a tool, not as the active launch shape.** `sap-arc1-launcher.ps1` with
+  `-Connection` still reads `arc1-connections.json` plus Windows Credential Manager and exports
+  `SAP_*` vars before `npx -y arc-1@latest serve`; it remains useful for `-Check -NoProbe`.
+  Active `servers` entries no longer call it — see the one-shape rule below.
+- **Credential source per server — one shape: `${input:<id>}`.** Every `servers` entry that
+  authenticates to SAP keeps the secret **out of `mcp.json`** in a VS Code input whose value lives
+  in secret storage, not in the file. Every authenticated server uses one input per logon, with a
+  distinct id per client. Never write a literal password into
+  `env`, and do not restore a connection-based launcher merely for appearance: it reads a
+  different store and would reintroduce a second maintenance location. When a password changes,
+  update the stored input value; do not edit config text to rotate it. A prompt-string
+  `description` must name the server and client it belongs to; verify that description against
+  the consuming server's real endpoint before relying on it.
 - **One server entry = one SAP logon.** Add a sibling entry per client (for example `<sid>-dev`
   and `<sid>-test`) instead of overloading one `env` block. Tool IDs derive from the server key
   (`mcp_<safe-key>_*`), so renaming a key changes the prefix: an open chat keeps the old names and
