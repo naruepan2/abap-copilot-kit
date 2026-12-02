@@ -99,10 +99,13 @@ they can point at different landscapes.
   the consuming server's real endpoint before relying on it.
 - **Identify the client before trusting any read.** When more than one ARC-1 server is configured,
   never infer the target client from a tool prefix, picker state, an earlier answer, or a previous
-  session log. Call `SAPRead(type="SYSTEM")` through the same tool prefix and read the client from
-  that result. If the returned client differs from the one the owner named, stop and report
-  `UNVERIFIED`; do not continue with a guessed client. A picker that lists a tool as enabled is
-  not proof of which server answered, and a renamed key leaves stale names in an open chat.
+  session log. Call `SAPRead(type="SYSTEM")` through the same prefix and report the identity the
+  tool actually returns. If the response does not identify the target client, **ask the owner (or
+  the toolkit developer) a direct question** to confirm which prefix maps to that client before
+  any client-scoped read. Never infer it from a server key, naming pattern, picker entry, or older
+  session log: keys get renamed and those names become stale. If nobody can confirm, stop and
+  report `UNVERIFIED`; guessing is not an acceptable fallback. A picker that lists a tool as
+  enabled is not proof of which server answered.
 - **One server entry = one SAP logon.** Add a sibling entry per client (for example `<sid>-dev`
   and `<sid>-test`) instead of overloading one `env` block. Tool IDs derive from the server key
   (`mcp_<safe-key>_*`), so renaming a key changes the prefix: an open chat keeps the old names and
