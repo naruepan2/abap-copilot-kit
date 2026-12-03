@@ -20,5 +20,10 @@ language: <EN>
 owner: <SAP user>
 updated: <YYYY-MM-DD>
 
+# Classic PROG template for this project. "project-default" reads the single
+# template set in ./prog-template/; "none" means no project template (new programs
+# choose bundled SALV or blank explicitly). Never put a path, host or client here.
+prog_template: <none | project-default>
+
 # A program overrides one of these only when it genuinely differs, in its own
 # program.yaml under `override:`. Anything copied down becomes a stale second copy.

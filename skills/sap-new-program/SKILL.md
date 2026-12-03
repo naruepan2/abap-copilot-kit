@@ -26,9 +26,27 @@ A program cannot exist without a project. Resolve it **before any other question
   skill `sap-new-project` to register that exact code first. Do not pick a near-match and do
   not ask which SAP system to use.
 
-Once the folder matches exactly, read that project's `project.yaml` for `system`, `code_client`
-and `test_client`. These are the source of truth for the record. If a field is blank, keep it
-blank and name it in the report as a pending question — do not infer it to unblock work.
+Once the folder matches exactly, read that project's `project.yaml` for `system`, `code_client`,
+`test_client` and `prog_template`. These are the source of truth for the record. If a field is
+blank, keep it blank and name it in the report as a pending question — do not infer it to unblock
+work.
+
+## 1b. Preflight — object lookup before any registration question
+
+After the project is resolved and the target system/client are confirmed, do a read-only lookup
+when an ARC-1 connection is available:
+
+```
+SAPSearch(searchType="tadir_lookup", names=[<program name>], objectTypes=[<types>])
+```
+
+- **Found** → report the object details (type, package, description, transport if visible) and
+  **stop**: the program already exists in the system. Do not ask the registration questions and
+  do not create a record. If the owner wants a separate local record for an existing object, that
+  is a new explicit decision, not this skill's default path.
+- **Not found** → continue to step 2.
+- Lookup failed, no logon, or unclear result → `NOT_COLLECTED`; stop and ask the owner. Never
+  claim "does not exist" from a failed call. No SAP writes.
 
 ## 2. Ask, one question at a time
 
@@ -47,53 +65,46 @@ client values from `mcp.json`. Asking the user in chat is the only fallback.
 
 ## 2b. Template gate — only for a new executable report (PROG)
 
-If the object will be a **new classic executable report (PROG)**, choose the report template before
-writing code. Do not run this gate for CLAS, FUGR, FUNC, DDLS, RAP or an existing report.
+If the object will be a **new classic executable report (PROG)** and step 1b confirmed it does not
+exist, choose the report template before writing code. Do not run this gate for CLAS, FUGR, FUNC,
+DDLS, RAP or an existing report.
 
 Ask one question, in the user's language:
 
 ```text
 Before creating a new classic ABAP report (SE38), choose the reference template:
-1. Existing template — give the exact SE38 program name. I will read its main source,
-   includes, classes, event flow and comments before writing the new report.
-2. No template — use the shared YSMILE SALV template in the repository asset
-   reference-assets/salv/ (main + _TOPZ, _S01, _C01, _C02;
-   variants/edit1 and edit2 for whole-column and per-cell editing).
-   Resolve and verify it with docs/reference/salv-template.md before writing code.
+1. Project default — use Projects/<PROJECT>/prog-template/ (the project's single template set;
+   requires prog_template: project-default in project.yaml).
+2. Default SALV template — use the shared YSMILE SALV base variant in the repository asset
+   reference-assets/salv/. Resolve and verify it with docs/reference/salv-template.md.
+3. Blank template — create an empty report shell with no includes and no classes.
 ```
 
 Rules:
 
-- A named template must be checked through a real SAP read tool when the target is confirmed. If
-  the name is not found, do **not** silently switch to the bundled one — ask for a corrected name or
-  explicit permission to use the built-in template. Two failed lookups is the limit; then ask the
-  user to attach the source or choose option 2.
-- No SAP connection or search tool → say so. Never claim the named template "does not exist".
-- When option 2 is chosen, read the bundled `.abap` files before generating code. They are the
-  authoritative pattern, not the Markdown summary. Keep all includes from one variant; do not mix
-  base and edit1/edit2 fragments.
+- **Project default** — read `prog_template` first. If it is `none` or the folder is empty, stop
+  and tell the owner to populate the folder and set the field; do not fall back silently.
+- **One main source, not five files.** A custom template may legitimately have any number of
+  `.abap` files. Identify the main source (the file with `REPORT`, or the one no other file
+  `INCLUDE`s) and require exactly one. If more than one main exists, or two variant patterns are
+  mixed (base + edit1, for example), stop, list the files, and ask the owner which set to keep.
+  Never pick one or merge includes from different templates. Missing includes named by the main
+  source also stop the run. Extra files are allowed as helpers only after the owner confirms.
+- When overwriting the project template, record its provenance in `spec/notes.md`. Do not treat a
+  changed hash as drift by itself; ask if the change was intentional.
+- Bundled SALV is still a fixed five-file + MANIFEST contract. Read the bundled `.abap` files before
+  generating code; they are the authoritative pattern, not the Markdown summary. Keep all includes
+  from one variant; do not mix base and edit1/edit2 fragments.
+- Blank template is a deliberate choice: record the reason in `spec/notes.md`. It has no SALV
+  include structure to preserve.
 - Record the template choice in `spec/notes.md` as a decision. Do not add a new field to
   `program.yaml`.
-- Before business logic, scan the template's comments, event flow and extension hooks. Preserve its
-  naming, include boundaries, class responsibilities and event flow unless the requirement changes
-  them.
+- Before business logic, scan the chosen template's comments, event flow and extension hooks.
+  Preserve its naming, include boundaries, class responsibilities and event flow unless the
+  requirement changes them.
 - Class-first still applies: a new report is a thin selection/event shell and business logic goes
-  to a justified class. The bundled template uses local classes; if material logic grows beyond a
-  small scope, record the reason and propose the class extraction rather than silently expanding
-  the local class.
-
-## 3. Object lookup — read only
-
-After the name is known, a read-only lookup is useful but optional. Do it only when the target
-system and client are confirmed and an ARC-1 connection is available:
-
-```
-SAPSearch(searchType="tadir_lookup", names=[<name>], objectTypes=[<types>])
-SAPTransport(action="list")   # then get if needed
-```
-
-Found → reuse the package and TR. Not found → new object. Lookup failed, no logon, or unclear
-result → stop and ask. Never claim "does not exist" from a failed call. No SAP writes.
+  to a justified class. If material logic grows beyond a small scope, record the reason and propose
+  the class extraction rather than silently expanding a local class.
 
 ## 4. Transport
 

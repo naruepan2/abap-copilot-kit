@@ -2737,6 +2737,53 @@ else {
 #
 #   1. Whether anything is wrong. Exit 1 means at least one check found something a human must act
 #      on.
+Line '9g. Project PROG template folders hold one unambiguous template set'
+# Projects/<PROJECT>/prog-template/ is intentionally gitignored. A human can drop two variants
+# (base + edit1) or two main sources there. The skill must stop and ask, but a deterministic
+# check here makes the problem visible before an agent reads it. The count of .abap files is NOT
+# fixed: a custom template may have any number of includes. The invariants are one main source
+# (REPORT, or a file no other file INCLUDEs) and no mixed known-variant patterns.
+$tplProjects = 0
+$tplProblems = 0
+$tplRoots = if ($REPO) { Join-Path $REPO 'Projects' } else { $null }
+if (-not $tplRoots -or -not (Test-Path -LiteralPath $tplRoots)) {
+    Skip 'no local Projects folder - no project template to inspect'
+}
+else {
+    foreach ($tplProject in (Get-ChildItem -LiteralPath $tplRoots -Directory -ErrorAction SilentlyContinue)) {
+        $tplDir = Join-Path $tplProject.FullName 'prog-template'
+        if (-not (Test-Path -LiteralPath $tplDir)) { continue }
+        $tplProjects++
+        $tplFiles = @(Get-ChildItem -LiteralPath $tplDir -File -Filter '*.abap' -ErrorAction SilentlyContinue)
+        if ($tplFiles.Count -eq 0) { continue }
+        $included = @{}
+        foreach ($tplFile in $tplFiles) {
+            if (-not (Test-Path -LiteralPath $tplFile.FullName)) { continue }
+            try { $tplLines = @([IO.File]::ReadAllLines($tplFile.FullName)) }
+            catch { $tplLines = @(); $tplProblems++; Write-Output ("  ISSUE   {0}: unreadable template file {1}" -f $tplProject.Name, $tplFile.Name) }
+            foreach ($tplLine in $tplLines) {
+                if ($tplLine -match '^\s*INCLUDE\s+([A-Za-z0-9_]+)') { $included[$Matches[1].ToLowerInvariant()] = $true }
+            }
+        }
+        $mains = @($tplFiles | Where-Object {
+            $base = [IO.Path]::GetFileNameWithoutExtension($_.Name).ToLowerInvariant()
+            -not $included.ContainsKey($base)
+        })
+        $names = @($tplFiles | ForEach-Object { $_.Name.ToLowerInvariant() })
+        $hasBase = @($names | Where-Object { $_ -like 'ysmile_salv_template*' }).Count -gt 0
+        $hasEdit = @($names | Where-Object { $_ -like 'ysmile_salv_templ_edit*' }).Count -gt 0
+        if ($mains.Count -ne 1 -or ($hasBase -and $hasEdit)) {
+            $tplProblems++
+            Write-Output ("  ISSUE   {0}: main sources={1}, mixed variants={2}" -f $tplProject.Name, $mains.Count, ($hasBase -and $hasEdit))
+        }
+    }
+    if ($tplProjects -eq 0) { Skip 'no project has a prog-template folder' }
+    else {
+        Ran '9g' $tplProjects
+        if ($tplProblems -eq 0) { Write-Output ("  OK      {0} project template folder(s) unambiguous" -f $tplProjects) }
+    }
+}
+
 #   2. Whether anything was actually verified. Before this, "clean" and "nothing to look at" were
 #      the same output: no agents, no skills, no roster and no memory produced six zero lines and
 #      exit 0. So a run that verified too little is a third verdict, not a pass - it means the audit
