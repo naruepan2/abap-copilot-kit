@@ -61,6 +61,13 @@ reading or writing anything. A workspace `.mcp.json` would pin them down, but th
 the whole server config, so this kit deliberately leaves it alone. `AGENTS.md` tells the agent the
 same thing.
 
+New classic ABAP reports (PROG) can use a project-scoped template: `project.yaml` carries
+`prog_template` and `Projects/<PROJECT>/prog-template/` holds that project's single template set.
+`sap-new-project` sets up the folder from a starter question; `sap-new-program` checks whether the
+object already exists before registering it, then offers project default, the bundled YSMILE SALV
+base, or a blank shell. Shape rules and human-error handling live in those two skills and in the
+improvement register, not here.
+
 ## Two work modes
 
 - **`ABAP Developer by Pongg`** — single tasks and short changes. It routes by task, checks the
