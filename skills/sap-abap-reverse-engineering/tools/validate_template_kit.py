@@ -397,6 +397,22 @@ if delivered_paths:
             delivered_ev = set(EVIDENCE_RE.findall(text))
             check(bool(delivered_ev),
                   f"{label} has no evidence IDs in the evidence register/appendix")
+            # Delivered FSD panels must follow the official eight-section
+            # structure. The marker check above only covers the canonical
+            # sample, so a delivered run could pass with the retired
+            # PRD-era headings (Business Context / Capability Inventory / ...).
+            fsd_markers = ('Functional Overview', 'Functional Flow', 'Inputs, Outputs',
+                           'Validation', 'Technical Realization', 'Test Scenarios',
+                           'Findings and Open Questions', 'Evidence, Acceptance')
+            for lang in ("th", "en"):
+                fsd_match = re.search(r'data-doc="fsd"[^>]*data-lang="' + lang +
+                                      r'"[^>]*>(.*?)</article>', text, re.S)
+                check(fsd_match is not None, f"{label} FSD {lang} panel not found")
+                if fsd_match:
+                    fsd_body = fsd_match.group(1)
+                    missing = [m for m in fsd_markers if m.lower() not in fsd_body.lower()]
+                    check(not missing,
+                          f"{label} FSD {lang} panel is missing official section markers: {missing}")
             # Thai text corrupted into '?' (PowerShell here-string / stdin pipe
             # re-encoding) is irreversible: the bytes are valid UTF-8 but the
             # prose is gone. The canonical sample has zero '?' in TH panels;
