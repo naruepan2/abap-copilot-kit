@@ -9,7 +9,7 @@ When a `VALIDATION_REPORT.md` is requested, produce it as a **separate** file. I
 3. **Evidence checks** — every material claim resolves to an ID; behavior/calculation claims carry a locatable source position; no claim class was silently upgraded.
 4. **Naming checks** — canonical-name lint result; suffixes preserved; no alias-only labels.
 5. **Graph checks** — Mermaid syntax validated; each diagram has a caption and relationship legend where needed; Word/Markdown rendition handling stated.
-6. **Presentation checks** — module triggers match activated modules; suppressed modules listed; no checklist sections added to TS/PRD.
+6. **Presentation checks** — module triggers match activated modules; suppressed modules listed; no checklist sections added to TS/FSD.
 7. **Language and rendition checks** — final language check result from `thai-output-rules.md`; parity across EN/TH and Markdown/Word/HTML renditions.
 8. **Cleanup** — scratchpad status and exact path verification.
 9. **Waivers and failures** — each failed check with reason and disposition; no silent pass.

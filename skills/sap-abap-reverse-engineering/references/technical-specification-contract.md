@@ -20,7 +20,7 @@ Before creating a Technical Specification file, obtain explicit approval for its
 
 ## Template selection
 
-The section list below describes the **canonical default** template, `templates/technical-specification.md`. The PRD companion uses `templates/product-requirement-document.md` and inherits the same invariants; it has its own 12-section structure. A user may select another file under `templates/`, supply their own template, or dictate sections directly. Confirm a non-default template is readable before use, and record its identity and provenance in Document Control.
+The section list below describes the **canonical default** template, `templates/technical-specification.md`. The FSD companion uses `templates/functional-specification.md` and inherits the same invariants; it has its own Context / Solution Design / How to Test / Evidence and Acceptance structure. A user may select another file under `templates/`, supply their own template, or dictate sections directly. Confirm a non-default template is readable before use, and record its identity and provenance in Document Control.
 
 A selected template governs structure: which sections exist, their titles, order, numbering, and section-level formatting. It does not govern correctness. The following remain mandatory regardless of template, and are added as clearly-labelled sections if the template has no place for them: read-only safety, canonical full-name preservation, evidence IDs with provenance, evidence classes, limitation and evidence-gap reporting, distinct structural versus semantic completion, count hygiene, and final acceptance. Never drop required content to match a template; record each deviation from the canonical structure in Document Control.
 

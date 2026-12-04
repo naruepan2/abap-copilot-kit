@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a genuine .docx from a Technical Specification or PRD Markdown file.
+"""Generate a genuine .docx from a Technical Specification or FSD Markdown file.
 
 Capability-gated: this script NEVER creates a fake .docx. If python-docx is not
 installed it prints an exact install instruction and exits non-zero.
@@ -81,7 +81,7 @@ def prepare_reference_document(document: "Document", title: str) -> None:
     cover = [p for p in document.paragraphs if p.style.name == "_Cover_Title"]
     if cover:
         cover[0].runs[0].text = "SAP ABAP Documentation"
-        cover[1].runs[0].text = "Technical Specification / PRD"
+        cover[1].runs[0].text = "Technical Specification / FSD"
         cover[2].runs[0].text = title
         for p in cover[1:3]:
             for r in p.runs[1:]:

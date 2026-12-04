@@ -25,5 +25,10 @@ updated: <YYYY-MM-DD>
 # choose bundled SALV or blank explicitly). Never put a path, host or client here.
 prog_template: <none | project-default>
 
+# RE document template for this project. "canonical" uses the active TS/FSD templates.
+# "project-default" reads the approved template in ./doc-template/; "none" means no
+# project override. Never put a path, host or client here.
+doc_template: <canonical | project-default | none>
+
 # A program overrides one of these only when it genuinely differs, in its own
 # program.yaml under `override:`. Anything copied down becomes a stale second copy.

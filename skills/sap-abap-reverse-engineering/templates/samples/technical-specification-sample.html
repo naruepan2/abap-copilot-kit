@@ -9,7 +9,7 @@
   Derived rendition of technical-specification-sample.md.
   Structural markers follow the external kit convention so a renderer can
   address documents/modules without touching this file's presentation layer:
-    data-doc="ts|prd"  data-lang="th|en"  data-module="core|..."
+    data-doc="ts|fsd"  data-lang="th|en"  data-module="core|..."
   Only content inside these marked regions may be regenerated.
 -->
   <style>
@@ -835,7 +835,7 @@
     <aside id="sidePanel">
       <div class="seg" id="docs">
         <button class="active" data-v="ts">TS</button>
-        <button data-v="prd">PRD</button>
+        <button data-v="fsd">FSD</button>
       </div>
       <span class="toc-label">Contents / สารบัญ</span>
       <div class="search-hint">ค้นหาในหน้า: <kbd>Ctrl</kbd><kbd>F</kbd></div>
@@ -1729,24 +1729,23 @@
 
         </article>
 
-        <article class="doc hidden" data-doc="prd" data-lang="th" data-toc-label="Product Requirement Document (PRD)"
+        <article class="doc hidden" data-doc="fsd" data-lang="th" data-toc-label="Functional Specification (FSD)"
           data-module="core">
           <div class="banner">
             <strong>SAMPLE / MOCK DATA — ไม่ใช่ผลการวิเคราะห์จริง</strong>
-            <p>PRD panel ที่สาธิตการรวมอยู่ใน HTML เดียวกับ TS (<code>data-doc="prd"</code>) ตามตัวเลือก `HTML`
+            <p>FSD panel ที่สาธิตการรวมอยู่ใน HTML เดียวกับ TS (<code>data-doc="fsd"</code>) ตามตัวเลือก `HTML`
               ที่ผู้ใช้เลือกได้</p>
           </div>
-          <h1>Product Requirement Document<br><span class="obj">Open Order Margin Capability</span></h1>
+          <h1>Functional Specification<br><span class="obj">Open Order Margin Capability</span></h1>
           <div class="fm">
-            <div><strong>PRD framing:</strong> <code>AS_IS_CAPABILITY</code> — สร้างจากหลักฐาน source ไม่ใช่ requirement
+            <div><strong>FSD framing:</strong> <code>AS_IS_CAPABILITY</code> — สร้างจากหลักฐาน source ไม่ใช่ requirement
               ที่อนุมัติแล้ว</div>
             <div><strong>Business evidence baseline:</strong> <code>NOT_PROVIDED</code></div>
             <div><strong>Claim class หลัก:</strong> <code>INTERPRETATION</code> สำหรับ business meaning ที่อนุมานจากโค้ด
             </div>
           </div>
           <section data-module="core">
-            <h2 id="prd-s1"><span class="n">1.</span>บริบทเอกสารและความเชื่อมั่น <span class="en">(Document Context and
-                Confidence)</span></h2>
+            <h2 id="prd-s1"><span class="n">1.</span>Context / บริบท <span class="en">(Context)</span></h2>
             <p>เอกสารนี้สะทับ capability ที่พบจาก <code>ZC_DEMO_OPEN_ORDER_MARGIN</code> และ CDS stack ที่เกี่ยวข้อง ใช้
               evidence model ชุดเดียวกับ TS</p>
           </section>
@@ -1785,7 +1784,7 @@
             </div>
           </section>
           <section data-module="core">
-            <h2 id="prd-s4"><span class="n">4.</span>ผู้กระทำและการเข้าถึง <span class="en">(Actors and Access)</span>
+            <h2 id="prd-s4"><span class="n">2.</span>Solution Design — ผู้กระทำและการเข้าถึง <span class="en">(Solution Design — Actors and Access)</span>
             </h2>
             <div class="wrap">
               <table>
@@ -1868,20 +1867,19 @@
               ข้อจำกัดที่ยืนยันได้คือไม่มี guard สำหรับยอดเป็นศูนย์ <span class="id">EV-001</span></p>
           </section>
           <section data-module="core">
-            <h2 id="prd-s11"><span class="n">11.</span>เกณฑ์การยอมรับ <span class="en">(Acceptance Criteria)</span></h2>
+            <h2 id="prd-s11"><span class="n">3.</span>How to Test / เกณฑ์การยอมรับ <span class="en">(How to Test — Acceptance Criteria)</span></h2>
             <p><strong>Given</strong> ยอดเป็นศูนย์ · <strong>When</strong> คำนวณ MarginPercent · <strong>Then</strong>
               ต้องไม่เกิด DIV0 — นี่คือการอ่านพฤติกรรมจาก source พร้อม <span class="id">EV-001</span> ไม่ใช่ acceptance
               ที่ธุรกิจอนุมัติ</p>
           </section>
           <section data-module="core">
-            <h2 id="prd-s12"><span class="n">12.</span>ความเสี่ยงและ traceability <span class="en">(Risks, Unknowns, and
-                Traceability)</span></h2>
+            <h2 id="prd-s12"><span class="n">4.</span>Evidence and Acceptance / หลักฐานและการยอมรับ <span class="en">(Evidence and Acceptance)</span></h2>
             <p>ความเสี่ยง F-01..F-04 ใช้ร่วมกับ TS · business intent, KPI, vision และ priority เป็น
               <code>UNVERIFIED_INTENT</code> ทั้งหมดเพราะไม่มี business evidence
             </p>
           </section>
-          <footer>PRD panel — derived from the same evidence model; see
-            <code>templates/product-requirement-document.md</code>.
+          <footer>FSD panel — derived from the same evidence model; see
+            <code>templates/functional-specification.md</code>.
           </footer>
         </article>
 
@@ -2134,18 +2132,18 @@
           <footer>English rendition — same evidence model and section numbers as the Thai panel.</footer>
         </article>
 
-        <article class="doc hidden" data-doc="prd" data-lang="en" data-toc-label="Product Requirement Document (EN)"
+        <article class="doc hidden" data-doc="fsd" data-lang="en" data-toc-label="Functional Specification (EN)"
           data-module="core">
           <div class="banner"><strong>SAMPLE / MOCK DATA</strong>
-            <p>English PRD panel — as-is capability, not approved requirements.</p>
+            <p>English FSD panel — as-is capability, not approved requirements.</p>
           </div>
-          <h1>Product Requirement Document<br><span class="obj">Open Order Margin Capability</span></h1>
+          <h1>Functional Specification<br><span class="obj">Open Order Margin Capability</span></h1>
           <div class="fm">
-            <div><strong>PRD framing:</strong> <code>AS_IS_CAPABILITY</code></div>
+            <div><strong>FSD framing:</strong> <code>AS_IS_CAPABILITY</code></div>
             <div><strong>Business evidence baseline:</strong> <code>NOT_PROVIDED</code></div>
           </div>
           <section data-module="core">
-            <h2 id="en-prd-s1"><span class="n">1.</span>Document Context and Confidence</h2>
+            <h2 id="en-prd-s1"><span class="n">1.</span>Context</h2>
             <p>Reconstructed from source evidence of <code>ZC_DEMO_OPEN_ORDER_MARGIN</code>; shares one evidence model
               with the TS.</p>
           </section>
@@ -2161,7 +2159,7 @@
               service binding.</p>
           </section>
           <section data-module="core">
-            <h2 id="en-prd-s4"><span class="n">4.</span>Actors and Access</h2>
+            <h2 id="en-prd-s4"><span class="n">2.</span>Solution Design — Actors and Access</h2>
             <p>Report user inferred from output contract — <span class="badge b-int">INTERPRETATION</span> <span
                 class="id">EV-001</span>.</p>
           </section>
@@ -2196,16 +2194,16 @@
                 class="id">EV-001</span>.</p>
           </section>
           <section data-module="core">
-            <h2 id="en-prd-s11"><span class="n">11.</span>Acceptance Criteria</h2>
+            <h2 id="en-prd-s11"><span class="n">3.</span>How to Test — Acceptance Criteria</h2>
             <p>Given zero net amount, when margin is calculated, then DIV0 must not occur — restates observed source
               behavior <span class="id">EV-001</span>, not business-approved acceptance.</p>
           </section>
           <section data-module="core">
-            <h2 id="en-prd-s12"><span class="n">12.</span>Risks, Unknowns, and Traceability</h2>
+            <h2 id="en-prd-s12"><span class="n">4.</span>Evidence and Acceptance</h2>
             <p>F-01..F-04 shared with TS. Intent, KPI, vision and priority are <code>UNVERIFIED_INTENT</code> without
               business evidence.</p>
           </section>
-          <footer>English PRD — derived from the same evidence model.</footer>
+          <footer>English FSD — derived from the same evidence model.</footer>
         </article>
 
       </div><!-- /page -->

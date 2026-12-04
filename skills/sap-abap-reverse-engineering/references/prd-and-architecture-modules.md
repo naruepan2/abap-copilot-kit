@@ -1,21 +1,21 @@
-# PRD Delivery, Claim Classes, and Architecture Modules
+# FSD Delivery, Claim Classes, and Architecture Modules
 
-This reference adapts the externally supplied TS/PRD kits to this skill's evidence discipline. It adds capability **without replacing** existing rules: canonical names, evidence classes, occurrence/canonical counts, dependency reconciliation, completion separation, and final acceptance remain authoritative.
+This reference adapts the externally supplied TS/PRD kits and the SAP Functional Specification template to this skill's evidence discipline. It adds capability **without replacing** existing rules: canonical names, evidence classes, occurrence/canonical counts, dependency reconciliation, completion separation, and final acceptance remain authoritative. The former PRD document option is a **logical archive**: `templates/product-requirement-document.md` stays on disk for continuity but is not a selectable Q1b document. All active business-facing delivery now uses `templates/functional-specification.md`.
 
-## 1. Deliverables and opt-in PRD
+## 1. Deliverables and opt-in FSD
 
 | Deliverable | Status | When produced |
 |---|---|---|
 | `TECHNICAL_SPECIFICATION` | existing core mode | when a file mode is selected |
 | `CHAT_ANALYSIS` | existing core mode | chat answer, no file |
 | `BOTH` | existing core mode | spec + concise chat summary |
-| `PRODUCT_REQUIREMENT_DOCUMENT` | **opt-in companion** | only when the user explicitly asks for a PRD |
+| `FUNCTIONAL_SPECIFICATION` | **opt-in companion** | only when the user explicitly asks for FSD/Functional Specification |
 
-A PRD uses `templates/product-requirement-document.md` (canonical default) and has its own approval of destination, filename, and overwrite handling. It never becomes a default side effect of a Technical Specification. If a PRD and TS are both requested, derive both from one analysis and one evidence model; never re-analyse SAP separately for each, and never let one rendered version change facts in the other. The workflow writes and validates each document separately (SKILL.md steps 7 and 9).
+An FSD uses `templates/functional-specification.md` and has its own approval of destination, filename, and overwrite handling. It never becomes a default side effect of a Technical Specification. If an FSD and TS are both requested, derive both from one analysis and one evidence model; never re-analyse SAP separately for each, and never let one rendered version change facts in the other. The workflow writes and validates each document separately (SKILL.md steps 7 and 9).
 
-Core PRD sections have named producers from the one evidence model: §4 Actors and Access ← authorization evidence from TS §10; §6 User and System Journeys ← observed control flow from TS §6; §7 Business Rules ← `BR-[NNN]` labels attached to existing `EV-*` IDs (traceability labels, never new evidence); §11 Acceptance Criteria ← restated observed behavior, not approved business acceptance without direct business evidence; §12 Risks ← TS §16 findings mapped through the claim classes below.
+Core FSD sections have named producers from the one evidence model: §1.6 Dependencies ← TS dependency evidence; §2.1 Data Model ← TS DDIC/field-lineage evidence; §2.2 UI ← TS UI evidence; §2.3–2.4 Logic ← observed processing/call or SQL behavior; §2.7 Authorizations ← TS authorization evidence; §3 How to Test ← restated observed behavior with `EV-*` IDs; §4 Evidence and Acceptance ← shared evidence model, claim classes, limitations, and TS traceability. Business background, standard gap, alternatives and acceptance are `UNVERIFIED_INTENT` without direct business evidence.
 
-The PRD reconstructed from source is **as-is capability documentation**, not a statement of what the business should want. Business intent, personas, KPIs, vision, priority, and release context require direct business evidence. Without it, mark those items `UNVERIFIED_INTENT` or omit the section; never invent them from the code.
+The FSD reconstructed from source is **as-is capability documentation**, not a statement of what the business should want. Business intent, personas, KPIs, vision, priority, and release context require direct business evidence. Without it, mark those items `UNVERIFIED_INTENT` or omit the section; never invent them from the code.
 
 ## 2. Claim class mapping (external kit ↔ this skill)
 
@@ -67,7 +67,7 @@ Suppress modules with no evidenced trigger. Keep required core sections even whe
 
 For RAP object status use `Detected`, `Expected and Detected`, `Expected but Missing`, `Not Applicable`, `Unverified`. Draft table applies only to draft designs; metadata extension is optional when annotations are embedded; projection behavior is expected only for transactional projections; a service binding may lie outside the analyzed scope — say so instead of implying it does not exist.
 
-## 5. PRD optional modules and evidence gates
+## 5. FSD optional modules and evidence gates
 
 | Module | Required direct evidence |
 |---|---|

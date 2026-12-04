@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create the central Word reference template (style carrier) for TS/PRD output.
+"""Create the central Word reference template (style carrier) for TS/FSD output.
 
 Layout follows the project Functional Specification convention:
 cover + Document Control (Version Control / Sign-off) + Table of Content + body.
@@ -139,7 +139,7 @@ def fill_table(table, headers: list[str], rows: list[list[str]], style: str,
 
 def add_cover(doc: "Document") -> None:
     """Centered 3-line cover — reference style carrier with 10pt Tahoma runs."""
-    for text in ("SAP ABAP Documentation", "Technical Specification / PRD",
+    for text in ("SAP ABAP Documentation", "Technical Specification / FSD",
                  "<Capability / Object Name>"):
         p = doc.add_paragraph(style="_Cover_Title")
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER

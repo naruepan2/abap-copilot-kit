@@ -157,7 +157,7 @@
       "classification": "UNVERIFIED_INTENT",
       "confidence": "Low",
       "evidence_ids": ["EV-001"],
-      "target_sections": ["PRD Section 4", "PRD Section 5"]
+      "target_sections": ["FSD Section 2", "FSD Section 4"]
     }
   ],
   "dependencies": [
@@ -187,10 +187,10 @@
   },
   "delivery": {
     "mode": "TECHNICAL_SPECIFICATION",
-    "prd_requested": true,
+    "fsd_requested": true,
     "language": "EN+TH",
     "output_format": "HTML",
-    "template_provenance": "templates/technical-specification.md + templates/product-requirement-document.md (canonical defaults)",
+    "template_provenance": "templates/technical-specification.md + templates/functional-specification.md (canonical defaults)",
     "rendition_parity": "MATCHED",
     "scratchpad_status": "NOT_USED"
   }

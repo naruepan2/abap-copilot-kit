@@ -29,8 +29,13 @@ user's language.
   byte-for-byte; set `prog_template: project-default`) or `blank` (create an empty `prog-template/`
   and set `prog_template: none`). Never pick one silently. If the user already has a template,
   they may copy it into `prog-template/` later and change the field; record that provenance in
-  the project README. Do not ask for a transport or a password — transport belongs to a program.
-
+  the project README. Do not ask for a transport or a password — transport belongs to a program.- **RE document template starter** — ask one question: `canonical` (leave `doc_template: canonical`),
+  `bundled FSD` (copy the kit RE `templates/functional-specification.md` byte-for-byte into
+  `doc-template/functional-specification.md`, set `doc_template: project-default`, and record source
+  hash plus copy date in the project README), or `blank` (create empty `doc-template/` and set
+  `doc_template: none`). Never pick silently. A project may later overwrite `doc-template/` with an
+  approved template; record provenance and hash in the project README. A selected template governs
+  structure only and never overrides RE evidence, claim-class, final-acceptance or validator rules.
 Never read, resolve or echo `${input:...}`, `SAP_PASSWORD`, SAP user or client values from
 `mcp.json`. Passing config shape is not part of this skill.
 
@@ -40,11 +45,17 @@ Never read, resolve or echo `${input:...}`, `SAP_PASSWORD`, SAP user or client v
 Projects/<PROJECT>/project.yaml     from templates/project.yaml
 Projects/<PROJECT>/README.md        from templates/project-README.md
 Projects/<PROJECT>/prog-template/   created per the starter answer above
+Projects/<PROJECT>/doc-template/    created per the RE document template answer above
 ```
 
 For `bundled SALV`, resolve the kit root as in `docs/reference/salv-template.md`, copy the five
 base variant files byte-for-byte, and write a `MANIFEST.sha256` containing only those five lines
 from the central manifest. Never mix base with edit1/edit2. For `blank`, leave the folder empty.
+
+For `doc_template: project-default`, verify `doc-template/` contains exactly one approved document
+template and record its path and SHA-256 in the project README. Reject mixed canonical PRD and FSD
+files in the same folder; stop and ask the owner which one governs. PRD is archived, so prefer FSD.
+For `doc_template: none`, leave the folder empty.
 
 Fill only what the user confirmed. Leave unverified fields empty and list them in the report.
 Never copy system or client values down into a future program record: the program uses `project:`

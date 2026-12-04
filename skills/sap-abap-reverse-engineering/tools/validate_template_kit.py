@@ -117,10 +117,10 @@ else:
     check(bool(re.search(r"^\> \*\*Overall confidence:\*\*", md, re.M)), "sample MD front-matter confidence missing")
     check("SAMPLE" in md[:2000] and "MOCK" in md[:2000], "sample MD lacks a prominent SAMPLE/MOCK banner")
 
-    # Four panels: TS/PRD × TH/EN, all inside one HTML file.
-    panels = re.findall(r'<article class="[^"]*doc[^"]*"[^>]*data-doc="(ts|prd)"[^>]*data-lang="(th|en)"[^>]*>', html)
-    check(sorted(panels) == sorted([("ts", "th"), ("prd", "th"), ("ts", "en"), ("prd", "en")]),
-          f"expected four panels (TS/PRD × TH/EN), got {panels}")
+    # Four panels: TS/FSD × TH/EN, all inside one HTML file.
+    panels = re.findall(r'<article class="[^"]*doc[^"]*"[^>]*data-doc="(ts|fsd)"[^>]*data-lang="(th|en)"[^>]*>', html)
+    check(sorted(panels) == sorted([("ts", "th"), ("fsd", "th"), ("ts", "en"), ("fsd", "en")]),
+          f"expected four panels (TS/FSD × TH/EN), got {panels}")
 
     for marker in ('id="exportWord"', 'id="print"',
                    'id="navToggle"', 'id="docs"', 'id="toc"', 'shell-js',
@@ -179,13 +179,15 @@ if EXPORT_DOCX.exists():
                   "REFERENCE_NOT_FOUND"):
         check(token in exporter, f"exporter does not reuse/handle the Word reference template: {token}")
 
-    # PRD numbering must be complete 1..12 in both languages (regression: 1..5 then 11,12).
+    # FSD template has three core sections plus the required RE evidence/acceptance section.
     for lang in ("th", "en"):
-        m = re.search(r'data-doc="prd"[^>]*data-lang="' + lang + r'"[^>]*>(.*?)</article>', html, re.S)
-        check(m is not None, f"PRD {lang} panel body not found")
+        m = re.search(r'data-doc="fsd"[^>]*data-lang="' + lang + r'"[^>]*>(.*?)</article>', html, re.S)
+        check(m is not None, f"FSD {lang} panel body not found")
         if m:
-            nums = [int(n) for n in re.findall(r'<span class="n">(\d+)\.</span>', m.group(1))]
-            check(nums == list(range(1, 13)), f"PRD {lang} section numbers: expected 1..12, got {nums}")
+            body = m.group(1)
+            for token in ('Context', 'Solution Design', 'How to Test', 'Evidence and Acceptance'):
+                check(token.lower() in body.lower(), f"FSD {lang} panel missing section marker: {token}")
+            check(bool(re.search(r'\bEV-\d{3}\b', body)), f"FSD {lang} panel has no evidence ID")
 
     # parity: evidence IDs in MD, HTML (all panels) and evidence-model.json
     md_ev = set(re.findall(r"\bEV-\d{3}\b", md))
@@ -193,7 +195,7 @@ if EXPORT_DOCX.exists():
     check(bool(md_ev), "sample MD has no evidence IDs")
     check(md_ev <= html_ev, f"evidence IDs missing from HTML: {sorted(md_ev - html_ev)}")
     for lang in ("th", "en"):
-        for doc in ("ts", "prd"):
+        for doc in ("ts", "fsd"):
             m = re.search(r'data-doc="' + doc + r'"[^>]*data-lang="' + lang + r'"[^>]*>(.*?)</article>', html, re.S)
             if m:
                 panel_ev = set(re.findall(r"\bEV-\d{3}\b", m.group(1)))
@@ -278,8 +280,8 @@ skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
 modules = (ROOT / "references" / "prd-and-architecture-modules.md").read_text(encoding="utf-8")
 schema_text = SCHEMA.read_text(encoding="utf-8") if SCHEMA.exists() else ""
 check(("`TS_ONLY` — **default**" in preflight or "`TS_ONLY` — **recommended default**" in preflight)
-      and "`TS_PRD` — **default**" not in preflight,
-      "PRD default conflict: TS_ONLY must be the recommended default, PRD opt-in")
+      and "`TS_FSD` — **default**" not in preflight,
+      "FSD default conflict: TS_ONLY must be the recommended default, FSD opt-in")
 check("per selected document" in skill and "each written artifact" in skill,
       "workflow does not produce/validate each selected document")
 check("HTML" in schema_text and "`DOCX`, or `HTML`" in skill and "`HTML`" in packaging,
@@ -291,7 +293,7 @@ for doc_name, text in (("SKILL.md", skill), ("compact-preflight.md", preflight),
 check("validate_template_kit.py" in skill and "validate_template_kit.py" in packaging,
       "structural validator is not documented in skill/packaging")
 check("RAP_SERVICE_UNVERIFIED" in modules and "serialize as `NOT_COLLECTED`" in modules,
-      "PRD modules lack the architecture class or claim-class serialization rule")
+      "FSD modules lack the architecture class or claim-class serialization rule")
 claim_enum = re.search(r'"claim_class": \{[^}]+\}', schema_text, re.S)
 check(claim_enum is not None and "UNRESOLVED" not in claim_enum.group(0),
       "schema claim_class still accepts UNRESOLVED as a class")
@@ -361,9 +363,9 @@ if delivered_paths:
         elif delivered.suffix.lower() == ".html":
             html_texts[label] = text
             panels = re.findall(
-                r'<article class="[^"]*doc[^"]*"[^>]*data-doc="(ts|prd)"[^>]*data-lang="(th|en)"[^>]*>',
+                r'<article class="[^"]*doc[^"]*"[^>]*data-doc="(ts|fsd)"[^>]*data-lang="(th|en)"[^>]*>',
                 text)
-            check(sorted(panels) == sorted([("ts", "th"), ("prd", "th"), ("ts", "en"), ("prd", "en")]),
+            check(sorted(panels) == sorted([("ts", "th"), ("fsd", "th"), ("ts", "en"), ("fsd", "en")]),
                   f"{label} expected four panels, got {panels}")
             for token in ('<style id="shell-style">', 'id="shell-js"', 'id="langToggle"',
                           'id="navToggle"', 'id="theme"', 'id="exportWord"', 'id="print"',
@@ -377,7 +379,7 @@ if delivered_paths:
             canonical_hash = shell_style_hash(html) if SAMPLE_HTML.exists() else ""
             check(bool(style_hash) and style_hash == canonical_hash,
                   f"{label} shell-style block differs from the canonical sample")
-            for doc in ("ts", "prd"):
+            for doc in ("ts", "fsd"):
                 for lang in ("th", "en"):
                     match = re.search(r'data-doc="' + doc + r'"[^>]*data-lang="' + lang +
                                       r'"[^>]*>(.*?)</article>', text, re.S)

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SAP ABAP Reverse Engineering Evidence Model (extended)",
-  "description": "Structured companion to the Technical Specification and PRD. Extends the external TS/PRD kit schema with occurrence/canonical source-read separation, path registries, dependency reconciliation, and scratchpad/rendition status.",
+  "description": "Structured companion to the Technical Specification and FSD. Extends the external TS/PRD kit schema with occurrence/canonical source-read separation, path registries, dependency reconciliation, and scratchpad/rendition status.",
   "type": "object",
   "required": ["schema_version", "solution", "architectures", "activated_modules", "evidence", "objects", "claims", "dependencies", "counts"],
   "properties": {
@@ -120,7 +120,7 @@
       "type": "object",
       "properties": {
         "mode": {"enum": ["TECHNICAL_SPECIFICATION", "CHAT_ANALYSIS", "BOTH"]},
-        "prd_requested": {"type": "boolean"},
+        "fsd_requested": {"type": "boolean"},
         "language": {"enum": ["EN", "TH", "EN+TH"]},
         "output_format": {"enum": ["MARKDOWN", "MARKDOWN_WORD_READY", "DOCX", "HTML"]},
         "template_provenance": {"type": "string"},

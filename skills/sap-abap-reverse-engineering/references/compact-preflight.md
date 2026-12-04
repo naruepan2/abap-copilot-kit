@@ -6,21 +6,21 @@ Ask only about decisions that remain ambiguous, cannot be safely discovered, and
 
 ## Q1. Delivery presentation (mode)
 Ask only if the request does not make the presentation clear. This question decides *how the result is delivered*, not which document is written — that is Q1b. The three values below are stable internal enum values; when asking the user, show the friendly label followed by the enum in parentheses.
-1. **Write artifacts** (`TECHNICAL_SPECIFICATION`): write the document set explicitly chosen in Q1b (`TS_ONLY`, `PRD_ONLY` or `TS_PRD`) from the selected template; include root-appropriate architecture/processing, full-name graphs when useful, outputs, evidence, limits, risks, tests, and applicable appendices.
+1. **Write artifacts** (`TECHNICAL_SPECIFICATION`): write the document set explicitly chosen in Q1b (`TS_ONLY`, `TS_FSD`, or `FSD_ONLY`) from the selected template; include root-appropriate architecture/processing, full-name graphs when useful, outputs, evidence, limits, risks, tests, and applicable appendices.
 2. **Chat only** (`CHAT_ANALYSIS`): provide the analysis in chat only; create no file and record `CHAT_ONLY` in Q1b without asking. Keep evidence, full canonical names, scope, limitations, and completion status visible in the response.
 3. **Write + chat summary** (`BOTH`): write the document set chosen in Q1b and provide a concise chat summary. Do not redo or materially shorten the analysis in the summary; point to the file(s) for detail.
 
 All three modes use the same discovery, evidence, and interpretation workflow. Only presentation and artifact-specific validation differ. If the user's request explicitly says “chat only” or “no file,” select `CHAT_ANALYSIS` without asking again. If it explicitly requests a file/artifact, select `TECHNICAL_SPECIFICATION` (or `BOTH` when a chat summary is requested); the exact document set still comes from Q1b.
 
 ## Q1b. After the reverse engineering: which document(s)?
-Always include the document-set question in the preflight batch for file modes; ask it with Q1/Q3/Q5/Q6, not in a later round. Offer `TS_ONLY` as the recommended default, but never substitute it silently: the user must explicitly choose among the four options below. A silent `TS_ONLY` is a preflight defect even when the request never mentioned a PRD.
+Always include the document-set question in the preflight batch for file modes; ask it with Q1/Q3/Q5/Q6, not in a later round. Offer `TS_ONLY` as the recommended default, but never substitute it silently: the user must explicitly choose among the options below. A silent `TS_ONLY` is a preflight defect even when the request never mentioned an FSD. PRD is a logical archive and is not a Q1b option; a user asking for PRD maps to FSD unless they explicitly require the archived contract.
 1. `TS_ONLY` — **recommended default** — Technical Specification only.
-2. `PRD_ONLY` — Product Requirement Document only.
-3. `TS_PRD` — both documents, derived from one analysis and one evidence model.
+2. `TS_FSD` — both documents, derived from one analysis and one evidence model.
+3. `FSD_ONLY` — Functional Specification only.
 4. `CHAT_ONLY` — no documents (equivalent to Q1 `CHAT_ANALYSIS`).
 In chat-only mode skip this question and record `CHAT_ONLY`.
 
-When both are selected, the PRD describes as-is capability unless direct business evidence exists for intent, persona, KPI, vision, or priority (`prd-and-architecture-modules.md`). Never author plausible business content to fill a PRD. A PRD-only request still runs the same read-only discovery; it does not relax evidence rules.
+When both are selected, the FSD describes as-is capability unless direct business evidence exists for intent, persona, KPI, vision, or priority (`prd-and-architecture-modules.md`). Never author plausible business content to fill an FSD. An FSD-only request still runs the same read-only discovery; it does not relax evidence rules.
 
 Q2 (intensity) and Q4 (language) apply to every mode. Q3 (template), Q5 (output format), and Q6 (file destination) apply only to modes that write files; for `CHAT_ONLY`/`CHAT_ANALYSIS`, skip them entirely.
 
@@ -52,10 +52,11 @@ For CDS roots, maximum breadth includes active FROM/JOIN/set-operation/table-fun
 
 ## Q3. Which template governs the document structure?
 File modes only. Resolve without asking when the request names a template, supplies one, or explicitly keeps the default. When asking, allow a freeform answer (`allowFreeformInput: true` in the VS Code questions tool): options 2–4 are examples, not a closed enum. A user-typed path, attachment name, or pasted structure is valid input and must be checked for readability before use.
-1. **Canonical default** — `templates/technical-specification.md` of this skill.
-2. **Another file under `templates/`** — the file the user names.
-3. **A user-supplied template** — a path, an attachment, or pasted structure.
-4. **Their own section list** — the user dictates sections directly.
+1. **Canonical default** — `templates/technical-specification.md` for TS; `templates/functional-specification.md` for FSD. `templates/product-requirement-document.md` is archived, not selectable.
+2. **Project override** — the approved template under `Projects/<PROJECT>/doc-template/` when `project.yaml` has `doc_template: project-default`; confirm exactly one readable template in that folder.
+3. **Another file under `templates/`** — the file the user names.
+4. **A user-supplied template** — a path, an attachment, or pasted structure.
+5. **Their own section list** — the user dictates sections directly.
 
 Before using any non-default template, confirm the artifact exists and can be read. If it is unreadable, missing, or only partially supplied, say what failed and ask; never reconstruct the missing structure from memory or from a similar earlier document.
 
@@ -76,11 +77,11 @@ File modes only. Default to `MARKDOWN` with one file per selected document when 
 
 | Choice | Documents selected | Files produced |
 |---|---|---|
-| `MARKDOWN` | `TS_ONLY` or `PRD_ONLY` | one `.md` |
-| `MARKDOWN` | `TS_PRD` | two `.md` files (TS + PRD), validated separately |
+| `MARKDOWN` | `TS_ONLY` or `FSD_ONLY` | one `.md` |
+| `MARKDOWN` | `TS_FSD` | two `.md` files (TS + FSD), validated separately |
 | `MARKDOWN_WORD_READY` | as above | same count, Word-safe syntax in each |
 | `DOCX` | as above | same count, only after converter verification |
-| `HTML` | `TS_ONLY`, `PRD_ONLY`, or `TS_PRD` | **one** `.html` only — the sole reader-facing deliverable. Switchable panels (`data-doc="ts|prd"`, `data-lang="th|en"`), one shared evidence model, canonical sample shell with `langToggle`/`shell-js`; never one HTML per document and never ship the `.md` build sources beside it |
+| `HTML` | `TS_ONLY`, `TS_FSD`, or `FSD_ONLY` | **one** `.html` only — the sole reader-facing deliverable. Switchable panels (`data-doc="ts|fsd"`, `data-lang="th|en"`), one shared evidence model, canonical sample shell with `langToggle`/`shell-js`; never one HTML per document and never ship the `.md` build sources beside it |
 
 Apply `output-packaging.md` for syntax constraints, font choice, converter verification, and Mermaid handling. `HTML` is a derived rendition of the same analysis; it never becomes a second authored source and never changes evidence classification. Never promise `DOCX` before verifying the converter. If it is unavailable, report that plainly and offer `MARKDOWN_WORD_READY` plus the conversion command instead of substituting silently.
 
@@ -99,7 +100,7 @@ File modes only. Do not create or save a file until the user has either specifie
 
 If any of the three decisions is missing or ambiguous, ask one concise preflight question before writing. Present the exact proposed directory, filename(s), full path(s), and resulting file count, plus one of: create only if absent / overwrite / create versioned copy / choose another path / switch to chat-only. Allow a freeform answer (`allowFreeformInput: true` in the VS Code questions tool): the user may type a different directory, filename, or overwrite policy than the offered options. A typed path is consent only for what it states; re-check existence and validate all three decisions before writing. If existence cannot be safely checked, say so and do not claim that the path is new or safe to overwrite. Ask nothing about file paths in `CHAT_ONLY`/`CHAT_ANALYSIS` mode. For `EN+TH`, confirm all paths; for `HTML`, list the single combined path.
 
-Suggested filenames, only when useful and clearly labelled as proposals: `<ROOT>_Technical_Specification.md`, `<ROOT>_Product_Requirement_Document.md`, `<ROOT>_Documentation.html` (single combined HTML). For bilingual Markdown add `_EN`/`_TH`. A suggestion does not set or imply a directory, overwrite policy, or approval. Adjust the extension to the chosen format.
+Suggested filenames, only when useful and clearly labelled as proposals: `<ROOT>_Technical_Specification.md`, `<ROOT>_Functional_Specification.md`, `<ROOT>_Documentation.html` (single combined HTML with TS/FSD panels). For bilingual Markdown add `_EN`/`_TH`. A suggestion does not set or imply a directory, overwrite policy, or approval. Adjust the extension to the chosen format.
 
 ## Advanced Overrides
 Ask only when requested or materially necessary:
