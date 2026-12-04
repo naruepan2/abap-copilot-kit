@@ -1745,19 +1745,22 @@
             </div>
           </div>
           <section data-module="core">
-            <h2 id="prd-s1"><span class="n">1.</span>Functional Overview / ภาพรวมเชิงฟังก์ชัน <span class="en">(Functional Overview)</span></h2>
+            <h2 id="prd-s1"><span class="n">1.</span>Functional Overview / ภาพรวมเชิงฟังก์ชัน <span
+                class="en">(Functional Overview)</span></h2>
             <p>เอกสารนี้สะทับ capability ที่พบจาก <code>ZC_DEMO_OPEN_ORDER_MARGIN</code> และ CDS stack ที่เกี่ยวข้อง ใช้
               evidence model ชุดเดียวกับ TS</p>
           </section>
           <section data-module="core">
-            <h2 id="prd-s2"><span class="n">2.</span>Flow and Business Rules / การไหลและกฎธุรกิจ <span class="en">(Functional Flow and Business Rules)</span></h2>
+            <h2 id="prd-s2"><span class="n">2.</span>Flow and Business Rules / การไหลและกฎธุรกิจ <span
+                class="en">(Functional Flow and Business Rules)</span></h2>
             <p>แสดงยอดขายเทียบต้นทุนและอัตรากำไรของใบสั่งที่ยังเปิดอยู่ กรองตามองค์กรและช่วงส่งมอบ</p>
             <p class="en-note" style="font-size:.85rem;color:var(--muted)">เจตนาทางธุรกิจ (business intent) ยังเป็น
               <code>UNVERIFIED_INTENT</code> เพราะไม่มี business evidence โดยตรง
             </p>
           </section>
           <section data-module="core">
-            <h2 id="prd-s3"><span class="n">3.</span>Inputs, Outputs and Data Mapping / อินพุต เอาต์พุต และข้อมูล <span class="en">(Inputs, Outputs, and Data Mapping)</span></h2>
+            <h2 id="prd-s3"><span class="n">3.</span>Inputs, Outputs and Data Mapping / อินพุต เอาต์พุต และข้อมูล <span
+                class="en">(Inputs, Outputs, and Data Mapping)</span></h2>
             <div class="wrap">
               <table>
                 <thead>
@@ -1784,7 +1787,8 @@
             </div>
           </section>
           <section data-module="core">
-            <h2 id="prd-s4"><span class="n">4.</span>Validation, Error and Authorization / การตรวจสอบ ข้อผิดพลาด และสิทธิ์ <span class="en">(Validation, Error Handling, and Authorization)</span>
+            <h2 id="prd-s4"><span class="n">4.</span>Validation, Error and Authorization / การตรวจสอบ ข้อผิดพลาด
+              และสิทธิ์ <span class="en">(Validation, Error Handling, and Authorization)</span>
             </h2>
             <div class="wrap">
               <table>
@@ -1810,7 +1814,8 @@
             </div>
           </section>
           <section data-module="core">
-            <h2 id="prd-s5"><span class="n">5.</span>Technical Realization / การ implement ทางเทคนิค <span class="en">(Technical Realization)</span>
+            <h2 id="prd-s5"><span class="n">5.</span>Technical Realization / การ implement ทางเทคนิค <span
+                class="en">(Technical Realization)</span>
             </h2>
             <div class="wrap">
               <table>
@@ -1834,18 +1839,21 @@
             </div>
           </section>
           <section data-module="core">
-            <h2 id="prd-s6"><span class="n">6.</span>Test Scenarios / สถานการณ์ทดสอบ <span class="en">(Test Scenarios)</span></h2>
+            <h2 id="prd-s6"><span class="n">6.</span>Test Scenarios / สถานการณ์ทดสอบ <span class="en">(Test
+                Scenarios)</span></h2>
             <p>ลำดับที่พบจาก source: ใส่เงื่อนไข → อ่าน view → ได้ผลลัพธ์ต่อรายการ <span class="id">EV-001</span> ·
               journey เป็น interpretation ไม่ใช่ UX ที่อนุมัติแล้ว</p>
           </section>
           <section data-module="core">
-            <h2 id="prd-s7"><span class="n">7.</span>Findings and Open Questions /  Findings และคำถามที่รอยืนยัน <span class="en">(Findings and Open Questions)</span></h2>
+            <h2 id="prd-s7"><span class="n">7.</span>Findings and Open Questions / Findings และคำถามที่รอยืนยัน <span
+                class="en">(Findings and Open Questions)</span></h2>
             <p>BR-001: ต้นทุนมาจาก <code>KSCHL = 'VPRS'</code> เท่านั้น <span class="badge b-int">INTERPRETATION</span>
               <span class="id">EV-003</span> — ไม่ใช่กฎที่ businesses อนุมัติ
             </p>
           </section>
           <section data-module="core">
-            <h2 id="prd-s8"><span class="n">8.</span>Evidence, Acceptance and Traceability / หลักฐาน การยอมรับ และการเชื่อมโยง <span class="en">(Evidence, Acceptance, and Traceability)</span></h2>
+            <h2 id="prd-s8"><span class="n">8.</span>Evidence, Acceptance and Traceability / หลักฐาน การยอมรับ
+              และการเชื่อมโยง <span class="en">(Evidence, Acceptance, and Traceability)</span></h2>
             <p>ใช้โครงผลลัพธ์ร่วมกับ TS Section 7 (<code>DECLARED</code>) · ความหมายทางธุรกิจเป็น
               <code>INTERPRETATION</code> <span class="id">EV-001</span> · ชื่อลูกค้าจาก <code>KNA1~NAME1</code> <span
                 class="id">EV-002</span>
@@ -1865,13 +1873,15 @@
               ข้อจำกัดที่ยืนยันได้คือไม่มี guard สำหรับยอดเป็นศูนย์ <span class="id">EV-001</span></p>
           </section>
           <section data-module="core">
-            <h2 id="prd-s11"><span class="n">3.</span>How to Test / เกณฑ์การยอมรับ <span class="en">(How to Test — Acceptance Criteria)</span></h2>
+            <h2 id="prd-s11"><span class="n">3.</span>How to Test / เกณฑ์การยอมรับ <span class="en">(How to Test —
+                Acceptance Criteria)</span></h2>
             <p><strong>Given</strong> ยอดเป็นศูนย์ · <strong>When</strong> คำนวณ MarginPercent · <strong>Then</strong>
               ต้องไม่เกิด DIV0 — นี่คือการอ่านพฤติกรรมจาก source พร้อม <span class="id">EV-001</span> ไม่ใช่ acceptance
               ที่ธุรกิจอนุมัติ</p>
           </section>
           <section data-module="core">
-            <h2 id="prd-s12"><span class="n">4.</span>Evidence and Acceptance / หลักฐานและการยอมรับ <span class="en">(Evidence and Acceptance)</span></h2>
+            <h2 id="prd-s12"><span class="n">4.</span>Evidence and Acceptance / หลักฐานและการยอมรับ <span
+                class="en">(Evidence and Acceptance)</span></h2>
             <p>ความเสี่ยง F-01..F-04 ใช้ร่วมกับ TS · business intent, KPI, vision และ priority เป็น
               <code>UNVERIFIED_INTENT</code> ทั้งหมดเพราะไม่มี business evidence
             </p>
@@ -1995,7 +2005,8 @@
                  <pre class="mermaid"> block as "done". -->
             <figure class="mermaid-static">
               <!-- Paste the rendered SVG markup here, with every internal id/url(#id) prefixed per panel. -->
-              <figcaption>Diagram summary — full canonical names in node labels; Appendices A/C are authoritative.</figcaption>
+              <figcaption>Diagram summary — full canonical names in node labels; Appendices A/C are authoritative.
+              </figcaption>
             </figure>
             <details class="mermaid-source">
               <summary>Mermaid source (source ledger — render to static SVG before delivery)</summary>
