@@ -51,8 +51,12 @@ def read_delivered(path: Path) -> str:
 def check_common(text: str, label: str) -> None:
     leftovers = sorted(set(PLACEHOLDER_RE.findall(text)))
     check(not leftovers, f"{label} has unreplaced template placeholders: {leftovers[:6]}")
+    # EV IDs belong in tables/registers. Markdown rows start with '|'/'-'/'*';
+    # HTML rows/cells start with '<tr'/'<td'/'<th'. Lines inside code fences and
+    # appendix/register sections are traceability surfaces, not narrative prose.
     inline_ev = [line.strip() for line in text.splitlines()
-                 if EVIDENCE_RE.search(line) and not line.lstrip().startswith(("|", "-", "*"))]
+                 if EVIDENCE_RE.search(line)
+                 and not line.lstrip().startswith(("|", "-", "*", "<tr", "<td", "<th", "<table"))]
     check(not inline_ev, f"{label} has EV tokens in narrative prose: {inline_ev[:3]}")
     for marker in MOJIBAKE_MARKERS:
         if marker in text:
@@ -393,6 +397,23 @@ if delivered_paths:
             delivered_ev = set(EVIDENCE_RE.findall(text))
             check(bool(delivered_ev),
                   f"{label} has no evidence IDs in the evidence register/appendix")
+            # Thai text corrupted into '?' (PowerShell here-string / stdin pipe
+            # re-encoding) is irreversible: the bytes are valid UTF-8 but the
+            # prose is gone. The canonical sample has zero '?' in TH panels;
+            # tolerate only a few punctuation marks, not hundreds.
+            for lang in ("th",):
+                for d in ("ts", "fsd"):
+                    m = re.search(r'data-doc="' + d + r'"[^>]*data-lang="' + lang +
+                                  r'"[^>]*>(.*?)</article>', text, re.S)
+                    if m:
+                        th_body = m.group(1)
+                        qmarks = th_body.count("?")
+                        thai_chars = len(re.findall(r"[\u0E00-\u0E7F]", th_body))
+                        check(qmarks <= 10 or qmarks * 10 <= thai_chars,
+                              f"{label} {d}/{lang} panel has {qmarks} '?' against "
+                              f"{thai_chars} Thai chars — Thai prose was replaced by "
+                              f"'?' (do not pipe Thai through a PowerShell here-string "
+                              f"into Python stdin; write the file directly)")
             if '<pre class="mermaid">' in text or 'class="mermaid ' in text:
                 rendered = ('class="mermaid-static"' in text or '<svg' in text
                             or 'mermaid.initialize' in text or 'mermaid.run' in text)

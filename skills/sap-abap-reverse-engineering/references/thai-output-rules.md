@@ -36,6 +36,16 @@ Keep hedge and uncertainty wording that separates `HYPOTHESIS` from `OBSERVED`. 
 
 Use bilingual headings in Thai output: Thai heading followed by the contract heading in parentheses, for example `## 2. ภาพรวมทางเทคนิค (Technical Overview)`. This keeps section numbers traceable to the contract and keeps the Word table of contents stable. In `EN` output keep the English headings as-is.
 
+## Do not pipe Thai through PowerShell here-strings
+
+A PowerShell 5.1 here-string (`@' ... '@ | python -`) passes its body to the child process in the console's ANSI/legacy encoding. Thai characters become `?` before Python ever sees them, so writing the generated file as UTF-8 afterwards still produces valid UTF-8 bytes containing question marks instead of prose. This damage is irreversible — it cannot be repaired by re-decoding the file.
+
+When generating an `EN+TH` HTML deliverable with Thai panels:
+
+- Generate the file with a direct file-write tool, or write the generator script as a UTF-8 **BOM** `.ps1`/`.py` file and execute that file. Never paste Thai prose into a PowerShell here-string or pipe it into a Python/Node stdin.
+- After generation, count `?` and Thai-range characters inside each `data-lang="th"` panel. A few punctuation marks are fine; hundreds of `?` next to a low Thai count means the panel was corrupted. `validate_template_kit.py --delivered` fails this condition.
+- Recovering from it means regenerating Thai text from a correct source, not re-encoding the damaged file.
+
 ## Final language check
 
 Before declaring the artifact accepted, check the actual rendered file, not your intention:
