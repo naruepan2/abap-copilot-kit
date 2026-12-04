@@ -182,13 +182,15 @@ if EXPORT_DOCX.exists():
                   "REFERENCE_NOT_FOUND"):
         check(token in exporter, f"exporter does not reuse/handle the Word reference template: {token}")
 
-    # FSD template has three core sections plus the required RE evidence/acceptance section.
+    # FSD template follows the official functional-specification structure.
     for lang in ("th", "en"):
         m = re.search(r'data-doc="fsd"[^>]*data-lang="' + lang + r'"[^>]*>(.*?)</article>', html, re.S)
         check(m is not None, f"FSD {lang} panel body not found")
         if m:
             body = m.group(1)
-            for token in ('Context', 'Solution Design', 'How to Test', 'Evidence and Acceptance'):
+            for token in ('Functional Overview', 'Functional Flow', 'Inputs, Outputs',
+                          'Validation', 'Technical Realization', 'Test Scenarios',
+                          'Findings and Open Questions', 'Evidence, Acceptance'):
                 check(token.lower() in body.lower(), f"FSD {lang} panel missing section marker: {token}")
             check(bool(re.search(r'\bEV-\d{3}\b', body)), f"FSD {lang} panel has no evidence ID")
 
@@ -388,7 +390,15 @@ if delivered_paths:
                                       r'"[^>]*>(.*?)</article>', text, re.S)
                     check(match is not None and len(match.group(1).strip()) >= 200,
                           f"{label} panel {doc}/{lang} is missing or effectively empty")
-            notes.append(f"{label}: panels={len(panels)}, evidence={len(set(EVIDENCE_RE.findall(text)))}")
+            delivered_ev = set(EVIDENCE_RE.findall(text))
+            check(bool(delivered_ev),
+                  f"{label} has no evidence IDs in the evidence register/appendix")
+            if '<pre class="mermaid">' in text or 'class="mermaid ' in text:
+                rendered = ('class="mermaid-static"' in text or '<svg' in text
+                            or 'mermaid.initialize' in text or 'mermaid.run' in text)
+                check(rendered, f"{label} has raw Mermaid source but no rendered SVG or pinned renderer")
+                check('<details' in text, f"{label} raw Mermaid source is not kept in a labelled details block")
+            notes.append(f"{label}: panels={len(panels)}, evidence={len(delivered_ev)}")
         else:
             notes.append(f"{label}: unsupported suffix {delivered.suffix}; structural checks skipped")
 

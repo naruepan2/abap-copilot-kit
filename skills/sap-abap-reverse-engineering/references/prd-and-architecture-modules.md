@@ -13,7 +13,7 @@ This reference adapts the externally supplied TS/PRD kits and the SAP Functional
 
 An FSD uses `templates/functional-specification.md` and has its own approval of destination, filename, and overwrite handling. It never becomes a default side effect of a Technical Specification. If an FSD and TS are both requested, derive both from one analysis and one evidence model; never re-analyse SAP separately for each, and never let one rendered version change facts in the other. The workflow writes and validates each document separately (SKILL.md steps 7 and 9).
 
-Core FSD sections have named producers from the one evidence model: §1.6 Dependencies ← TS dependency evidence; §2.1 Data Model ← TS DDIC/field-lineage evidence; §2.2 UI ← TS UI evidence; §2.3–2.4 Logic ← observed processing/call or SQL behavior; §2.7 Authorizations ← TS authorization evidence; §3 How to Test ← restated observed behavior with `EV-*` IDs; §4 Evidence and Acceptance ← shared evidence model, claim classes, limitations, and TS traceability. Business background, standard gap, alternatives and acceptance are `UNVERIFIED_INTENT` without direct business evidence.
+Core FSD sections have named producers from the one evidence model: §1 Functional Overview ← observed trigger/outcome and evidenced scope; §2 Functional Flow and Business Rules ← observed processing/call or SQL behavior; §3 Inputs, Outputs and Data Mapping ← TS DDIC/field-lineage evidence; §4 Validation/Error/Authorization ← TS authorization evidence; §5 Technical Realization ← TS object/dependency evidence; §6 Test Scenarios ← restated observed behavior, EV IDs in the register only; §7 Findings and Open Questions ← evidence gaps and conflicts; §8 Evidence, Acceptance and Traceability ← shared evidence model, claim classes, limitations, and TS traceability. Omit non-applicable sections under the template's dynamic generation policy; renumber the remainder sequentially. Business intent, KPI, vision, priority and business acceptance are `UNVERIFIED_INTENT` without direct business evidence.
 
 The FSD reconstructed from source is **as-is capability documentation**, not a statement of what the business should want. Business intent, personas, KPIs, vision, priority, and release context require direct business evidence. Without it, mark those items `UNVERIFIED_INTENT` or omit the section; never invent them from the code.
 
@@ -26,7 +26,8 @@ Use this skill's labels in every deliverable. The external names below are shown
 | `Verified` | `OBSERVED` | directly evidenced with object + location |
 | `Derived` | `INTERPRETATION` | logically derived, still a distinct label |
 | `Assumed` | `ASSUMPTION` | plausible but unverified |
-| `Unknown` | `NOT_COLLECTED` | serialize as `NOT_COLLECTED`; `UNRESOLVED` is a reader-facing close reason kept in the locator/provenance, never a `claim_class` value |
+| `Unknown` / `Confirmation Required` | `NOT_COLLECTED` | serialize as `NOT_COLLECTED`; `UNRESOLVED` is a reader-facing close reason kept in the locator/provenance, never a `claim_class` value |
+| `Conflict Identified` | `NOT_COLLECTED` with conflict reason | describe the inconsistency without choosing a source; keep the reason in the locator/provenance |
 | — | `HYPOTHESIS` | competing explanation with falsification test — has no external equivalent, keep it |
 | — | `UNVERIFIED_INTENT` | business intent without direct evidence — has no external equivalent, keep it |
 
