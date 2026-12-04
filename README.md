@@ -68,6 +68,14 @@ object already exists before registering it, then offers project default, the bu
 base, or a blank shell. Shape rules and human-error handling live in those two skills and in the
 improvement register, not here.
 
+Reverse-engineering documents use a project-scoped template in the same way: `project.yaml` carries
+`doc_template` (`canonical`, `project-default`, or `none`) and `Projects/<PROJECT>/doc-template/`
+holds the approved set. The active canonical documents are `TECHNICAL_SPECIFICATION` and an opt-in
+`FUNCTIONAL_SPECIFICATION` that follows the official reverse-engineered FS structure; PRD is a
+logical archive, not a selectable option. `HTML` is one combined, evidence-shared rendition with
+TS/FSD × TH/EN panels. The exact rules, dynamic section policy, and validation live in the RE skill
+and the improvement register, not here.
+
 ## Two work modes
 
 - **`ABAP Developer by Pongg`** — single tasks and short changes. It routes by task, checks the
