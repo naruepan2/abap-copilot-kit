@@ -58,6 +58,7 @@ Each workflow stage is complete only when its required evidence is recorded or a
 - Static Dependency Analyzer complexity does not prove runtime performance. Runtime claims require ST05 and SAP HANA PlanViz evidence.
 - Do not expose private reasoning. Show plan, evidence, decisions, checkpoints, outcomes, and limitations.
 - Separate observed behavior, interpretation, assumption, and unverified intent. Requirements/specification evidence takes precedence; when unavailable, state that compliance is unverified.
+- Keep stable evidence IDs in structured evidence tables and locator columns. In reader-facing prose use the object and line/location in natural language; do not scatter `EV-...` tokens through explanatory sentences. Traceability stays resolvable in Appendix D and the evidence model.
 - Keep structural completion separate from semantic/field-lineage completion. Use the completion statuses in `references/completion-and-acceptance.md` and never upgrade a partial result to complete by inference.
 - Preserve requested output language. `EN`, `TH`, and `EN+TH` follow `references/thai-output-rules.md`; SAP identifiers, code, and canonical status labels keep their original form in every language.
 - A user-selected template governs structure only. Never let it remove evidence IDs, evidence classes, limitation reporting, completion separation, counts, or final acceptance; record any structural deviation in Document Control.

@@ -8,7 +8,7 @@ Every Technical Specification begins with a three-line summary under the H1: evi
 
 ## Evidence strength
 
-Every material claim resolves to a stable evidence ID. The pointer states what was read and where:
+Every material claim resolves to a stable evidence ID **in the evidence table or register**. The reader-facing prose should name the object and location directly and stay readable; do not append `EV-...` tokens to every sentence. The pointer states what was read and where:
 
 - **Identity/metadata claims** — object name, type, package, version or fingerprint, endpoint or table read.
 - **Behavior, calculation, filter, or lineage claims** — additionally the **line range** (or the equivalent location) inside the verified source version where the claim can be checked. At `COMPREHENSIVE` and `MAXIMUM` intensity, a behavior claim without a locatable source position is recorded as `INTERPRETATION` or `NOT_COLLECTED`, not as `OBSERVED`.

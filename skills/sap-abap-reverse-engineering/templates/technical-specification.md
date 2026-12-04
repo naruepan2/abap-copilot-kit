@@ -96,7 +96,7 @@
 {{SCRATCHPAD_CLEANUP}}
 ## Evidence and status conventions
 <!-- Conditional modules from prd-and-architecture-modules.md: include only when the evidence trigger fires. Module names should match data-module values if an HTML rendition is produced. -->
-- Cite each material claim with a stable evidence ID resolvable in Appendix D (object/type, source version or metadata endpoint, location, and read date when available).
+- Cite each material claim in its evidence locator column with a stable evidence ID resolvable in Appendix D (object/type, source version or metadata endpoint, location, and read date when available). Keep `EV-...` labels out of narrative paragraphs except in evidence/limitations and traceability tables.
 - Distinguish `OBSERVED`, `INTERPRETATION`, `ASSUMPTION`, `UNVERIFIED_INTENT`, and `NOT_COLLECTED`. Mark provider gaps, user/standard boundaries, truncation, and unresolved items explicitly.
 - Keep canonical-object, occurrence, source-read, edge/path, terminal, and reporting-scope counts separate. Preserve exact counts where evidence permits.
 - For output fields, identify the evidence class (`DECLARED`, `EXPOSED`, `UI_CONFIGURED`, or `RUNTIME_OBSERVED`) and source. `DECLARED` means structure/type or CDS elements; `EXPOSED` means service-definition exposure; `UI_CONFIGURED` means UI metadata explicitly selects/configures fields; `RUNTIME_OBSERVED` means output was directly captured in an authorized test/run. These classes are not interchangeable. Do not fabricate sample values or claim actual rendered output from a row type or CDS projection alone.

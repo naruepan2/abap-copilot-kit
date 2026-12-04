@@ -8,7 +8,7 @@ Apply when the requested output language is Thai (`TH`) or part of a bilingual d
 - Suffixes are part of the name: `_0`, `_1`, `_TMP` are not standalone labels and must not be reworded.
 - Technical identifiers and literals: `CDS`, `AMDP`, `DCL`, `BDEF`, `SRVD`, `SELECT`, `UNION ALL`, annotation names, class/method names.
 - Evidence classes (`DECLARED`, `EXPOSED`, `UI_CONFIGURED`, `RUNTIME_OBSERVED`), completion statuses, quality statuses, and enum values.
-- Evidence IDs, appendix letters, section numbers, dates, counts, and numeric values — keep digits, do not spell numbers out.
+- Evidence IDs, appendix letters, section numbers, dates, counts, and numeric values — keep digits, do not spell numbers out. Keep `EV-...` tokens in evidence tables and registers; write Thai narrative with object name and line/location instead of inline `EV-...` clutter.
 - Mermaid identifiers and labels; if a label must be Thai, keep the full object name intact inside it.
 
 ## Thai prose rules

@@ -72,12 +72,12 @@ This template is for a new custom application/transaction or a major enhancement
 ## 3. How to Test
 
 {{FSD_TEST_SCENARIOS}}
-<!-- Given/When/Then restates observed behaviour with EV IDs. Never present business-approved acceptance without direct business evidence. -->
+<!-- Given/When/Then restates observed behaviour. Put EV IDs in the evidence locator column, not in the narrative sentence. Never present business-approved acceptance without direct business evidence. -->
 
 ## 4. Evidence and Acceptance
 
 {{FSD_EVIDENCE_REGISTER}}
-<!-- Stable EV-... IDs with object/type, source version or endpoint, location, read date. Keep full canonical names. -->
+<!-- Stable EV-... IDs with object/type, source version or endpoint, location, read date. Keep full canonical names. Keep EV labels in this register and traceability table; narrative sections name object and location naturally. -->
 
 {{FSD_CLAIMS_AND_LIMITATIONS}}
 <!-- OBSERVED / INTERPRETATION / ASSUMPTION / NOT_COLLECTED / HYPOTHESIS / UNVERIFIED_INTENT. Include unresolved, provider-limited, evidence gaps, count hygiene. -->

@@ -51,6 +51,9 @@ def read_delivered(path: Path) -> str:
 def check_common(text: str, label: str) -> None:
     leftovers = sorted(set(PLACEHOLDER_RE.findall(text)))
     check(not leftovers, f"{label} has unreplaced template placeholders: {leftovers[:6]}")
+    inline_ev = [line.strip() for line in text.splitlines()
+                 if EVIDENCE_RE.search(line) and not line.lstrip().startswith(("|", "-", "*"))]
+    check(not inline_ev, f"{label} has EV tokens in narrative prose: {inline_ev[:3]}")
     for marker in MOJIBAKE_MARKERS:
         if marker in text:
             check(False, f"{label} contains mojibake {marker.encode('unicode_escape').decode('ascii')}")
