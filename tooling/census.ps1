@@ -154,6 +154,7 @@ function Get-SweepReason([string]$group, [string]$p) {
         # name is specific so an unknown skill's subtree still fails as BLIND.
         if ($p -match '^sap-abap-reverse-engineering\\') { return 'kit-authored reverse-engineering skill content' }
         if ($p -match '^sap-new-program\\references\\salv\\') { return 'shared SALV asset pointer in installed skill' }
+        if ($p -match '^pingpong-help\\') { return 'kit-authored pingpong-help skill content' }
         return $null
     }
     if ($group -eq 'live\agent-skills') {
