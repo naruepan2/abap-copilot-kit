@@ -8,12 +8,78 @@ param(
     [switch]$Pending
 )
 $ErrorActionPreference = 'Stop'
+function Assert-NoReparsePointInPath {
+    param([string]$Path, [string]$Boundary)
+    $fullPath = [IO.Path]::GetFullPath($Path)
+    $root = [IO.Path]::GetFullPath($Boundary).TrimEnd([IO.Path]::DirectorySeparatorChar)
+    $prefix = $root + [IO.Path]::DirectorySeparatorChar
+    if (-not $fullPath.Equals($root, [StringComparison]::OrdinalIgnoreCase) -and
+        -not $fullPath.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Path must stay inside $root"
+    }
+    $rootItem = $null
+    try {
+        $rootItem = Get-Item -LiteralPath $root -Force -ErrorAction Stop
+    } catch [System.Management.Automation.ItemNotFoundException] {
+        return
+    }
+    if ($rootItem.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        throw "Reparse points are not allowed in context paths: $root"
+    }
+
+    $relative = $fullPath.Substring($root.Length).TrimStart([char[]]@(
+        [IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar
+    ))
+    $current = $root
+    $segments = @($relative -split '[\\/]')
+    for ($index = 0; $index -lt $segments.Count; $index++) {
+        $segment = $segments[$index]
+        if (-not $segment) { continue }
+        $candidate = Join-Path $current $segment
+        $item = $null
+        try {
+            $item = Get-Item -LiteralPath $candidate -Force -ErrorAction Stop
+        } catch [System.Management.Automation.ItemNotFoundException] {
+            # Get-Item can report a dangling link as missing; inspect the
+            # parent entry before treating the component as absent.
+            $entries = @(Get-ChildItem -LiteralPath $current -Force -ErrorAction Stop |
+                Where-Object { $_.Name -ieq $segment })
+            if ($entries.Count -eq 0) { break }
+            if ($entries.Count -gt 1) { throw "Ambiguous path component: $segment" }
+            $item = $entries[0]
+        }
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw "Reparse points are not allowed in context paths: $($item.FullName)"
+        }
+        if ($index -lt ($segments.Count - 1) -and -not $item.PSIsContainer) {
+            throw "Path component is not a directory: $($item.FullName)"
+        }
+        $current = $item.FullName
+    }
+}
+
+function Assert-NoReparseDescendants {
+    param([string]$Path)
+    foreach ($item in Get-ChildItem -LiteralPath $Path -Recurse -Force) {
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw "Reparse points are not allowed in context paths: $($item.FullName)"
+        }
+    }
+}
+
 $kit = if ($env:ABAP_KIT_ROOT) { $env:ABAP_KIT_ROOT } else {
     $pin = Join-Path $PSScriptRoot 'kit-root.txt'
     if (Test-Path -LiteralPath $pin) { (Get-Content -LiteralPath $pin -Raw).Trim() } else { Split-Path $PSScriptRoot -Parent }
 }
 $base = Join-Path $kit 'Projects'
-$dir = Join-Path $base (Join-Path $Project 'agent-context')
+if ([string]::IsNullOrWhiteSpace($Project) -or [IO.Path]::IsPathRooted($Project) -or
+    $Project -in @('.', '..') -or $Project -match '[\\/:*?"<>|]' -or $Project -match '[. ]$') {
+    throw 'Project must be a single folder name under Projects'
+}
+$projectDir = Join-Path $base $Project
+$dir = Join-Path $projectDir 'agent-context'
+Assert-NoReparsePointInPath -Path $dir -Boundary $base
+if (Test-Path -LiteralPath $dir) { Assert-NoReparseDescendants -Path $dir }
 
 # -Pending is a surface, not a learning mechanism. It lists a bounded number of inbox drafts by
 # metadata only (status/confidence/source/date). Draft bodies are NEVER printed or loaded, and no
@@ -25,6 +91,8 @@ if ($Pending) {
     $inbox = Join-Path $dir 'inbox'
     $drafts = @()
     if (Test-Path -LiteralPath $inbox) {
+        Assert-NoReparsePointInPath -Path $inbox -Boundary $dir
+        Assert-NoReparseDescendants -Path $inbox
         foreach ($f in (Get-ChildItem -LiteralPath $inbox -Recurse -File -Filter *.md | Sort-Object LastWriteTime)) {
             $text = [IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8)
             $m = [regex]::Match($text, '(?s)^---\r?\n(.*?)\r?\n---')
@@ -107,10 +175,12 @@ $out = $parts -join "`n"
 $summary = "current=$(@($inScope | Where-Object { $_.Freshness -eq 'CURRENT' }).Count) undated=$(@($inScope | Where-Object { $_.Freshness -eq 'UNDATED' }).Count) stale=$($stale.Count)"
 if ($OutFile) {
     $full = [IO.Path]::GetFullPath($OutFile)
-    $projFull = [IO.Path]::GetFullPath((Join-Path $base $Project))
-    if (-not $full.StartsWith($projFull, [StringComparison]::OrdinalIgnoreCase)) {
+    $projFull = [IO.Path]::GetFullPath($projectDir)
+    $projPrefix = $projFull.TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
+    if (-not $full.StartsWith($projPrefix, [StringComparison]::OrdinalIgnoreCase)) {
         throw "OutFile must stay inside $projFull"
     }
+    Assert-NoReparsePointInPath -Path $full -Boundary $projFull
     [IO.File]::WriteAllText($full, $out, (New-Object System.Text.UTF8Encoding($false)))
     Write-Output "WROTE $full chars=$($out.Length) notes=$($inScope.Count) $summary"
 } else {

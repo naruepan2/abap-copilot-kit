@@ -1065,13 +1065,23 @@ Line '5d. Delivery write gate covers repository paths and the deny shape'
 # create_file/edit call bypassed the namespace check while the agent claimed it was enforced.
 # Its six-case self-test also checks that a denial carries the top-level permissionDecision.
 $gatePy = Join-Path $REPO 'tooling\aad_write_gate.py'
-$pyCmd = Get-Command python -ErrorAction SilentlyContinue
-if (-not $pyCmd) { Skip 'python not on PATH - the write gate cannot be exercised' }
+$pyCmd = $null
+foreach ($candidate in @(Get-Command python -All -ErrorAction SilentlyContinue | Where-Object { $_.CommandType -eq 'Application' })) {
+    # PATH may expose the Microsoft Store execution alias before a real interpreter. Probe each
+    # candidate so an alias that cannot start is not mistaken for the Python runtime.
+    try {
+        $pythonVersion = ((& $candidate.Source --version 2>&1) -join ' ')
+        $pythonExit = $LASTEXITCODE
+        if ($pythonExit -eq 0 -and $pythonVersion -match '(?i)\bPython\s+3\.') { $pyCmd = $candidate; break }
+    } catch { continue }
+}
+if (-not $pyCmd) { Skip 'no runnable Python 3 interpreter found on PATH - Python gates cannot be exercised' }
 elseif (-not (Test-Path $gatePy)) { Skip 'aad_write_gate.py not found - nothing to exercise' }
 else {
     $gateOut = ''
-    try { $gateOut = ((& $pyCmd.Source $gatePy --selftest) -join '') } catch { $gateOut = '' }
-    if ($gateOut -notmatch 'selftest OK') {
+    $gateExit = 1
+    try { $gateOut = ((& $pyCmd.Source $gatePy --selftest 2>&1) -join ''); $gateExit = $LASTEXITCODE } catch { $gateOut = $_.Exception.Message }
+    if ($gateExit -ne 0 -or $gateOut -notmatch 'selftest OK') {
         Write-Output ('  ISSUE   delivery write gate self-test failed: ' + $gateOut.Trim())
         Note 'ISSUE' 1
     }
@@ -1087,12 +1097,13 @@ Line '5e. Command-intent ledger survives restart without blind replay'
 # cannot be distinguished from "never sent" after a crash. The detector is JSONL-first by decision;
 # no SQLite, migration or second source of truth is introduced.
 $intentPy = Join-Path $env:USERPROFILE '.agents\skills\auto-abap-delivery\scripts\command_intent.py'
-if (-not $pyCmd) { Skip 'python not on PATH - the command ledger cannot be exercised' }
+if (-not $pyCmd) { Skip 'no runnable Python 3 interpreter found on PATH - the command ledger cannot be exercised' }
 elseif (-not (Test-Path $intentPy)) { Skip 'command_intent.py not found - nothing to exercise' }
 else {
     $intentOut = ''
-    try { $intentOut = ((& $pyCmd.Source $intentPy selftest) -join '') } catch { $intentOut = '' }
-    if ($intentOut -notmatch 'selftest OK') {
+    $intentExit = 1
+    try { $intentOut = ((& $pyCmd.Source $intentPy selftest 2>&1) -join ''); $intentExit = $LASTEXITCODE } catch { $intentOut = $_.Exception.Message }
+    if ($intentExit -ne 0 -or $intentOut -notmatch 'selftest OK') {
         Write-Output ('  ISSUE   command-intent ledger self-test failed: ' + $intentOut.Trim())
         Note 'ISSUE' 1
     }
@@ -1226,21 +1237,35 @@ else {
     Write-Output ("  HEAD={0}  origin={1}  synced={2}  dirty={3}" -f $headFull.Substring(0, 7), $origFull.Substring(0, 7), ($headFull -eq $origFull), $dirtyLines.Count)
 }
 $drift = @()
+$mirrorDiscoveryErrors = @()
 # Every user-owned agent is mirrored, not just the main one. Before this, only
 # abap-developer-by-pongg was compared, so an edit to any of the other three agents sat in the
 # working tree unnoticed - which is exactly what happened to the reverse-engineer agent.
-$agentMirrors = @(Get-ChildItem "$REPO\agents" -Filter '*-by-pongg.agent.md' -ErrorAction SilentlyContinue | ForEach-Object { 'agents\' + $_.Name })
-# Skills are derived from the repository, not listed by hand. The list was hardcoded at three names
-# and stayed at three while a fourth and fifth skill were added, so a new skill was installed and
-# never drift-checked - the exact failure the agent mirror list was made dynamic to avoid.
-$skillMirrors = @(Get-ChildItem "$REPO\skills" -Directory -ErrorAction SilentlyContinue |
-    Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } |
-    ForEach-Object { 'skills\' + $_.Name + '\SKILL.md' })
+$agentMirrors = @()
+try { $agentMirrors = @(Get-ChildItem -LiteralPath (Join-Path $REPO 'agents') -File -Filter '*-by-pongg.agent.md' -ErrorAction Stop | ForEach-Object { 'agents\' + $_.Name }) }
+catch { $mirrorDiscoveryErrors += ('agents (enumeration failed: ' + $_.Exception.GetType().Name + ')') }
+# install-kit copies every file in each skill subtree, not only SKILL.md. Derive the mirror set
+# from the same managed roots and exclusions so a tool/reference/template drift cannot be invisible.
+$skillMirrors = @()
+$skillRoot = Join-Path $REPO 'skills'
+try {
+    foreach ($d in Get-ChildItem -LiteralPath $skillRoot -Directory -ErrorAction Stop) {
+        if (-not (Test-Path -LiteralPath (Join-Path $d.FullName 'SKILL.md'))) { continue }
+        try {
+            foreach ($f in Get-ChildItem -LiteralPath $d.FullName -Recurse -File -Force -ErrorAction Stop) {
+                if ($f.FullName -match '\\\.git\\|__pycache__') { continue }
+                $skillMirrors += 'skills\' + $d.Name + '\' + $f.FullName.Substring($d.FullName.Length).TrimStart('\')
+            }
+        } catch { $mirrorDiscoveryErrors += ('skills\' + $d.Name + ' (enumeration failed: ' + $_.Exception.GetType().Name + ')') }
+    }
+} catch { $mirrorDiscoveryErrors += ('skills (enumeration failed: ' + $_.Exception.GetType().Name + ')') }
 # Hooks are mirrored too, and were the one folder this section never compared. Measured 2026-11-15: the
 # live subagent-rules.cjs was a full version behind the clone - it still ran the fuzzy allowlist a
 # previous release replaced - and no section noticed, because the installer had never copied hooks/
 # either. A file that runs on every session and is compared nowhere is the worst place to be stale.
-$hookMirrors = @(Get-ChildItem "$REPO\hooks" -Filter '*.cjs' -ErrorAction SilentlyContinue | ForEach-Object { 'hooks\' + $_.Name })
+$hookMirrors = @()
+try { $hookMirrors = @(Get-ChildItem -LiteralPath (Join-Path $REPO 'hooks') -File -Filter '*.cjs' -ErrorAction Stop | ForEach-Object { 'hooks\' + $_.Name }) }
+catch { $mirrorDiscoveryErrors += ('hooks (enumeration failed: ' + $_.Exception.GetType().Name + ')') }
 # write-gate-shim.ps1 is the fixed hook path the delivery gate resolves through the kit-root pin;
 # census.ps1 and context-pack.ps1 are copied by install-kit and claimed by census as mirror-covered.
 # Measured 2026-11-25: none of the three was in $pairs, so census claimed a gate that did not read
@@ -1261,7 +1286,7 @@ $pairs = @() + $agentMirrors + $skillMirrors + $hookMirrors + @('roster.json', '
 # the repository could declare an exemption the running hooks never saw - and sections 2b and 9d both
 # trust that file to decide whether a deleted skill or a damaged tag is reported or excused. A gate
 # whose own exceptions can drift from the file it enforces is enforcing the wrong rules.
-$missingLive = @()
+$missingLive = @($mirrorDiscoveryErrors)
 $compared = 0
 foreach ($rel in $pairs) {
     $src = if ($rel -eq 'roster.json') { "$env:USERPROFILE\.copilot\roster.json" }
@@ -1275,8 +1300,14 @@ foreach ($rel in $pairs) {
     # PREVIOUS pair's text, so the comparison was against the wrong file and the verdict was whatever
     # that produced.
     try {
-        $a = [System.IO.File]::ReadAllText((Join-Path $REPO $rel), [System.Text.Encoding]::UTF8) -replace "`r`n", "`n"
-        $b = [System.IO.File]::ReadAllText($src, [System.Text.Encoding]::UTF8) -replace "`r`n", "`n"
+        if ([System.IO.Path]::GetExtension($rel).ToLowerInvariant() -in @('.docx', '.xlsx', '.pdf', '.png', '.jpg', '.jpeg', '.gif', '.zip')) {
+            $a = [System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes((Join-Path $REPO $rel)))
+            $b = [System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes($src))
+        }
+        else {
+            $a = [System.IO.File]::ReadAllText((Join-Path $REPO $rel), [System.Text.Encoding]::UTF8) -replace "`r`n", "`n"
+            $b = [System.IO.File]::ReadAllText($src, [System.Text.Encoding]::UTF8) -replace "`r`n", "`n"
+        }
     }
     catch { $missingLive += ($rel + ' (unreadable: ' + $_.Exception.GetType().Name + ')'); continue }
     $compared++
@@ -1499,6 +1530,10 @@ if ($credChecked -eq 0 -and -not (Test-Path $envFile) -and -not (Test-Path $conn
 #
 # Checked for both harnesses, with one implementation: the Copilot CLI reads mcp-config.json under
 # "mcpServers", VS Code reads mcp.json under "servers". The rule has one home.
+function Find-Arc1Servers($servers) {
+    @($servers.PSObject.Properties | Where-Object { $_.Name -match '^arc-1(?:[-_]|$)' })
+}
+
 function Test-LauncherWiring($path, $rootKey, $label) {
     if (-not (Test-Path $path)) {
         # Printed, and also remembered. The line was already honest, but the section then returned
@@ -1517,8 +1552,10 @@ function Test-LauncherWiring($path, $rootKey, $label) {
     try { $cfg = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8) | ConvertFrom-Json }
     catch { Write-Output ("  {0,-8} ISSUE   {1} is not valid JSON" -f $label, (Split-Path $path -Leaf)); $script:issues++; return }
 
-    $arc = $cfg.$rootKey.'arc-1'
-    if (-not $arc) { Write-Output ("  {0,-8} ISSUE   no arc-1 server in {1}" -f $label, (Split-Path $path -Leaf)); $script:issues++; return }
+    $servers = Find-Arc1Servers $cfg.$rootKey
+    if ($servers.Count -eq 0) { Write-Output ("  {0,-8} ISSUE   no arc-1 server in {1}" -f $label, (Split-Path $path -Leaf)); $script:issues++; return }
+    foreach ($server in $servers) {
+    $arc = $server.Value
 
     $argLine = @($arc.args) -join ' '
     $named = $null
@@ -1533,27 +1570,28 @@ function Test-LauncherWiring($path, $rootKey, $label) {
     $cmdIsAbsolute = $cmd -match '^([A-Za-z]:\\|\\\\)'
 
     if (-not $named) {
-        Write-Output ("  {0,-8} ISSUE   arc-1 does not start through sap-arc1-launcher.ps1 -Connection <name>" -f $label); $script:issues++
+        Write-Output ("  {0,-8} ISSUE   {1} does not start through sap-arc1-launcher.ps1 -Connection <name>" -f $label, $server.Name); $script:issues++
     }
     elseif (-not $cmdIsAbsolute) {
-        Write-Output ("  {0,-8} ISSUE   arc-1 command '{1}' depends on PATH - use the absolute interpreter path" -f $label, $cmd); $script:issues++
+        Write-Output ("  {0,-8} ISSUE   {1} command depends on PATH - use the absolute interpreter path" -f $label, $server.Name); $script:issues++
     }
     elseif ($arc.env.PSObject.Properties.Name -contains 'SAP_PASSWORD') {
-        Write-Output ("  {0,-8} ISSUE   arc-1 still passes SAP_PASSWORD in env" -f $label); $script:issues++
+        Write-Output ("  {0,-8} ISSUE   {1} still passes SAP_PASSWORD in env" -f $label, $server.Name); $script:issues++
     }
     elseif ($arc.env.PSObject.Properties.Name -contains 'SAP_URL') {
-        Write-Output ("  {0,-8} ISSUE   arc-1 still sets SAP_URL in env - the connection store owns that value" -f $label); $script:issues++
+        Write-Output ("  {0,-8} ISSUE   {1} still sets SAP_URL in env - the connection store owns that value" -f $label, $server.Name); $script:issues++
     }
     elseif (-not (Test-Path $connFile)) {
-        Write-Output ("  {0,-8} ISSUE   names '{1}' but there is no connection store" -f $label, $named); $script:issues++
+        Write-Output ("  {0,-8} ISSUE   {1} names a connection but there is no connection store" -f $label, $server.Name); $script:issues++
     }
     else {
         try { $lc = [System.IO.File]::ReadAllText($connFile, [System.Text.Encoding]::UTF8) | ConvertFrom-Json } catch { $lc = $null }
         if (-not $lc) { Write-Output ("  {0,-8} ISSUE   connection store is not valid JSON" -f $label); $script:issues++ }
         elseif (-not ($lc.connections.PSObject.Properties.Name -contains $named)) {
-            Write-Output ("  {0,-8} ISSUE   names a connection that does not exist: {1}" -f $label, $named); $script:issues++
+            Write-Output ("  {0,-8} ISSUE   {1} names a connection that does not exist" -f $label, $server.Name); $script:issues++
         }
-        else { Write-Output ("  {0,-8} OK      arc-1 -> launcher -> '{1}', no password in the config" -f $label, $named) }
+        else { Write-Output ("  {0,-8} OK      {1} -> launcher, no password in the config" -f $label, $server.Name) }
+    }
     }
 }
 

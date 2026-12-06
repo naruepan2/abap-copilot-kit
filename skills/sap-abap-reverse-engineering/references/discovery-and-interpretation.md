@@ -96,6 +96,4 @@ See `dependency-tree-reconciliation.md` for detailed export reconciliation and `
 - Report source-observed behavior even if it appears defective; assess requirement compliance separately and call it unverified when no requirement evidence is available.
 
 ## 8. Deliver and accept
-For `TECHNICAL_SPECIFICATION`, use the selected template (default: canonical), include material evidence/registries, run the blocking canonical-name check, then use `validate_template_kit.py --delivered` for structure and targeted reads for counts, paths, limitations, and acceptance (see `output-packaging.md`). For `CHAT_ANALYSIS`, give the same findings and evidence concisely in chat with full canonical names, scope and limitations, and no artifact. `BOTH` does both without changing the analysis.
-
-Structural statuses: `completion-and-acceptance.md`; report semantic/lineage completion separately. A parsed export or complete custom-code graph does not prove all SAP objects, external systems, or runtime paths were covered.
+Follow the delivery and artifact-validation steps in `../SKILL.md` workflow. Use `completion-and-acceptance.md` for final review and outcome statuses; report structural, semantic, and lineage completion separately. A parsed export or complete custom-code graph does not prove all SAP objects, external systems, or runtime paths were covered.

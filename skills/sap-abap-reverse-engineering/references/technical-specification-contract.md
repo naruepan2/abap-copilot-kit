@@ -1,6 +1,6 @@
 # Technical Specification Contract
 
-Use full canonical names everywhere, unchanged and character-for-character from discovery/verification; repeat the complete name at every reader-visible mention. Embed evidence and graphs in the same document.
+Apply the global canonical-name rule in `../SKILL.md`. Embed evidence and graphs in the same document.
 
 ## Front-matter summary
 
@@ -8,7 +8,7 @@ Every Technical Specification begins with a three-line summary under the H1: evi
 
 ## Evidence strength
 
-Every material claim resolves to a stable evidence ID **in the evidence table or register**. The reader-facing prose should name the object and location directly and stay readable; do not append `EV-...` tokens to every sentence. The pointer states what was read and where:
+Apply the global evidence-ID and prose rules in `../SKILL.md`. For a Technical Specification, each evidence pointer states what was read and where:
 
 - **Identity/metadata claims** — object name, type, package, version or fingerprint, endpoint or table read.
 - **Behavior, calculation, filter, or lineage claims** — additionally the **line range** (or the equivalent location) inside the verified source version where the claim can be checked. At `COMPREHENSIVE` and `MAXIMUM` intensity, a behavior claim without a locatable source position is recorded as `INTERPRETATION` or `NOT_COLLECTED`, not as `OBSERVED`.
@@ -16,13 +16,13 @@ Every material claim resolves to a stable evidence ID **in the evidence table or
 
 Never widen a locatable claim into a general statement about the object, and never cite a position that was not actually read.
 
-Before creating a Technical Specification file, obtain explicit approval for its exact destination directory, filename, and existing-file handling unless the user already specified/approved all three for this task/session. A suggested path is not approval. Never infer a save location from the current directory, editor, or earlier outputs. For chat-only delivery, create no file and ask no path question.
+Before writing, follow the Q6 destination and overwrite approval gate in `compact-preflight.md`; chat-only creates no file.
 
 ## Template selection
 
 The section list below describes the **canonical default** template, `templates/technical-specification.md`. The FSD companion uses `templates/functional-specification.md` and inherits the same invariants; it follows the official SAP Reverse-Engineered Functional Specification structure (Functional Overview; Functional Flow and Business Rules; Inputs/Outputs/Data Mapping; Validation/Error/Authorization; Technical Realization; Test Scenarios; Findings and Open Questions; Evidence/Acceptance/Traceability) with a mandatory dynamic generation policy that omits non-applicable sections and renumbers the remainder. A user may select another file under `templates/`, supply their own template, or dictate sections directly. Confirm a non-default template is readable before use, and record its identity and provenance in Document Control.
 
-A selected template governs structure: which sections exist, their titles, order, numbering, and section-level formatting. It does not govern correctness. The following remain mandatory regardless of template, and are added as clearly-labelled sections if the template has no place for them: read-only safety, canonical full-name preservation, evidence IDs with provenance, evidence classes, limitation and evidence-gap reporting, distinct structural versus semantic completion, count hygiene, and final acceptance. Never drop required content to match a template; record each deviation from the canonical structure in Document Control.
+Apply the selected-template invariant in `../SKILL.md` and `compact-preflight.md`. Never drop required content to match a template; record each deviation from the canonical structure in Document Control.
 
 ## Object status and boundary
 
@@ -30,7 +30,7 @@ Section 3 carries both the object catalog and an explicit solution boundary (Inc
 
 ## Language and output format
 
-Apply the preflight decisions for language (`EN`, `TH`, `EN+TH`) and output format (`MARKDOWN`, `MARKDOWN_WORD_READY`, `DOCX`). Thai prose follows `thai-output-rules.md`; Word-ready syntax, fonts, converter verification, and Mermaid handling follow `output-packaging.md`. Both affect presentation only. For `EN+TH`, produce two files and validate each separately; facts, counts, statuses, limitations, and evidence IDs must match.
+Use Q4–Q5 in `compact-preflight.md` for language and format choices; apply `thai-output-rules.md` and `output-packaging.md` for rendition details. These choices affect presentation, not evidence or analysis scope.
 
 ## Canonical section outline
 

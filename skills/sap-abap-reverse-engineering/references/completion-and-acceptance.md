@@ -1,6 +1,6 @@
 # Completion and Final Acceptance
 
-For a CDS/SQL physical-terminal scope, completeness requires zero pending, unresolved, provider-limited, standard-boundary, user-boundary, and inventory-only SQL nodes inside that scope. Otherwise qualify the status. For non-SQL object kinds, define completion against the requested call/exposure/structure scope and use object-kind-appropriate language rather than SQL terminal statuses.
+For a CDS/SQL physical-terminal scope, completeness requires zero pending, unresolved, provider-limited, standard-boundary, user-boundary, and inventory-only SQL nodes inside that scope; otherwise qualify the status. For non-SQL object kinds, state whether the requested call/exposure/structure relationships are resolved, partial, or blocked, using object-kind-appropriate language rather than SQL terminal statuses.
 
 Allowed structural outcomes:
 - `PHYSICAL_TERMINAL_COMPLETE`
@@ -11,8 +11,6 @@ Allowed structural outcomes:
 - `PHYSICAL_TERMINAL_PARTIAL_UNVERIFIED_ORIGIN`
 - `STRUCTURAL_PARTIAL_PENDING_QUEUE`
 - `STRUCTURAL_PARTIAL_LIMIT_REACHED`
-
-`PHYSICAL_TERMINAL_COMPLETE` applies only to a declared dependency/SQL terminal scope. For non-CDS analysis, do not apply SQL terminal labels; state the object-kind-specific scope and whether its required relationships were resolved, partial, or blocked.
 
 Final review:
 1. Recount canonical objects, occurrences, edges, paths, terminals, boundaries, unresolved items, output fields, and evidence IDs. When an input dependency artifact is supplied, verify its raw rows/nodes/edges/paths, operator-node treatment, root policy, occurrence count, unique canonical names, available depth, and parse errors against the original artifact's actual format.

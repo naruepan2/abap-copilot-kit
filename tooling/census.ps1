@@ -60,6 +60,7 @@ $liveGates = @($liveGates | Sort-Object -Unique)
 # -- inventory rows ------------------------------------------------------------
 $rows = New-Object System.Collections.ArrayList
 $known = New-Object 'System.Collections.Generic.HashSet[string]'
+$script:enumerationErrors = @()
 
 function Add-Row([string]$Scope, [string]$Kind, [string]$Name, [string]$Path, [string]$Owner, [string]$Gate) {
     $bytes = 0
@@ -72,7 +73,9 @@ function Add-Row([string]$Scope, [string]$Kind, [string]$Name, [string]$Path, [s
 }
 function Add-Tree([string]$Scope, [string]$Kind, [string]$Root, [string]$Filter, [string]$Owner, [string]$Gate) {
     if (-not (Test-Path -LiteralPath $Root)) { return }
-    foreach ($f in (Get-ChildItem -LiteralPath $Root -Recurse -File -Filter $Filter -Force -ErrorAction SilentlyContinue)) {
+    try { $files = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Filter $Filter -Force -ErrorAction Stop) }
+    catch { $script:enumerationErrors += ($Root + ' (' + $_.Exception.GetType().Name + ')'); return }
+    foreach ($f in $files) {
         if ($f.FullName -match '\\\.git\\|\\node_modules\\') { continue }
         $name = $f.FullName.Substring($Root.Length).TrimStart('\')
         Add-Row $Scope $Kind $name $f.FullName $Owner $Gate
@@ -158,6 +161,7 @@ function Get-SweepReason([string]$group, [string]$p) {
         return $null
     }
     if ($group -eq 'live\agent-skills') {
+        if ($p -match '^(sap-ui-automation|sap-ui-automation-cli|sap-ui-automation-setup|sap-ui-workflow-authoring)\\\.sap-ui-automation$') { return 'setup-owned sap-ui-automation marker; replaced on next setup' }
         # Kit-authored reverse-engineering skill copied locally by the 2026-11-24 session; it is not
         # in .skill-lock.json, so the generic third-party reason below would be inaccurate.
         if ($p -match '^sap-abap-reverse-engineering\\') { return 'kit-authored reverse-engineering skill (local copy)' }
@@ -228,7 +232,9 @@ $sweepRoots = @(
 )
 foreach ($s in $sweepRoots) {
     if (-not (Test-Path -LiteralPath $s.Root)) { continue }
-    foreach ($f in (Get-ChildItem -LiteralPath $s.Root -Recurse -File -Force -ErrorAction SilentlyContinue)) {
+    try { $files = @(Get-ChildItem -LiteralPath $s.Root -Recurse -File -Force -ErrorAction Stop) }
+    catch { $script:enumerationErrors += ($s.Root + ' (' + $_.Exception.GetType().Name + ')'); continue }
+    foreach ($f in $files) {
         $full = $f.FullName
         if ($full -match '\\\.git\\') { continue }
         if ($f.Extension -eq '.log' -or $f.Name -like '*.lock') { continue }
@@ -340,12 +346,15 @@ if ($unreasoned.Count -gt 0) {
     foreach ($r in $unreasoned) { Write-Output ('  BLIND   ' + $r.Root + '\' + $r.Name + '  (' + $r.Bytes + ' B)') }
     Write-Output ('  {0} file(s) exist on disk with no inventory row and no stated reason - add a row or a reason' -f $unreasoned.Count)
 }
+$readErrorFail = ($script:enumerationErrors.Count -gt 0)
+if ($readErrorFail) { foreach ($e in $script:enumerationErrors) { Write-Output ('  READ_ERROR ' + $e) } }
 $phantomFail = ($phantom.Count -gt 0)
 $blindFail = ($unreasoned.Count -gt 0)
-if ($phantomFail -or $blindFail) {
+if ($phantomFail -or $blindFail -or $readErrorFail) {
     $parts = @()
     if ($phantomFail) { $parts += ('PHANTOM=' + $phantom.Count) }
     if ($blindFail) { $parts += ('BLIND=' + $unreasoned.Count) }
+    if ($readErrorFail) { $parts += ('READ_ERRORS=' + $script:enumerationErrors.Count) }
     Write-Output ('RESULT: incomplete - ' + ($parts -join ' '))
     exit 1
 }

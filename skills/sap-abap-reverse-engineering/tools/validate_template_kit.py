@@ -8,6 +8,8 @@ the analysis inside a document is correct or whether evidence is genuine.
 from __future__ import annotations
 
 import hashlib
+from html import unescape as html_unescape
+from html.parser import HTMLParser
 import json
 import re
 import sys
@@ -37,7 +39,466 @@ def check(condition: bool, message: str) -> None:
 MOJIBAKE_MARKERS = ("\u00c3", "\u00e2\u20ac", "\u0e42\u20ac", "\u0e23\u2014", "\ufffd")
 PLACEHOLDER_RE = re.compile(r"\{\{[A-Z_][A-Z0-9_]*\}\}")
 EVIDENCE_RE = re.compile(r"\bEV-\d{3}\b")
-DIAGRAM_TYPES = ("flowchart", "graph ", "sequenceDiagram", "erDiagram", "classDiagram")
+MERMAID_START_RE = re.compile(
+    r"(?im)^\s*(?:flowchart\b|graph(?:\s|$)|sequenceDiagram\b|erDiagram\b|"
+    r"classDiagram\b|stateDiagram(?:-v2)?\b|journey\b|gantt\b|pie\b|"
+    r"quadrantChart\b|requirementDiagram\b|gitGraph\b|mindmap\b|timeline\b|"
+    r"zenuml\b|sankey-beta\b|xychart-beta\b|block-beta\b|packet-beta\b|"
+    r"kanban\b|architecture-beta\b|C4(?:Context|Container|Component|Dynamic|Deployment)\b|"
+    r"radar-beta\b)"
+)
+
+
+def evidence_register_ids(text: str) -> set[str]:
+    html_without_comments = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    heading = re.search(
+        r'<h([1-6])\b(?=[^>]*\bid\s*=\s*(?:["\']appD["\']|appD(?=[\s>])))[^>]*>',
+        html_without_comments,
+        re.I,
+    )
+    if not heading:
+        return set()
+    level = int(heading.group(1))
+    rest = html_without_comments[heading.end():]
+    boundary = re.search(rf"<h[1-{level}]\b|</article>", rest, re.I)
+    section = rest[:boundary.start()] if boundary else rest
+    rows = re.findall(r"<tr\b[^>]*>.*?</tr>", section, re.S | re.I)
+    return set(EVIDENCE_RE.findall("\n".join(rows)))
+
+
+class _DeliveredHTML(HTMLParser):
+    """Collect visible evidence references and section headings, ignoring script/style text."""
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.in_script = 0
+        self.in_appd = 0
+        self.appd_level = 0
+        self.in_row = 0
+        self.in_fsd_heading = False
+        self.visible: list[str] = []
+        self.row_text: list[str] = []
+        self.registered: set[str] = set()
+        self.headings: dict[str, list[str]] = {"th": [], "en": []}
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        a = dict(attrs)
+        style = (a.get("style") or "").replace(" ", "").lower()
+        if tag in {"script", "style", "template", "noscript"}: self.in_script += 1
+        if tag in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+            level = int(tag[1])
+            if a.get("id", "").lower() == "appd": self.in_appd = 1; self.appd_level = level
+            elif self.in_appd and level <= self.appd_level: self.in_appd = 0
+        if self.in_appd and tag == "tr": self.in_row = 1; self.row_text = []
+        if tag == "article" and a.get("data-doc") == "fsd": self._fsd_lang = a.get("data-lang")
+        if tag in {"h1", "h2", "h3", "h4", "h5", "h6"} and getattr(self, "_fsd_lang", None): self.in_fsd_heading = True; self._heading = []
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in {"script", "style", "template", "noscript"} and self.in_script: self.in_script -= 1
+        if tag == "tr" and self.in_row:
+            self.registered.update(EVIDENCE_RE.findall("".join(self.row_text))); self.in_row = 0
+        if tag in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+            if self.in_fsd_heading:
+                lang = getattr(self, "_fsd_lang", None)
+                if lang in self.headings: self.headings[lang].append("".join(self._heading))
+                self.in_fsd_heading = False
+        if tag == "article": self._fsd_lang = None
+
+    def handle_data(self, data: str) -> None:
+        if not self.in_script:
+            self.visible.append(data)
+            if self.in_row: self.row_text.append(data)
+            if self.in_fsd_heading: self._heading.append(data)
+
+
+def inspect_delivered_html(text: str) -> _DeliveredHTML:
+    parsed = _DeliveredHTML()
+    parsed.feed(text)
+    return parsed
+
+
+def _html_attr(attrs: str, name: str) -> str:
+    match = re.search(
+        rf"(?:^|\s){re.escape(name)}\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>]+))",
+        attrs,
+        re.I,
+    )
+    return next((value for value in match.groups() if value is not None), "") if match else ""
+
+
+def _has_class(attrs: str, name: str) -> bool:
+    return name.lower() in _html_attr(attrs, "class").lower().split()
+
+
+def _plain_html(block: str) -> str:
+    return html_unescape(re.sub(r"<[^>]+>", "", block)).strip()
+
+
+def _mermaid_source(block: str) -> bool:
+    return bool(_plain_html(block)) and bool(MERMAID_START_RE.search(_plain_html(block)))
+
+
+def mermaid_source_stats(text: str) -> tuple[int, int, int]:
+    """Count Mermaid sources, labelled sources and runtime-marked sources."""
+    active = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    details: list[tuple[int, int, bool]] = []
+    for match in re.finditer(r"<details\b[^>]*>(.*?)</details\s*>", active, re.S | re.I):
+        summary = re.search(r"<summary\b[^>]*>(.*?)</summary\s*>", match.group(1), re.S | re.I)
+        summary_text = _plain_html(summary.group(1)) if summary else ""
+        label = bool(re.search(r"\b(?:mermaid|diagram|graph|flowchart|flow)\b|แผนภาพ|ไดอะแกรม|กราฟ|ผัง", summary_text, re.I))
+        details.append((match.start(), match.end(), label))
+
+    sources = labelled = runtime_sources = 0
+    for match in re.finditer(r"<pre\b(?P<attrs>[^>]*)>(?P<body>.*?)</pre\s*>", active, re.S | re.I):
+        body = match.group("body")
+        parent = next((item for item in details if item[0] < match.start() < item[1]), None)
+        has_label = bool(parent and parent[2])
+        has_mermaid_class = _has_class(match.group("attrs"), "mermaid")
+        is_mermaid = (
+            has_mermaid_class
+            or _mermaid_source(body)
+            or bool(has_label and _plain_html(body))
+        )
+        if is_mermaid and _plain_html(body):
+            sources += 1
+            labelled += int(has_label)
+            runtime_sources += int(has_mermaid_class)
+
+    # Mermaid can also use a raw <div class=mermaid> source. Match class tokens
+    # from parsed attribute text so quoting, unquoted values and spacing around
+    # '=' do not change the result. A nested <pre> is already counted above.
+    raw_source_re = re.compile(
+        r"<(?P<tag>[a-z][\w:-]*)\b(?P<attrs>[^>]*)>(?P<body>.*?)</(?P=tag)\s*>",
+        re.S | re.I,
+    )
+    for match in raw_source_re.finditer(active):
+        if match.group("tag").lower() == "pre" or not _has_class(match.group("attrs"), "mermaid"):
+            continue
+        body = match.group("body")
+        if re.search(r"<pre\b", body, re.I) or not _plain_html(body):
+            continue
+        sources += 1
+        runtime_sources += 1
+        parent = next((item for item in details if item[0] < match.start() < item[1]), None)
+        labelled += int(bool(parent and parent[2]))
+    return sources, labelled, runtime_sources
+
+
+def mermaid_static_svg_count(text: str) -> int:
+    active = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    count = 0
+    for figure in re.finditer(r"<figure\b(?P<attrs>[^>]*)>(?P<body>.*?)</figure\s*>", active, re.S | re.I):
+        if not _has_class(figure.group("attrs"), "mermaid-static"):
+            continue
+        for svg in re.finditer(r"<svg\b([^>]*)>(.*?)</svg\s*>", figure.group("body"), re.S | re.I):
+            if _svg_has_drawable(svg.group(2), svg.group(1)):
+                count += 1
+    return count
+
+
+def _svg_style_declarations(attrs: str) -> dict[str, str]:
+    style = _html_attr(attrs, "style")
+    declarations = {}
+    for declaration in style.split(";"):
+        if ":" in declaration:
+            key, value = declaration.split(":", 1)
+            declarations[key.strip().lower()] = value.split("!important", 1)[0].strip().lower()
+    return declarations
+
+
+def _svg_hidden(attrs: str) -> bool:
+    declarations = _svg_style_declarations(attrs)
+    opacity = _html_attr(attrs, "opacity").lower() or declarations.get("opacity", "")
+    return (bool(re.fullmatch(r"0+(?:\.0+)?", opacity))
+            or _html_attr(attrs, "display").lower() == "none"
+            or _html_attr(attrs, "visibility").lower() == "hidden"
+            or declarations.get("display") == "none"
+            or declarations.get("visibility") == "hidden")
+
+
+def _svg_paint(attrs: str, name: str, inherited: str) -> str:
+    return (_html_attr(attrs, name).lower()
+            or _svg_style_declarations(attrs).get(name, inherited))
+
+
+def _svg_visible(
+    attrs: str,
+    inherited_fill: str,
+    inherited_stroke: str,
+    inherited_fill_opacity: str,
+    inherited_stroke_opacity: str,
+    inherited_stroke_width: str,
+) -> bool:
+    if _svg_hidden(attrs):
+        return False
+    fill = _svg_paint(attrs, "fill", inherited_fill)
+    stroke = _svg_paint(attrs, "stroke", inherited_stroke)
+    fill_opacity = _svg_paint(attrs, "fill-opacity", inherited_fill_opacity)
+    stroke_opacity = _svg_paint(attrs, "stroke-opacity", inherited_stroke_opacity)
+    stroke_width = _svg_paint(attrs, "stroke-width", inherited_stroke_width)
+    fill_visible = fill != "none" and _svg_number(fill_opacity) != 0
+    stroke_visible = (stroke != "none" and _svg_number(stroke_opacity) != 0
+                      and _svg_number(stroke_width) != 0)
+    return fill_visible or stroke_visible
+
+
+def _svg_in_hidden_group(position: int, hidden_groups: list[tuple[int, int]]) -> bool:
+    return any(start <= position < end for start, end in hidden_groups)
+
+
+def _svg_number(value: str) -> float | None:
+    match = re.match(r"\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)", value, re.I)
+    return float(match.group(1)) if match else None
+
+
+def _svg_has_drawable(body: str, svg_attrs: str = "") -> bool:
+    if _svg_hidden(svg_attrs):
+        return False
+    body = re.sub(
+        r"<(?P<tag>defs|symbol|clippath|mask|marker|pattern)\b[^>]*>.*?</(?P=tag)\s*>",
+        "",
+        body,
+        flags=re.S | re.I,
+    )
+    root_fill = _svg_paint(svg_attrs, "fill", "black")
+    root_stroke = _svg_paint(svg_attrs, "stroke", "none")
+    root_fill_opacity = _svg_paint(svg_attrs, "fill-opacity", "1")
+    root_stroke_opacity = _svg_paint(svg_attrs, "stroke-opacity", "1")
+    root_stroke_width = _svg_paint(svg_attrs, "stroke-width", "1")
+    group_stack: list[tuple[int, bool, str, str, str, str, str]] = []
+    group_ranges: list[tuple[int, int, bool, str, str, str, str, str]] = []
+    hidden_groups: list[tuple[int, int]] = []
+    for group in re.finditer(r"<(\/?)g\b([^>]*)>", body, re.I):
+        if group.group(1):
+            if group_stack:
+                start, hidden, fill, stroke, fill_opacity, stroke_opacity, stroke_width = group_stack.pop()
+                group_ranges.append((start, group.end(), hidden, fill, stroke,
+                                     fill_opacity, stroke_opacity, stroke_width))
+                if hidden:
+                    hidden_groups.append((start, group.end()))
+        elif not group.group(2).rstrip().endswith("/"):
+            attrs = group.group(2)
+            parent_hidden = group_stack[-1][1] if group_stack else False
+            parent_fill = group_stack[-1][2] if group_stack else root_fill
+            parent_stroke = group_stack[-1][3] if group_stack else root_stroke
+            parent_fill_opacity = group_stack[-1][4] if group_stack else root_fill_opacity
+            parent_stroke_opacity = group_stack[-1][5] if group_stack else root_stroke_opacity
+            parent_stroke_width = group_stack[-1][6] if group_stack else root_stroke_width
+            group_stack.append((
+                group.start(), parent_hidden or _svg_hidden(attrs),
+                _svg_paint(attrs, "fill", parent_fill), _svg_paint(attrs, "stroke", parent_stroke),
+                _svg_paint(attrs, "fill-opacity", parent_fill_opacity),
+                _svg_paint(attrs, "stroke-opacity", parent_stroke_opacity),
+                _svg_paint(attrs, "stroke-width", parent_stroke_width),
+            ))
+    for start, hidden, fill, stroke, fill_opacity, stroke_opacity, stroke_width in group_stack:
+        group_ranges.append((start, len(body), hidden, fill, stroke,
+                             fill_opacity, stroke_opacity, stroke_width))
+        if hidden:
+            hidden_groups.append((start, len(body)))
+
+    def inherited_style(position: int) -> tuple[str, str, str, str, str]:
+        containing = [group for group in group_ranges if group[0] <= position < group[1]]
+        if not containing:
+            return root_fill, root_stroke, root_fill_opacity, root_stroke_opacity, root_stroke_width
+        innermost = max(containing, key=lambda group: group[0])
+        return innermost[3], innermost[4], innermost[5], innermost[6], innermost[7]
+
+    for element in re.finditer(r"<(path|rect|circle|ellipse|line|polyline|polygon|image|use)\b([^>]*)/?>", body, re.I):
+        tag = element.group(1).lower()
+        attrs = element.group(2)
+        inherited = inherited_style(element.start())
+        if (_svg_in_hidden_group(element.start(), hidden_groups)
+                or not _svg_visible(attrs, *inherited)):
+            continue
+        values = {name: _html_attr(attrs, name).strip() for name in
+                  ("d", "width", "height", "r", "rx", "ry", "x1", "y1", "x2", "y2", "points", "href", "xlink:href")}
+        if tag == "path" and values["d"]:
+            return True
+        if (tag == "rect" and (_svg_number(values["width"]) or 0) > 0
+                and (_svg_number(values["height"]) or 0) > 0):
+            return True
+        if tag == "circle" and (_svg_number(values["r"]) or 0) > 0:
+            return True
+        if (tag == "ellipse" and (_svg_number(values["rx"]) or 0) > 0
+                and (_svg_number(values["ry"]) or 0) > 0):
+            return True
+        if tag == "line" and all(_svg_number(values[key]) is not None for key in ("x1", "y1", "x2", "y2")):
+            line_stroke = _svg_paint(attrs, "stroke", inherited[1])
+            line_opacity = _svg_paint(attrs, "stroke-opacity", inherited[3])
+            stroke_width = _svg_paint(attrs, "stroke-width", inherited[4])
+            if (line_stroke != "none" and _svg_number(line_opacity) != 0
+                    and _svg_number(stroke_width) != 0):
+                if (_svg_number(values["x1"]), _svg_number(values["y1"])) != (
+                    _svg_number(values["x2"]), _svg_number(values["y2"])
+                ):
+                    return True
+        if tag in ("polyline", "polygon") and values["points"]:
+            return True
+        if tag in ("image", "use") and (values["href"] or values["xlink:href"]):
+            return True
+    for tag in ("text", "foreignObject"):
+        matches = re.finditer(rf"<{tag}\b([^>]*)>(.*?)</{tag}\s*>", body, re.S | re.I)
+        if any(not _svg_in_hidden_group(match.start(), hidden_groups)
+               and _svg_visible(match.group(1), *inherited_style(match.start()))
+               and _plain_html(match.group(2)) for match in matches):
+            return True
+    return False
+
+
+def _js_without_comments(source: str) -> str:
+    """Remove JS comments while preserving quoted strings for import checks."""
+    out: list[str] = []
+    index = 0
+    quote = ""
+    while index < len(source):
+        char = source[index]
+        if quote:
+            out.append(char)
+            if char == "\\" and index + 1 < len(source):
+                index += 1
+                out.append(source[index])
+            elif char == quote:
+                quote = ""
+        elif char in "'\"`":
+            quote = char
+            out.append(char)
+        elif source.startswith("//", index) or source.startswith("/*", index):
+            line_comment = source.startswith("//", index)
+            end = source.find("\n", index + 2) if line_comment else source.find("*/", index + 2)
+            if end < 0:
+                break
+            if line_comment:
+                out.append("\n")
+                index = end
+            else:
+                out.extend("\n" if char == "\n" else " " for char in source[index:end + 2])
+                index = end + 1
+        else:
+            out.append(char)
+        index += 1
+    return "".join(out)
+
+
+def _js_executable_code(source: str) -> str:
+    out: list[str] = []
+    index = 0
+
+    def blank(segment: str) -> str:
+        return "".join("\n" if char == "\n" else " " for char in segment)
+
+    def regex_can_start() -> bool:
+        prefix = "".join(out).rstrip()
+        after_control = bool(re.search(r"\b(?:if|while|for|with|catch)\s*\(.*\)\s*$", prefix))
+        return (not prefix or prefix[-1] in "=(:,[!&|?{};" or prefix.endswith("=>") or after_control or
+                bool(re.search(r"\b(?:return|case|throw|yield|await|typeof|void|delete|new|else|do)\s*$", prefix)))
+
+    while index < len(source):
+        char = source[index]
+        if char in "'\"`":
+            quote = char
+            end = index + 1
+            while end < len(source):
+                if source[end] == "\\":
+                    end += 2
+                elif source[end] == quote:
+                    end += 1
+                    break
+                else:
+                    end += 1
+            out.append(blank(source[index:end]))
+            index = end
+        elif source.startswith("//", index):
+            end = source.find("\n", index + 2)
+            end = len(source) if end < 0 else end
+            out.append(blank(source[index:end]))
+            index = end
+        elif source.startswith("/*", index):
+            close = source.find("*/", index + 2)
+            end = len(source) if close < 0 else close + 2
+            out.append(blank(source[index:end]))
+            index = end
+        elif char == "/" and regex_can_start():
+            end = index + 1
+            in_character_class = False
+            while end < len(source):
+                if source[end] == "\\":
+                    end += 2
+                elif source[end] == "[":
+                    in_character_class = True
+                    end += 1
+                elif source[end] == "]":
+                    in_character_class = False
+                    end += 1
+                elif source[end] == "/" and not in_character_class:
+                    end += 1
+                    while end < len(source) and source[end].isalpha():
+                        end += 1
+                    break
+                else:
+                    end += 1
+            out.append(blank(source[index:end]))
+            index = end
+        else:
+            out.append(char)
+            index += 1
+    return "".join(out)
+
+
+def _pinned_mermaid_url(url: str) -> bool:
+    return bool(re.search(r"mermaid", url, re.I) and re.search(
+        r"(?:@|/v?|-v?)\d+\.\d+\.\d+(?:/|[?#]|$)|[?&]v=\d+\.\d+\.\d+", url, re.I
+    ))
+
+
+def has_pinned_mermaid_runtime(text: str) -> bool:
+    active = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    pinned_library = False
+    runtime_call = False
+    for script in re.finditer(r"<script\b(?P<attrs>[^>]*)>(?P<body>.*?)</script\s*>", active, re.S | re.I):
+        src = _html_attr(script.group("attrs"), "src")
+        if _pinned_mermaid_url(src):
+            pinned_library = True
+        body_without_comments = _js_without_comments(script.group("body"))
+        executable = _js_executable_code(body_without_comments)
+        import_re = re.compile(
+            r"\bimport\s*(?:\(\s*)?(?:(?:[\w$*{},\s]+?)\s+from\s+)?['\"]([^'\"]+)['\"]",
+            re.S,
+        )
+        imports = [match.group(1) for match in import_re.finditer(body_without_comments)
+                   if re.search(r"\bimport\b", executable[match.start():match.start() + 16])]
+        if any(_pinned_mermaid_url(url) for url in imports):
+            pinned_library = True
+        code = executable
+        run_call = re.search(r"\bmermaid\s*\.\s*run\s*\(\s*(?:\)|\{[^}]*\}\s*\))", code, re.S)
+        custom_run_target = re.search(
+            r"\bmermaid\s*\.\s*run\s*\(\s*\{[^}]*\b(?:querySelector|nodes)\s*:",
+            body_without_comments,
+            re.S,
+        )
+        initialize = re.search(r"\bmermaid\s*\.\s*initialize\s*\(", code)
+        disabled_on_load = re.search(r"\bstartOnLoad\s*:\s*false\b", code, re.I)
+        # Only the default .mermaid scan is safe as a page-wide exemption: a
+        # custom selector could render one panel while leaving another raw.
+        if (run_call and not custom_run_target) or (initialize and not disabled_on_load):
+            runtime_call = True
+    return pinned_library and runtime_call
+
+
+def mermaid_html_contract(text: str) -> list[tuple[str, int, int, int, bool]]:
+    """Return Mermaid contract counts per document/language panel."""
+    active = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    runtime_renderer = has_pinned_mermaid_runtime(active)
+    panels = []
+    for article in re.finditer(r"<article\b(?P<attrs>[^>]*)>(?P<body>.*?)</article\s*>", active, re.S | re.I):
+        doc = _html_attr(article.group("attrs"), "data-doc").lower()
+        lang = _html_attr(article.group("attrs"), "data-lang").lower()
+        if doc not in ("ts", "fsd") or lang not in ("th", "en"):
+            continue
+        diagram_count, labelled_count, runtime_sources = mermaid_source_stats(article.group("body"))
+        svg_count = mermaid_static_svg_count(article.group("body"))
+        panel_runtime = runtime_renderer and runtime_sources == diagram_count
+        panels.append((f"{doc}/{lang}", diagram_count, labelled_count, svg_count, panel_runtime))
+    return panels
 
 
 def read_delivered(path: Path) -> str:
@@ -366,7 +827,7 @@ if delivered_paths:
             check(fences % 2 == 0, f"{label} has unbalanced code fences: {fences}")
             blocks = re.findall(r"```mermaid\s*\n(.*?)```", text, re.S)
             for number, block in enumerate(blocks, 1):
-                check(any(kind in block for kind in DIAGRAM_TYPES),
+                check(_mermaid_source(block),
                       f"{label} mermaid block {number} has no diagram type")
             notes.append(f"{label}: diagrams={len(blocks)}, evidence={len(set(EVIDENCE_RE.findall(text)))}")
         elif delivered.suffix.lower() == ".html":
@@ -394,9 +855,13 @@ if delivered_paths:
                                       r'"[^>]*>(.*?)</article>', text, re.S)
                     check(match is not None and len(match.group(1).strip()) >= 200,
                           f"{label} panel {doc}/{lang} is missing or effectively empty")
-            delivered_ev = set(EVIDENCE_RE.findall(text))
+            html_audit = inspect_delivered_html(text)
+            delivered_ev = html_audit.registered
             check(bool(delivered_ev),
                   f"{label} has no evidence IDs in the evidence register/appendix")
+            visible_ev = set(EVIDENCE_RE.findall("".join(html_audit.visible)))
+            missing_ev = sorted(visible_ev - delivered_ev)
+            check(not missing_ev, f"{label} visible evidence references are missing from the register: {missing_ev[:12]}")
             # Delivered FSD panels must follow the official eight-section
             # structure. The marker check above only covers the canonical
             # sample, so a delivered run could pass with the retired
@@ -410,7 +875,8 @@ if delivered_paths:
                 check(fsd_match is not None, f"{label} FSD {lang} panel not found")
                 if fsd_match:
                     fsd_body = fsd_match.group(1)
-                    missing = [m for m in fsd_markers if m.lower() not in fsd_body.lower()]
+                    headings = " ".join(html_audit.headings[lang]).lower()
+                    missing = [m for m in fsd_markers if m.lower() not in headings]
                     check(not missing,
                           f"{label} FSD {lang} panel is missing official section markers: {missing}")
             # Thai text corrupted into '?' (PowerShell here-string / stdin pipe
@@ -430,11 +896,20 @@ if delivered_paths:
                               f"{thai_chars} Thai chars — Thai prose was replaced by "
                               f"'?' (do not pipe Thai through a PowerShell here-string "
                               f"into Python stdin; write the file directly)")
-            if '<pre class="mermaid">' in text or 'class="mermaid ' in text:
-                rendered = ('class="mermaid-static"' in text or '<svg' in text
-                            or 'mermaid.initialize' in text or 'mermaid.run' in text)
-                check(rendered, f"{label} has raw Mermaid source but no rendered SVG or pinned renderer")
-                check('<details' in text, f"{label} raw Mermaid source is not kept in a labelled details block")
+            mermaid_panels = mermaid_html_contract(text)
+            for panel, diagram_count, labelled_count, svg_count, runtime_renderer in mermaid_panels:
+                check(labelled_count == diagram_count,
+                      f"{label} {panel} Mermaid source diagrams are missing a labelled details block")
+                rendered = svg_count == diagram_count or (
+                    diagram_count > 0 and svg_count == 0 and runtime_renderer
+                )
+                check(rendered,
+                      f"{label} {panel} Mermaid SVG count does not match diagrams and no pinned runtime renderer is present")
+            by_panel = {panel: diagram_count for panel, diagram_count, *_ in mermaid_panels}
+            for doc in ("ts", "fsd"):
+                if f"{doc}/th" in by_panel and f"{doc}/en" in by_panel:
+                    check(by_panel[f"{doc}/th"] == by_panel[f"{doc}/en"],
+                          f"{label} {doc.upper()} Mermaid diagram counts differ between TH and EN panels")
             notes.append(f"{label}: panels={len(panels)}, evidence={len(delivered_ev)}")
         else:
             notes.append(f"{label}: unsupported suffix {delivered.suffix}; structural checks skipped")
