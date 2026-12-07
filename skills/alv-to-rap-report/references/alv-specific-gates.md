@@ -44,6 +44,50 @@ Read-only means read-only; inferred edit intent is not approval.
 `IDEA` is an idea status, never an evidence state. A conflict between legacy and
 target is a behavior finding, not a new evidence category.
 
+## 5. Metadata-extension and annotation scope (measured on S/4HANA 2023, SAP_BASIS 758)
+
+These were hit for real while building a List Report; each produced a failed
+activation until corrected.
+
+- `@UI.facet` belongs on an **element inside the `with { }` block**, not in an
+  entity-level `@UI: { ... }` block. The entity-level form is rejected with
+  `UI.facet.<n> used at wrong position (wrong scope)`.
+- A metadata extension on a view entity needs `@Metadata.allowExtensions: true`
+  on the view, or activation fails with `Annotation 'Metadata.allowExtensions'
+  missing`.
+- `@Search.*` in an MDE needs `@Search.searchable: true` on the view **and**
+  `@Search.defaultSearchElement: true` on at least one element, or activation
+  fails with `At least one element has to be set as 'defaultSearchElement'`.
+- In view entities, `@Semantics.unitOfMeasure` and `@Semantics.currencyCode`
+  are **not allowed** on the unit/currency element. Put
+  `@Semantics.quantity.unitOfMeasure` / `@Semantics.amount.currencyCode` on the
+  quantity/amount element only; the referenced element needs no annotation.
+- `@AccessControl.authorizationCheck: #INHERITED` is not a valid value here.
+  Use `#CHECK` (keep the source view's DCL in force) or an own DCL.
+- `@UI.selectionField.type` (`#RANGE`, `#INTERVAL`) is unknown on this release;
+  filter ranges/intervals come from the field's DDIC type and value help.
+- `provider contract transactional_query` requires the projection to belong to
+  a business object (a behavior definition). For a genuinely read-only report
+  (gate 4) use a plain `define view entity ... as select from` instead of
+  `as projection on` and do not invent a BDEF.
+
+## 6. Value-help discovery before writing `@Consumption.valueHelpDefinition`
+
+Never guess a value-help entity name. Resolve it on the target system first:
+
+1. `TADIR` query for the expected pattern, e.g.
+   `WHERE object = 'DDLS' AND obj_name LIKE 'I_MATERIAL%VH'` (one LIKE per query;
+   the freestyle SQL endpoint rejects `IN` mixed with repeated `LIKE`).
+2. Read the candidate with `SAPRead(type="DDLS")` and confirm it exposes the
+   element you bind (`element:` must exist in the VH view).
+3. Record the resolved name as `OBSERVED` in the traceability; a name that was
+   never resolved is `NOT_REPORTED`, not a default.
+
+Names that do **not** exist on every release (a real trap): `I_<X>StdVH` for
+every domain. On S/4HANA 2023, `C_SalesOrganizationVH`, `I_Customer_VH`,
+`I_MaterialStdVH`, `I_CurrencyStdVH` and `C_SalesDocumentTypeVH` were confirmed
+present; `I_SalesOrganizationStdVH` and `I_CustomerStdVH` were not.
+
 ## Validator scope warning
 
 `scripts/validate_assessment.py` in the source bundle checks seven structural
