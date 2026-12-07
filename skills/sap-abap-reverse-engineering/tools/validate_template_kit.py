@@ -614,7 +614,9 @@ else:
     check('class="scrim"' in html or 'class="scrim ' in html, "mobile drawer scrim missing")
     check('lang="th"' in html, "sample HTML lang is not th")
     check("SAMPLE" in html[:3000], "sample HTML lacks a prominent SAMPLE banner")
-    check("insertBefore(m.firstChild, m)" not in html.replace(" ", ""),
+    # Whitespace-robust: the old html.replace(" ", "") missed a newline or tab between the
+    # arguments (measured 2026-12-07: damaged code passed the old check, fails this regex).
+    check(re.search(r"insertBefore\(\s*m\.firstChild\s*,\s*m\s*\)", html) is None,
           "search highlight code still contains the insertBefore(self) freeze pattern")
     check('aria-label="Export current document as a genuine .docx file"' in html,
           "export button label does not promise a genuine .docx")
