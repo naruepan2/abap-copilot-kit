@@ -1,6 +1,6 @@
 # Self-authored backup — file manifest
 
-Snapshot: **2026-11-25; two skills added 2026-12-07.** Source paths use `~` notation, not machine-specific absolute paths.
+Snapshot: **2026-11-25; refreshed 2026-12-07 for pingpong-help and pingpong-to-spec.** Source paths use `~` notation, not machine-specific absolute paths.
 Live copies are authoritative. Restore only when the live copy is gone. Never edit the snapshot to change behaviour.
 
 ## Snapshot contents
@@ -8,7 +8,7 @@ Live copies are authoritative. Restore only when the live copy is gone. Never ed
 | group | source (live) | snapshot | files |
 |---|---|---|---:|
 | agents | ~/.copilot/agents | backup/self-authored/agents | 5 |
-| copilot-skills | ~/.copilot/skills | backup/self-authored/copilot-skills | 18 |
+| copilot-skills | ~/.copilot/skills | backup/self-authored/copilot-skills | 19 |
 | agent-skills | ~/.agents/skills | backup/self-authored/agent-skills | 35 |
 
 Added 2026-11-25 (kit-owned, user-invoked pointer skills):
@@ -22,10 +22,17 @@ Added 2026-12-07 (kit-owned skills committed after the 2026-11-25 snapshot):
 
 | source (live) | snapshot | SHA-256 at snapshot |
 |---|---|---|
-| ~/.copilot/skills/pingpong-help/SKILL.md | backup/self-authored/copilot-skills/pingpong-help/SKILL.md | `3e28eb08364a5ab12273e9859e4ba1efea5077a9beb1bf35dc7109a48a43a7f0` |
-| ~/.copilot/skills/pingpong-help/examples.md | backup/self-authored/copilot-skills/pingpong-help/examples.md | `feca120370b8e128acada83a750e22afaafe0b3c9a95164bfa2de86dbc5cd2ef` |
+| ~/.copilot/skills/pingpong-help/SKILL.md | backup/self-authored/copilot-skills/pingpong-help/SKILL.md | `152740370d70dc4eb8aea7a1edbfbb7034c2ca73f4a2071581f7b00a127d2716` |
+| ~/.copilot/skills/pingpong-help/examples.md | backup/self-authored/copilot-skills/pingpong-help/examples.md | `db3864bb47733ec0dddbbc0afd2b086caf3e344919494e08884d16992970d920` |
 | ~/.copilot/skills/alv-to-rap-report/SKILL.md | backup/self-authored/copilot-skills/alv-to-rap-report/SKILL.md | `0a8251c9b90674b66b1f88c93b39921b9dcbea6dcfc0cbf85a717b29b1f0106c` |
 | ~/.copilot/skills/alv-to-rap-report/references/alv-specific-gates.md | backup/self-authored/copilot-skills/alv-to-rap-report/references/alv-specific-gates.md | `75a18bea8096617b5dfc1bae3182b8342513e26bb7f259f74e504f9e6067f789` |
+
+Refreshed 2026-12-07 (pingpong-help updated; pingpong-to-spec added):
+
+| source (live) | snapshot | SHA-256 at snapshot |
+|---|---|---|
+| ~/.copilot/skills/pingpong-to-spec/SKILL.md | backup/self-authored/copilot-skills/pingpong-to-spec/SKILL.md | `bbda11aea7ec2c0989b72d6e6cfb82b608efb8db96acb3ba4b03c9311f193d51` |
+| ~/.copilot/skills/pingpong-to-spec/templates/technical-specification-unified.md | backup/self-authored/copilot-skills/pingpong-to-spec/templates/technical-specification-unified.md | `0c59db5b30e5149d0f3bbc3939570d577b836266be6262e3d0b384c40a1d5ae6` |
 
 These are full SHA-256 digests of the live files at snapshot time; compare both files with the
 command in Integrity before a restore. The clone copies differ only by line-ending normalisation

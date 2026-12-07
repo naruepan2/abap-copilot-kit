@@ -53,13 +53,23 @@ First question:
 
 > อยากให้ help เรื่องไหน? เลือก 1 ข้อ: `skill ทั้งหมด` / `pingpong` /
 > `project records (sap-new-*)` / `RE` / `validation & tooling` / `agents` /
-> `ตัวอย่าง prompt`
+> `technical spec` / `ตัวอย่าง prompt`
 
 Then branch:
 
 - `skill ทั้งหมด` — list the real `skills/*` names read from disk, one line each
   with the purpose from that file's frontmatter. Do not add commentary.
 - a named category — list only the matching skills/agents from the inventory.
+- `pingpong` — include `pingpong-to-spec` when present on disk: a manual,
+  user-invoked ABAP Technical Specification refresh; it asks for one target
+  and one reference source, reads local files or live SAP via ADT, writes
+  Markdown only, and never writes SAP. Its optional Unified ABAP TS layout
+  lives in `templates/technical-specification-unified.md`. Unlike
+  `pingpong-partner`, `pingpong-mode` and `pingpong-help`, it is not a pointer
+  skill: it owns its procedure.
+- `technical spec` — read `skills/pingpong-to-spec/SKILL.md` from disk and
+  report the six steps. Do not point at the RE canonical template unless the
+  user asks about `sap-abap-reverse-engineering`; that is a different skill.
 - a specific skill name the user typed — verify it against disk before answering.
   If the name is not present, say so and offer to list the real names.
 - `ตัวอย่าง prompt` — read `examples.md`, then ask which example category.
