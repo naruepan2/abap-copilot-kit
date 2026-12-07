@@ -1,0 +1,76 @@
+# Pingpong help — example requests and suggestions
+
+Demand-loaded from `SKILL.md` only when the user asks for examples or
+suggestions. These are **example user prompts**, not new rules and not extra
+invocation tokens. Each one must still be resolved against the live repo
+inventory before answering.
+
+## Suggestions by intent
+
+| ถ้าผู้ใช้ถามว่า | ชี้ไปที่ | เหตุผล |
+|---|---|---|
+| "อยากได้second opinion ก่อนตัดสินใจ" | `/pingpong-partner` |คิด/-brainstorm, ไม่ใช่ delivery run |
+| "เริ่มงาน ABAP ด้วยโหมด unattended เลย" | `/pingpong-mode` → forwards to `auto-abap-delivery` `start-unattended` | qualification + approval + `READY_FOR_UAT` stop ยังต้องทำ |
+| "มี object แล้วแต่ยังไม่มี record" | `sap-new-record` → `sap-new-program` (read-the-facts path) | ตัดจาก filesystem ไม่เดา SID/client |
+| "จะสร้าง project record ใหม่" | `sap-new-project` | ถามทีละข้อ, ห้ามเดา client/transport |
+| "จะยุติ/เพิกถอน record" | `sap-program-unregister` / `sap-project-unregister` | มี confirmation gate แยก |
+| "อ่าน/วิเคราะห์ ABAP/CDS ด้วย evidence" | `sap-abap-reverse-engineering` | มี parser/gate ของตัวเอง |
+| "ตรวจว่าโปรแกรม processed data ถูกไหม" | `sap-data-verify` | อ่านข้อมูลจริงก่อน claims |
+| "audit ว่าเปลี่ยนแปลงอะไรใน transport/draft" | `sap-transport-review` (installed) | **UNVERIFIED ใน repo scope** — ตรวจ inventory ก่อนตอบ |
+
+Last row is deliberate: a name that is not in `skills/*` must be marked
+`UNVERIFIED`, never presented as a repo skill.
+
+## Example prompts
+
+### 1. Help with no topic
+
+User: `/pingpong-help`
+
+Assistant must ask one question with options, in Thai:
+
+> อยากให้ help เรื่องไหน? เลือก 1 ข้อ: `skill ทั้งหมด` / `pingpong` /
+> `project records (sap-new-*)` / `RE` / `validation & tooling` / `agents` /
+> `ตัวอย่าง prompt`
+
+It must not answer with a full skill list immediately.
+
+### 2. A specific skill
+
+User: `/pingpong-help sap-new-record ไว้ทำอะไร`
+
+Answer pattern:
+
+- อ่าน `skills/sap-new-record/SKILL.md` จาก disk ก่อน
+- สรุป: ตัดว่าต้องสร้าง record ไหม แล้วส่งต่อไป `sap-new-project` หรือ `sap-new-program`
+- ระบุข้อจำกัด: ไม่สร้างไฟล์เอง, ไม่เดา SID/client/transport, ไม่แตะ `mcp.json`
+- ชี้ reference ต่อ: ไฟล์เดียวกัน §2–§3
+
+### 3. Choosing between the two pingpong entries
+
+User: `/pingpong-help จะใช้ pingpong-mode หรือ pingpong-partner ดี`
+
+Answer pattern:
+
+- `/pingpong-partner` = คู่คิด/brainstorm/second opinion; pointer ไป `idea-intake.md`
+- `/pingpong-mode` = alias ของ `auto-abap-delivery start-unattended`; ต้อง approval ก่อน SAP write; stop ที่ `READY_FOR_UAT`
+- ถ้าผู้ใช้ยังไม่ชัดเจนว่ากำลัง brainstorm หรือจะ delivery → ถามต่อ 1 ข้อ อย่าเลือกแทน
+
+### 4. Asking for a review prompt
+
+User: `/pingpong-help ตัวอย่าง prompt สำหรับให้ AI อีกตัว audit toolkit ด้วยโหมด read-only`
+
+Answer pattern:
+
+- demand-load this file
+- ยกตัวอย่าง prompt ที่บังคับ: read order (`idea-intake.md` → `idea-handoff.md` §1–2 → register → decisions), measure git state, read-only, human gate, and `UNVERIFIED`/`HYPOTHESIS` labelling
+- ห้ามอ้าง hash/tag/ตัวเลข skill จากความจำ — ให้ AI อีกตัววัดเอง
+- ห้ามแนะนำดัดแปลง thing ที่ owner ปิดไปแล้ว (hook preflight, ย่อ description, ถอด `technical-specification-contract.md`)
+
+## Anti-examples — do not emit
+
+- listing installed-root skills as if they were repo skills
+- claiming a token saving as measured when only char counts exist
+- proposing a hook for RE preflight (owner chose no hook; no blocking gate event exists)
+- proposing to shorten skill descriptions (owner decided not to, 2026-12-04)
+- editing any file during a help request — help is read-only
