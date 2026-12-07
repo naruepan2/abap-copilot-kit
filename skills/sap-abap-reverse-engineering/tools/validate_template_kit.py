@@ -572,7 +572,9 @@ for ref in sorted(set(re.findall(r"references/([a-z0-9-]+\.md)", skill))):
 
 # --- sample pair -----------------------------------------------------------
 if not SAMPLE_MD.exists() or not SAMPLE_HTML.exists():
-    notes.append("sample pair not present; sample checks skipped")
+    # Fail, not skip: a missing canonical sample is a broken kit, and a note let ~40 checks
+    # pass while examining nothing (observed 2026-12-07).
+    failures.append("sample pair missing: " + str(SAMPLE_MD) + " / " + str(SAMPLE_HTML))
 else:
     md = SAMPLE_MD.read_text(encoding="utf-8")
     html = SAMPLE_HTML.read_text(encoding="utf-8")

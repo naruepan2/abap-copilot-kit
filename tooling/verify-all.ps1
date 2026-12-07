@@ -1180,16 +1180,22 @@ if (Test-Path $rmIndex) {
 # index still said "Moved out" while the file sat there, so the index and the folder disagreed.
 $dupInProjects = @()
 if ($repoOk) {
-    $projDocs = @(Get-ChildItem (Join-Path $REPO 'Projects') -Recurse -File -Filter *.md -ErrorAction SilentlyContinue)
+    # Read each Projects file once, not once per memory file: the nested loop below re-read every
+    # Projects document for every memory document (13 x 84 reads measured 2026-12-07). Caching the
+    # text changes no comparison result, only the number of reads.
+    $projDocs = @(Get-ChildItem (Join-Path $REPO 'Projects') -Recurse -File -Filter *.md -ErrorAction SilentlyContinue |
+        ForEach-Object {
+            $text = $null
+            try { $text = ([System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8) -replace "`r`n", "`n") } catch { $text = $null }
+            [pscustomobject]@{ FullName = $_.FullName; Text = $text }
+        } | Where-Object { $null -ne $_.Text })
     foreach ($f in Get-ChildItem $AWS -Recurse -File -Filter *.md -ErrorAction SilentlyContinue) {
         if ($f.Name -eq 'INDEX.md') { continue }
         $mine = $null
         try { $mine = ([System.IO.File]::ReadAllText($f.FullName, [System.Text.Encoding]::UTF8) -replace "`r`n", "`n") } catch { continue }
         if ($mine.Length -lt 200) { continue }
         foreach ($p in $projDocs) {
-            $theirs = $null
-            try { $theirs = ([System.IO.File]::ReadAllText($p.FullName, [System.Text.Encoding]::UTF8) -replace "`r`n", "`n") } catch { continue }
-            if ($theirs.Contains($mine)) {
+            if ($p.Text.Contains($mine)) {
                 $dupInProjects += ($f.Name + ' == ' + $p.FullName.Substring($REPO.Length).TrimStart('\'))
                 break
             }
