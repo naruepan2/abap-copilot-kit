@@ -13,13 +13,30 @@ disable-model-invocation: true
 Use only on explicit user invocation. Never start this workflow from an ordinary
 conversation or because a spec looks stale.
 
+## 0. Question UI
+Ask every question through the `vscode_askQuestions` tool when the session exposes
+it: one question at a time, options instead of free prose when the answer is a
+choice, freeform only for a name, client or path. If the tool is unavailable, ask
+in chat in the same order. Never ask for a password, token or credential in a popup.
+
+Validate every answer before using it; a popup returns whatever the user typed:
+- program / entry point: non-empty after trimming;
+- SAP client: exactly three digits (`^\d{3}$`); otherwise ask again;
+- system: one of the connected system names or an explicitly typed name, never
+taken from `mcp.json`, a folder name or a previous session;
+- path: must resolve to an existing parent folder before writing.
+If a value fails validation, restate the problem in one sentence and ask once more.
+Do not continue with an invalid value.
+
 ## 1. Clarify the target
-- If no program / entry point is named, ask one question and wait.
+- If no program / entry point is named, ask one freeform Question UI question and wait.
 - State the exact output file you intend to write before doing any work.
 
 ## 2. Choose the reference source
-Ask one question:
+Ask one Question UI question with two options:
   "อ่าน reference จาก (1) local files หรือ (2) SAP ผ่าน ADT?"
+If ADT is chosen, ask system and client in the next popup, one at a time, and
+validate them as in §0 before use.
 Explain:
 - **local files** = fast, offline, evidence is `file:line`; the copy may be stale
   versus the live system.
@@ -66,6 +83,8 @@ and mark the divergence `UNVERIFIED`.
   only when the user asks for diagrams. Every diagram node that is not backed by
   verified evidence must be labelled proposed or assumed; a diagram is not
   evidence and the validator does not check it.
+- **Layout choice:** ask via the Question UI which layout to use: default inline
+  structure, Unified ABAP TS, or Unified plus Mermaid diagrams. Never pick one silently.
 - Do not edit or replace the RE skill's canonical
   `sap-abap-reverse-engineering/templates/technical-specification.md` or its
   `technical-specification-contract.md`; those belong to a separate skill.
@@ -74,8 +93,9 @@ and mark the divergence `UNVERIFIED`.
 - Do not copy full source code; use concise signatures, mappings and decision tables.
 
 ## 6. Save
-- Ask one question: default `spec` folder, or a user-specified local path.
-- If the target exists, ask create-new vs overwrite:
+- Ask one Question UI question: default `spec` folder, or a user-specified local
+  path (freeform). Validate that the parent folder exists before writing.
+- If the target exists, ask create-new vs overwrite as two options:
   - overwrite = write over the chosen file;
   - create-new = `<program>_<YYYYMMDD>_<HHMMSS>.md`.
 - Write, read back, then report: path, source mode used, drift found, remaining
