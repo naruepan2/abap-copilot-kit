@@ -84,8 +84,18 @@ and mark the divergence `UNVERIFIED`.
   only when the user asks for diagrams. Every diagram node that is not backed by
   verified evidence must be labelled proposed or assumed; a diagram is not
   evidence and the validator does not check it.
+- **Architecture-and-flow template (richest):** `templates/technical-specification-architecture-flow.md`
+  (USER_SUPPLIED). A 12-section formal template with an evidence-classification
+  section, a mandatory Solution Architecture Diagram, a Runtime and Program Flow
+  Diagram, and optional processing-mode, sequence and data-flow diagrams, each
+  with a figure caption and narrative. Use it only when the user asks for the
+  architecture-and-flow layout. Apply the same evidence rules as §3, drop every
+  non-applicable section, and remove all `{{...}}` tokens before writing. Do not
+  render a diagram whose nodes are not backed by source evidence; label proposed
+  or assumed nodes as the template requires.
 - **Layout choice:** ask via the Question UI which layout to use: default inline
-  structure, Unified ABAP TS, or Unified plus Mermaid diagrams. Never pick one silently.
+  structure, Unified ABAP TS, Unified plus Mermaid diagrams, or
+  architecture-and-flow. Never pick one silently.
 - Do not edit or replace the RE skill's canonical
   `sap-abap-reverse-engineering/templates/technical-specification.md` or its
   `technical-specification-contract.md`; those belong to a separate skill.
