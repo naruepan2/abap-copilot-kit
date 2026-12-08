@@ -21,7 +21,8 @@ in chat in the same order. Never ask for a password, token or credential in a po
 
 Validate every answer before using it; a popup returns whatever the user typed:
 - program / entry point: non-empty after trimming;
-- SAP client: exactly three digits (`^\d{3}$`); otherwise ask again;
+- SAP client: exactly three digits; otherwise ask again; never show a regular
+  expression to the user in a popup question;
 - system: one of the connected system names or an explicitly typed name, never
 taken from `mcp.json`, a folder name or a previous session;
 - path: must resolve to an existing parent folder before writing.
