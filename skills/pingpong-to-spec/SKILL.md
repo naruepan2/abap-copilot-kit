@@ -60,6 +60,12 @@ and mark the divergence `UNVERIFIED`.
   evidence rules in §3. Ignore its Appendix A rule 12 on DOCX/PDF conversion.
   Keep the four claim classes from §3 visible and remove every `{{...}}`
   token, example row and instructional text before writing.
+- **Optional Mermaid variant:** `templates/technical-specification-unified-mermaid.md`
+  adds five diagram sections (solution context, component dependency,
+  processing flow, and two later sections) on top of the Unified layout. Use it
+  only when the user asks for diagrams. Every diagram node that is not backed by
+  verified evidence must be labelled proposed or assumed; a diagram is not
+  evidence and the validator does not check it.
 - Do not edit or replace the RE skill's canonical
   `sap-abap-reverse-engineering/templates/technical-specification.md` or its
   `technical-specification-contract.md`; those belong to a separate skill.
