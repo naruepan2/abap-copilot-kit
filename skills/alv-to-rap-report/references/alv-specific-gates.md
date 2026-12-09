@@ -88,6 +88,64 @@ every domain. On S/4HANA 2023, `C_SalesOrganizationVH`, `I_Customer_VH`,
 `I_MaterialStdVH`, `I_CurrencyStdVH` and `C_SalesDocumentTypeVH` were confirmed
 present; `I_SalesOrganizationStdVH` and `I_CustomerStdVH` were not.
 
+## 7. RAP action and behavior gates (measured on S/4HANA 2023, SAP_BASIS 758)
+
+Each rule below comes from a failed activation in a real build.
+
+- **Response parameters are implicit.** Declare only `RESULT result` in the
+  action handler signature, then append to `failed-<alias>` and
+  `reported-<alias>` inside the method. Any explicit `FAILED`/`REPORTED`
+  declaration is rejected (`"FOR" expected after "FAILED"` or
+  `"RESULT field" was expected`).
+- `result` carries only real UI changes; errors go to `failed-<alias>` and
+  `reported-<alias>`. For an error entry use
+  `%fail = VALUE #( cause = if_abap_behv=>cause-unspecific )`.
+- The action parameter type must be an **abstract entity**; a table or
+  view is rejected (`required ... as action parameter/result type`).
+- A projection BDEF needs a base BDEF on its interface entity first
+  (`There is no behavior definition for ...`).
+- An entity with no persistency uses `managed with unmanaged save`. The saver is
+  a **local class** `lsc_<alias>` inheriting `cl_abap_behavior_saver`, inside the
+  behavior pool. A separate global saver class is rejected.
+- Local classes (`lhc_`, `lsc_`) belong in the class **implementations include**,
+  never the main source.
+- Date-like fields that may be empty (for example a due date supplied by the
+  user) should be `CHAR(10)` in both the parameter type and the entity, then
+  converted in the handler. A `DATS` field rejects an empty value with
+  `Parameter IV_VALUE has invalid value`.
+- A read-only projection of a released API still has to be a `root` entity to
+  carry a BDEF, and `root` requires its interface source to be root too.
+- Projected elements keep quantity/currency references only if the annotation is
+  repeated on the projected element (`... reference information missing`).
+
+## 8. Metadata extension gates
+
+- `@UI.facet` goes on an element inside the `with { }` block, never in an
+  entity-level `@UI: { ... }` block (`UI.facet.id used at wrong position`).
+- The view needs `@Metadata.allowExtensions: true` before an MDE can annotate it.
+- `@Search.*` in an MDE needs `@Search.searchable: true` on the view and
+  `@Search.defaultSearchElement: true` on at least one element.
+- `@Semantics.unitOfMeasure` and `@Semantics.currencyCode` are not allowed on
+  elements in view entities. Annotate the amount/quantity instead.
+- `@ObjectModel.text.element` must be an array: `[ 'SupplierName' ]`.
+
+## 9. Value-help discovery
+
+Never guess a value-help entity name. Resolve it on the target system with a
+`TADIR` lookup, then read the candidate and confirm it exposes the element you
+bind. Names differ by domain: on S/4HANA 2023, `C_SalesOrganizationVH`,
+`I_Customer_VH`, `I_MaterialStdVH`, `I_CURRENCYSTDVH` and
+`C_SalesDocumentTypeVH` exist, while `I_SalesOrganizationStdVH` and
+`I_CustomerStdVH` do not. A name that was never resolved is `NOT_REPORTED`.
+
+## 10. Service publication
+
+The OData service binding is published only if the client allows it. In a
+Customizing client, `publish_srvb` fails with `(Un-)Publishing of SRVB in
+Customizing Client not allowed`. Verify the client's publish setting before
+promising a preview, and report a saved, activated and published object as three
+different states.
+
 ## Validator scope warning
 
 `scripts/validate_assessment.py` in the source bundle checks seven structural

@@ -43,15 +43,22 @@ List Report. Work read-only until the owner approves scope-bound writes.
    (including the measured metadata-extension scope rules in §5 and the
    value-help discovery procedure in §6).
 2. Inventory the legacy scope with `sap-abap-reverse-engineering` (ALV output
-   contract, field catalog, variants, events, editable behavior).
+   contract, field catalog, variants, events, editable behavior). Read the real
+   legacy source when it exists on the system; the exercise outline may be
+   smaller than the program.
 3. Decide the target provider (CDS View Entity first; Custom Entity only for
    BAPI/FM/class API/remote/procedural logic; virtual elements display-only).
    The provider decision extends the named homes, it does not replace them.
-4. Build and publish through `rap-lifecycle` only within approved scope.
-5. Verify equivalence with `sap-data-verify` and `sap-evidence-audit`; use the
+4. Resolve every released source and value-help entity on the target system
+   before design: `API_STATE` for the release contract, `TADIR` plus a source
+   read for value helps. Never assume an `I_<X>StdVH` exists.
+5. Build and publish through `rap-lifecycle` only within approved scope, and
+   follow gates §7-§10 for behavior, metadata extension, value help and
+   publication.
+6. Verify equivalence with `sap-data-verify` and `sap-evidence-audit`; use the
    kit label axes from `references/alv-specific-gates.md`, never a parallel
    `Verified/Inferred/Unknown/Conflict` axis.
-6. Optional assessment JSON: run `validation/validate_assessment.py` when the
+7. Optional assessment JSON: run `validation/validate_assessment.py` when the
    script is present. It checks structural keys and dispositions only — a
    PASS is not equivalence evidence.
 
