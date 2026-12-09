@@ -63,8 +63,8 @@ Then branch:
 - `pingpong` — include `pingpong-to-spec` when present on disk: a manual,
   user-invoked ABAP Technical Specification refresh; it asks for one target
   and one reference source, reads local files or live SAP via ADT, writes
-  Markdown only, and never writes SAP. Its optional Unified ABAP TS layout
-  lives in `templates/technical-specification-unified.md`. Unlike
+  Markdown only, and never writes SAP. Its default diagram layout is
+  `templates/technical-specification-architecture-flow.md`. Unlike
   `pingpong-partner`, `pingpong-mode` and `pingpong-help`, it is not a pointer
   skill: it owns its procedure.
 - `technical spec` — read `skills/pingpong-to-spec/SKILL.md` from disk and

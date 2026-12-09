@@ -16,7 +16,7 @@ inventory before answering.
 | "จะยุติ/เพิกถอน record" | `sap-program-unregister` / `sap-project-unregister` | มี confirmation gate แยก |
 | "อ่าน/วิเคราะห์ ABAP/CDS ด้วย evidence" | `sap-abap-reverse-engineering` | มี parser/gate ของตัวเอง |
 | "refresh technical spec ของโปรแกรม X" | `/pingpong-to-spec` | manual, ถามทีละข้อ, local หรือ ADT, เขียน MD อย่างเดียว ไม่ write SAP |
-| "ใช้ Unified ABAP TS template" | `/pingpong-to-spec` → `templates/technical-specification-unified.md` | template เลือกได้เฉพาะ headings; กฎ evidence ใน §3 และ Markdown-only ยังอยู่ |
+| "ทำ spec พร้อม diagram" | `/pingpong-to-spec` → `templates/technical-specification-architecture-flow.md` (default) | template เลือกได้เฉพาะ headings; กฎ evidence ใน §3 และ Markdown-only ยังอยู่ |
 | "technical spec กับ RE ต่างกันยังไง" | `pingpong-to-spec` เทียบ `sap-abap-reverse-engineering` | คนละสกิล: อันหลังมี canonical template + contract ห้ามแตะ |
 | "ตรวจว่าโปรแกรม processed data ถูกไหม" | `sap-data-verify` | อ่านข้อมูลจริงก่อน claims |
 | "audit ว่าเปลี่ยนแปลงอะไรใน transport/draft" | `sap-transport-review` (installed) | **UNVERIFIED ใน repo scope** — ตรวจ inventory ก่อนตอบ |

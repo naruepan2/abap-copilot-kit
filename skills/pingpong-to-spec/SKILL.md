@@ -72,30 +72,19 @@ and mark the divergence `UNVERIFIED`.
   dependencies, processing flow, data structures and mapping, error/retry
   semantics, security, performance, transport/deployment, verification strategy,
   open items, references.
-- **Optional output template:** `templates/technical-specification-unified.md`
-  (USER_SUPPLIED). Use it only when the user asks for the Unified ABAP TS
-  layout. It may replace section order and headings; it never replaces the
-  evidence rules in §3. Ignore its Appendix A rule 12 on DOCX/PDF conversion.
-  Keep the four claim classes from §3 visible and remove every `{{...}}`
-  token, example row and instructional text before writing.
-- **Optional Mermaid variant:** `templates/technical-specification-unified-mermaid.md`
-  adds five diagram sections (solution context, component dependency,
-  processing flow, and two later sections) on top of the Unified layout. Use it
-  only when the user asks for diagrams. Every diagram node that is not backed by
-  verified evidence must be labelled proposed or assumed; a diagram is not
-  evidence and the validator does not check it.
-- **Architecture-and-flow template (richest):** `templates/technical-specification-architecture-flow.md`
+- **Diagram template (default, recommended):** `templates/technical-specification-architecture-flow.md`
   (USER_SUPPLIED). A 12-section formal template with an evidence-classification
   section, a mandatory Solution Architecture Diagram, a Runtime and Program Flow
   Diagram, and optional processing-mode, sequence and data-flow diagrams, each
-  with a figure caption and narrative. Use it only when the user asks for the
-  architecture-and-flow layout. Apply the same evidence rules as §3, drop every
-  non-applicable section, and remove all `{{...}}` tokens before writing. Do not
-  render a diagram whose nodes are not backed by source evidence; label proposed
-  or assumed nodes as the template requires.
+  with a figure caption and narrative. It also carries Appendix A (diagram rules
+  and caption convention) and Appendix B (Mermaid-to-Word publishing steps).
+  Apply the same evidence rules as §3, drop every non-applicable section, and
+  remove all `{{...}}` tokens before writing. Do not render a diagram whose
+  nodes are not backed by source evidence; label proposed or assumed nodes as
+  the template requires.
 - **Layout choice:** ask via the Question UI which layout to use: default inline
-  structure, Unified ABAP TS, Unified plus Mermaid diagrams, or
-  architecture-and-flow. Never pick one silently.
+  structure (no diagrams) or architecture-and-flow (diagrams, recommended).
+  Suggest architecture-and-flow first. Never pick one silently.
 - Do not edit or replace the RE skill's canonical
   `sap-abap-reverse-engineering/templates/technical-specification.md` or its
   `technical-specification-contract.md`; those belong to a separate skill.
