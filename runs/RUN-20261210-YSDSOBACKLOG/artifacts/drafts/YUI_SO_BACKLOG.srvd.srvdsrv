@@ -1,0 +1,6 @@
+@EndUserText.label: 'Sales order backlog - service definition'
+define service Yui_so_backlog
+{
+	expose YC_SO_BACKLOG;
+
+}

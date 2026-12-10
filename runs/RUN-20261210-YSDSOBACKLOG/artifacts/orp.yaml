@@ -1,0 +1,33 @@
+revision: ORP-YSDSOBACKLOG-01
+scope: "YSD_SO_BACKLOG_ANALYSIS ALV -> RAP List Report / GSD 110 / TEST_DEMO_VSCODE_005"
+objects:
+  - object: YI_SO_BACKLOG
+    type: DDLS
+    role: interface_view
+    business_logic_allowed: false
+    verification: "released source only, explicit field list, open qty calculation, semantics annotations, keys unique (SalesDocument+SalesDocumentItem)"
+  - object: YC_SO_BACKLOG
+    type: DDLS
+    role: projection_view
+    business_logic_allowed: false
+    verification: "projection of YI_SO_BACKLOG, Metadata.allowExtensions, Search annotations per gates §5, no aggregation"
+  - object: YC_SO_BACKLOG_MDE
+    type: DDLX
+    role: metadata_extension
+    business_logic_allowed: false
+    verification: "lineItem/selectionField/facet annotations only, resolved value helps, no entity-level UI.facet"
+  - object: YUI_SO_BACKLOG
+    type: SRVD
+    role: service_definition
+    business_logic_allowed: false
+    verification: "exposes YC_SO_BACKLOG"
+  - object: YUI_SO_BACKLOG_O4
+    type: SRVB
+    role: service_binding
+    business_logic_allowed: false
+    verification: "OData V4 UI, active, published=false in 110 (publication blocked in Customizing client)"
+notes:
+  - "One writer (coordinator) for all objects; no parallel writers."
+  - "Read-only service: no behavior definition, no behavior pool, no draft, no actions (ALV gates §4)."
+  - "Legacy form routines stay in the legacy PROG; no new FORM/PERFORM is created."
+  - "No transport release/import, no production action."

@@ -1,0 +1,20 @@
+{
+  "run_id": "RUN-20261210-YSDSOBACKLOG",
+  "task_id": "YSD_SO_BACKLOG_ALV_TO_RAP",
+  "state": "DRAFT",
+  "spec_revision": "draft-0.1",
+  "target": {
+    "system": "GSD",
+    "client": "110"
+  },
+  "interaction_policy": {
+    "execution_mode": "unattended",
+    "review_level": "not_applicable",
+    "resolved_from": "owner_explicit_policy_override_one_scope",
+    "qualification_state": "unqualified",
+    "version": 2
+  },
+  "checkpoint_sequence": 0,
+  "fencing_token": 0,
+  "created_at": "2026-12-10T07:12:35.167812+00:00"
+}

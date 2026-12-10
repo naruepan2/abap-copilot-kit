@@ -1,0 +1,169 @@
+{
+  "manifest_version": "1.1",
+  "generated_at": "2026-12-10T08:55:32.590072+00:00",
+  "run": {
+    "run_id": "RUN-20261210-YSDSOBACKLOG",
+    "task_id": "YSD_SO_BACKLOG_ALV_TO_RAP",
+    "state": "READY_FOR_MANUAL_TEST",
+    "execution_mode": "unattended",
+    "review_level": "not_applicable",
+    "resolved_from": "owner_explicit_policy_override_one_scope",
+    "qualification_state": "unqualified"
+  },
+  "target": {
+    "system": "GSD",
+    "client": "110"
+  },
+  "evidence_mode": "observed_run",
+  "spec": {
+    "available": false,
+    "revision": "spec-1.0"
+  },
+  "quality": "standard",
+  "validation": {
+    "checksPassed": 6,
+    "checkCount": 8,
+    "warnings": 2,
+    "errors": 0
+  },
+  "artifacts": [
+    {
+      "path": "artifacts\\drafts\\YC_SO_BACKLOG.ddls.asddls",
+      "sha256": "d654a7d38110638d84c489f87f0fb3e0053ade0d0295e70c7fe48435a914927a",
+      "bytes": 1169
+    },
+    {
+      "path": "artifacts\\drafts\\YC_SO_BACKLOG_MDE.ddlx.asddlxs",
+      "sha256": "d907f9ba211d44ca7fb73f10c53abda262cae00ecd38635bdc50480ac144fc7e",
+      "bytes": 4031
+    },
+    {
+      "path": "artifacts\\drafts\\YI_SO_BACKLOG.ddls.asddls",
+      "sha256": "bc854a822e11f2e6c84af0695c523db6b879317599e36d96f332c9e35be4bd9f",
+      "bytes": 3021
+    },
+    {
+      "path": "artifacts\\drafts\\YUI_SO_BACKLOG.srvd.srvdsrv",
+      "sha256": "05b6d28f11dd4243c804b0a6e69d3943a1a0aa0cef513d303bbae5a3af2e2cb2",
+      "bytes": 127
+    },
+    {
+      "path": "artifacts\\methodology-resolution.json",
+      "sha256": "c549cdf02326cc8abfbd01288f13bc8771efc1532d30a21d6dea7d414d62186f",
+      "bytes": 2206
+    },
+    {
+      "path": "artifacts\\orp.yaml",
+      "sha256": "a7f62077b55d721ca2f2b1767ba199b0c1a4b9219d8cb1cecb316ea5d09410fc",
+      "bytes": 1545
+    },
+    {
+      "path": "artifacts\\spec-1.0.md",
+      "sha256": "54ff6699e22ae9cee61d862793b4a6f7bb6ee4d520d8ae7c4610c85bc2236365",
+      "bytes": 4157
+    },
+    {
+      "path": "artifacts\\spec-draft-0.1.md",
+      "sha256": "0e96723a91c81db42f077f16701869d023d854ffc283c855c735bbe05ffd6924",
+      "bytes": 4557
+    },
+    {
+      "path": "client-matrix.json",
+      "sha256": "3c60838b4c67acf2ea70e58f6c1884c7a776b79e00920f0543af983fb1c3041f",
+      "bytes": 1746
+    },
+    {
+      "path": "command-log.jsonl",
+      "sha256": "1b412d0f480bf0f365cab25fd3eb432b4b724be3734cd975e1fcaad27219aa0c",
+      "bytes": 4208
+    },
+    {
+      "path": "decision-log.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "decisions\\DEC-001-owner-unattended-override.md",
+      "sha256": "9f31d0610ae555ab16a8ea1d08591fa7e5f6504e405d94541c99d961059e9842",
+      "bytes": 590
+    },
+    {
+      "path": "review-log.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "run-state.json",
+      "sha256": "c77b09e35064bd42cd251225e8a52301c4ce4293079adc06674b32c1453f8843",
+      "bytes": 547
+    },
+    {
+      "path": "RUN_EVIDENCE.md",
+      "sha256": "36c21d88c91e43e7ddda6b15fa1d1e8f4e339cd8e473adfdc04914cb70132f1f",
+      "bytes": 3727
+    },
+    {
+      "path": "transition-log.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "diagnostics": [],
+  "limitations": [
+    "No user-provided approved specification; full specification conformance cannot be confirmed."
+  ],
+  "behavior_verification": [
+    {
+      "truth": "The five delivered objects are active in GSD/110 with no inactive divergence",
+      "status": "BEHAVIOR_VERIFIED",
+      "evidence_id": "AAB-STAT-01",
+      "reliance": "declared",
+      "check_type": "STATIC_REVIEW"
+    },
+    {
+      "truth": "YI_SO_BACKLOG returns the legacy open-item backlog on client 120",
+      "status": "BEHAVIOR_VERIFIED",
+      "evidence_id": "AAB-DATA-01",
+      "reliance": "declared",
+      "check_type": "INTEGRATION"
+    },
+    {
+      "truth": "YUI_SO_BACKLOG_O4 serves the OData V4 List Report at runtime",
+      "status": "BEHAVIOR_UNVERIFIED",
+      "reason": "Binding is active but unpublished in 110 (Customizing client); the owner publishes in 120, so no OData runtime evidence exists yet.",
+      "check_type": "SERVICE_RUNTIME"
+    },
+    {
+      "truth": "The pItem and pVariant presentation variants render as designed",
+      "status": "BEHAVIOR_UNVERIFIED",
+      "reason": "Annotations are active and syntax-checked, but FES rendering needs the published service and a browser preview.",
+      "check_type": "SERVICE_RUNTIME"
+    }
+  ],
+  "coverage": [
+    {
+      "check": "OData runtime of YUI_SO_BACKLOG_O4 (client 120)",
+      "status": "NOT_REPORTED",
+      "reason": "Binding unpublished; publication is owner-controlled (D4).",
+      "disposition": "manual_uat_item"
+    },
+    {
+      "check": "FES presentation variants pItem / pVariant rendering",
+      "status": "NOT_REPORTED",
+      "reason": "Requires the published service.",
+      "disposition": "manual_uat_item"
+    },
+    {
+      "check": "VA03 hotspot navigation and row colors",
+      "status": "NOT_SUPPORTED",
+      "reason": "Not part of v1 scope: no behavior in a read-only service, and no FES row-color equivalent.",
+      "disposition": "not_applicable_proven"
+    },
+    {
+      "check": "Explicit V_VBAK_VKO authorization re-check",
+      "status": "NOT_REPORTED",
+      "reason": "D3: DCL #CHECK inherited only; the legacy explicit check was not re-implemented.",
+      "disposition": "manual_uat_item"
+    }
+  ]
+}

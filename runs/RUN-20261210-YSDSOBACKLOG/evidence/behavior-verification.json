@@ -1,0 +1,30 @@
+{
+  "behavior_verification": [
+    {
+      "truth": "The five delivered objects are active in GSD/110 with no inactive divergence",
+      "status": "BEHAVIOR_VERIFIED",
+      "evidence_id": "AAB-STAT-01",
+      "reliance": "declared",
+      "check_type": "STATIC_REVIEW"
+    },
+    {
+      "truth": "YI_SO_BACKLOG returns the legacy open-item backlog on client 120",
+      "status": "BEHAVIOR_VERIFIED",
+      "evidence_id": "AAB-DATA-01",
+      "reliance": "declared",
+      "check_type": "INTEGRATION"
+    },
+    {
+      "truth": "YUI_SO_BACKLOG_O4 serves the OData V4 List Report at runtime",
+      "status": "BEHAVIOR_UNVERIFIED",
+      "reason": "Binding is active but unpublished in 110 (Customizing client); the owner publishes in 120, so no OData runtime evidence exists yet.",
+      "check_type": "SERVICE_RUNTIME"
+    },
+    {
+      "truth": "The pItem and pVariant presentation variants render as designed",
+      "status": "BEHAVIOR_UNVERIFIED",
+      "reason": "Annotations are active and syntax-checked, but FES rendering needs the published service and a browser preview.",
+      "check_type": "SERVICE_RUNTIME"
+    }
+  ]
+}

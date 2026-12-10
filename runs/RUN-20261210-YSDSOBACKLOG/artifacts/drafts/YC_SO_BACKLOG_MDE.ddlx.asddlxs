@@ -1,0 +1,108 @@
+@Metadata.layer: #CUSTOMER
+@UI: {
+  headerInfo: {
+    typeName: 'Sales Order Backlog',
+    typeNamePlural: 'Sales Order Backlogs',
+    title: { type: #STANDARD, value: 'SalesDocument' } } }
+annotate entity YC_SO_BACKLOG
+  with
+{
+  @Search.defaultSearchElement: true
+  @Search.ranking: #HIGH
+  @UI.presentationVariant: [
+    { qualifier: 'pItem',
+      visualizations: [{ type: #AS_LINEITEM }] },
+    { qualifier: 'pVariant',
+      groupBy: [ 'SalesOrganization', 'SoldToParty', 'CustomerName', 'TransactionCurrency', 'OrderQuantityUnit' ],
+      visualizations: [{ type: #AS_LINEITEM }] } ]
+  @UI.selectionPresentationVariant: [
+    { qualifier: 'spItem',
+      presentationVariantQualifier: 'pItem',
+      text: 'Backlog by Item' },
+    { qualifier: 'spVariant',
+      presentationVariantQualifier: 'pVariant',
+      text: 'Backlog by Customer (summary)' } ]
+  @UI: { lineItem:       [ { position: 10, importance: #HIGH, type: #STANDARD } ],
+         identification: [ { position: 10 } ],
+         selectionField: [ { position: 10 } ] }
+  SalesDocument;
+
+  @UI: { lineItem:       [ { position: 20 } ],
+         identification: [ { position: 20 } ] }
+  SalesDocumentItem;
+
+  @UI: { lineItem:       [ { position: 30 } ],
+         identification: [ { position: 30 } ] }
+  SalesDocumentType;
+
+  @Consumption.valueHelpDefinition: [ { entity: { name: 'C_SalesOrganizationVH',
+                                                  element: 'SalesOrganization' } } ]
+  @UI: { lineItem:       [ { position: 40 } ],
+         identification: [ { position: 40 } ],
+         selectionField: [ { position: 20 } ] }
+  SalesOrganization;
+
+  @Consumption.valueHelpDefinition: [ { entity: { name: 'I_Customer_VH',
+                                                  element: 'Customer' } } ]
+  @UI: { lineItem:       [ { position: 50 } ],
+         identification: [ { position: 50 } ],
+         selectionField: [ { position: 30 } ] }
+  SoldToParty;
+
+  @UI: { lineItem:       [ { position: 60 } ],
+         identification: [ { position: 60 } ],
+         selectionField: [ { position: 40 } ] }
+  CustomerName;
+
+  @UI: { lineItem:       [ { position: 70 } ],
+         identification: [ { position: 70 } ],
+         selectionField: [ { position: 50 } ] }
+  CreationDate;
+
+  @UI: { lineItem:       [ { position: 80 } ],
+         identification: [ { position: 80 } ] }
+  RequestedDeliveryDate;
+
+  @UI.hidden: true
+  KeyDate;
+
+  @Consumption.valueHelpDefinition: [ { entity: { name: 'I_MaterialStdVH',
+                                                  element: 'Material' } } ]
+  @UI: { lineItem: [ { position: 90 } ], identification: [ { position: 90 } ] }
+  Material;
+
+  @UI: { lineItem: [ { position: 100 } ], identification: [ { position: 100 } ] }
+  SalesDocumentItemText;
+
+  @UI: { lineItem: [ { position: 110 } ], identification: [ { position: 110 } ] }
+  OrderQuantity;
+
+  @UI: { lineItem: [ { position: 120 } ], identification: [ { position: 120 } ] }
+  OrderQuantityUnit;
+
+  @UI: { lineItem: [ { position: 130 } ], identification: [ { position: 130 } ] }
+  ConfdDelivQtyInOrderQtyUnit;
+
+  @Aggregation.default: #SUM
+  @UI: { lineItem: [ { position: 140, importance: #HIGH } ], identification: [ { position: 140 } ] }
+  OpenQuantity;
+
+  @Aggregation.default: #SUM
+  @UI: { lineItem: [ { position: 150, importance: #MEDIUM } ], identification: [ { position: 150 } ] }
+  NetAmount;
+
+  @Consumption.valueHelpDefinition: [ { entity: { name: 'I_CurrencyStdVH',
+                                                  element: 'Currency' } } ]
+  @UI: { lineItem: [ { position: 160 } ], identification: [ { position: 160 } ] }
+  TransactionCurrency;
+
+  @Aggregation.default: #MAX
+  @UI: { lineItem: [ { position: 170, importance: #HIGH } ], identification: [ { position: 170 } ] }
+  OverdueDays;
+
+  @UI: { lineItem: [ { position: 180, importance: #HIGH } ], identification: [ { position: 180 } ] }
+  BacklogBand;
+
+  @UI.hidden: true
+  BacklogCriticality;
+}

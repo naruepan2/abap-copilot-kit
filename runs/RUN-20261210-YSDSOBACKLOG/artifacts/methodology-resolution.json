@@ -1,0 +1,38 @@
+{
+  "product_edition": "SAP S/4HANA 2023 on-premise (SAP_BASIS 758, S4CORE 108)",
+  "release": "758",
+  "package": "TEST_DEMO_VSCODE_005",
+  "software_component": "LOCAL",
+  "effective_language_version": "standard_abap",
+  "selected_profile": "B",
+  "profile_justification": "Classic-package RAP read-only List Report on released C1 APIs. Package is LOCAL (transportRequired=false, isLocal=true), so it is not an ABAP for Cloud Development package and Profile C cannot be claimed. Released APIs I_SalesDocumentItem / I_SalesDocument / I_Customer are C0+C1 RELEASED (API_STATE, 2026-12-10), Clean Core Level A sources. No classic-table dependency in the new objects.",
+  "dependencies_classified": true,
+  "unknown_dependencies": 0,
+  "clean_core_verdict": "Read-only RAP report on released API CDS views only (I_SalesDocumentItem, I_SalesDocument, I_Customer) plus released value-help views (C_SalesOrganizationVH, I_Customer_VH). No classic table access in the new objects, no BDEF, no behavior pool, no write. Legacy PROG reads VBAK/VBAP/KNA1 directly - that is legacy debt (Level B/C), disclosed, not copied.",
+  "activation_order": [
+    "YI_SO_BACKLOG",
+    "YC_SO_BACKLOG",
+    "YC_SO_BACKLOG (MDE)",
+    "YUI_SO_BACKLOG",
+    "YUI_SO_BACKLOG_O4"
+  ],
+  "verification_plan": [
+    "dependency-and-collision-preflight",
+    "explicit-field-mapping-gate",
+    "syntax-check-per-slice",
+    "activation-readback-per-slice",
+    "reconcile-ambiguous-create-activate-results",
+    "no-ghost-inactive-objects",
+    "atc-final-state",
+    "binding-active-unpublished-state",
+    "data-verification-client-120 (read-only)",
+    "legacy-vs-target-equivalence-item-list"
+  ],
+  "evidence": {
+    "release": "CVERS SAPQuery (SAP_BASIS 758 SP03, S4CORE 108) 2026-12-10",
+    "package": "SAPTransport check (isLocal=true) + SAPRead DEVC 2026-12-10",
+    "dependencies": "API_STATE for I_SalesDocument(Item)/I_Customer: C0+C1 RELEASED",
+    "precedent": "YC_SDOPENSALESORDERITEM / YUI_SD_OPEN_SO / YUI_SD_OPEN_SO_O4 read in same package 2026-12-10"
+  },
+  "open_decisions": ["D1-summary-mode", "D2-key-date", "D3-authorization", "D4-publication-client", "D5-local-package"]
+}

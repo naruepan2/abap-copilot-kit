@@ -24,8 +24,8 @@ Added 2026-12-07 (kit-owned skills committed after the 2026-11-25 snapshot):
 |---|---|---|
 | ~/.copilot/skills/pingpong-help/SKILL.md | backup/self-authored/copilot-skills/pingpong-help/SKILL.md | `88089c71b6a7981e0706604d7b55ee754ef88bc694ef21f61f8572eeb044932a` |
 | ~/.copilot/skills/pingpong-help/examples.md | backup/self-authored/copilot-skills/pingpong-help/examples.md | `c2f685dbcc55168b3d0ccead9d0f5feed89a6a9f408c37edf6b5b426caaa2b9a` |
-| ~/.copilot/skills/alv-to-rap-report/SKILL.md | backup/self-authored/copilot-skills/alv-to-rap-report/SKILL.md | `0a8251c9b90674b66b1f88c93b39921b9dcbea6dcfc0cbf85a717b29b1f0106c` |
-| ~/.copilot/skills/alv-to-rap-report/references/alv-specific-gates.md | backup/self-authored/copilot-skills/alv-to-rap-report/references/alv-specific-gates.md | `75a18bea8096617b5dfc1bae3182b8342513e26bb7f259f74e504f9e6067f789` |
+| ~/.copilot/skills/alv-to-rap-converter/SKILL.md | backup/self-authored/copilot-skills/alv-to-rap-converter/SKILL.md | `7002a5c8cbb2c6815c5c49bbb42ebe2b5bfd5a6681e223570bd965066abd1a6d` |
+| ~/.copilot/skills/alv-to-rap-converter/references/alv-specific-gates.md | backup/self-authored/copilot-skills/alv-to-rap-converter/references/alv-specific-gates.md | `fedf6ff5c0086eae730ae360e750b9e6b3a1f5c13ea50eb829a8171b9d0a8088` |
 
 Refreshed 2026-12-07 (pingpong-help updated; pingpong-to-spec added):
 

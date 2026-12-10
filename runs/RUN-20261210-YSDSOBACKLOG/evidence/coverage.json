@@ -1,0 +1,28 @@
+{
+  "coverage": [
+    {
+      "check": "OData runtime of YUI_SO_BACKLOG_O4 (client 120)",
+      "status": "NOT_REPORTED",
+      "reason": "Binding unpublished; publication is owner-controlled (D4).",
+      "disposition": "manual_uat_item"
+    },
+    {
+      "check": "FES presentation variants pItem / pVariant rendering",
+      "status": "NOT_REPORTED",
+      "reason": "Requires the published service.",
+      "disposition": "manual_uat_item"
+    },
+    {
+      "check": "VA03 hotspot navigation and row colors",
+      "status": "NOT_SUPPORTED",
+      "reason": "Not part of v1 scope: no behavior in a read-only service, and no FES row-color equivalent.",
+      "disposition": "not_applicable_proven"
+    },
+    {
+      "check": "Explicit V_VBAK_VKO authorization re-check",
+      "status": "NOT_REPORTED",
+      "reason": "D3: DCL #CHECK inherited only; the legacy explicit check was not re-implemented.",
+      "disposition": "manual_uat_item"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "development_client": "110",
+  "unit_test_client": "120",
+  "runtime_client": "120 (planned - only if the owner approves publishing the service there)",
+  "fiori_preview_client": "120 (planned - Fiori Elements preview of the published OData V4 service)",
+  "data_validation_client": "120",
+  "dump_clients": ["110"],
+  "tool_connections": {
+    "arc-1": {
+      "client": "110 (customizing; write scope enabled)",
+      "destination": "GSD single configured SAP system",
+      "evidence_id": "EVID-CM-01",
+      "note": "SAP GUI session on GSD/120 confirmed concurrently; ARC-1 instance has SAPWrite, arc-12 instance is read-only."
+    },
+    "arc-12": {
+      "client": "120 read-only",
+      "destination": "GSD single configured SAP system (same SID as arc-1; clients 000/100/110/120/130 present)",
+      "evidence_id": "EVID-CM-02",
+      "note": "Read-only instance: SD test data (572 open sales order items, 86 customer/currency/UoM groups) lives in client 120."
+    },
+    "sap-gui": {
+      "client": "120",
+      "destination": "GSD via SAP GUI for Windows",
+      "evidence_id": "EVID-CM-03",
+      "note": "Existing session attached; currently showing SE38 with program YSD_SO_BACKLOG_ANALYSIS."
+    }
+  },
+  "unresolved_mismatches": [],
+  "notes": [
+    "Both ARC-1 instances are the same system GSD; client identity is per-connection, not per-SID: arc-1 = 110, arc-12 = 120 (both report SAP user Z0012353).",
+    "Client 110 is Customizing (category C): OData service publication is not allowed there.",
+    "Client 120 is Unit Test (category T): allowed for publication and test data.",
+    "runtime_client stays null until the owner publishes the binding and names the runtime client."
+  ]
+}
