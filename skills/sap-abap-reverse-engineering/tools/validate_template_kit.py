@@ -789,7 +789,10 @@ if agent_file.exists():
           "deferred, derived locator-index plan" in scalable,
           "scalable-analysis.md does not record the JSONL-over-Markdown/SQLite rationale")
 else:
-    notes.append("custom agent file not found; mode/intensity mapping check skipped")
+    if require_installed:
+        failures.append(f"custom agent file not found under --installed: {agent_file}")
+    else:
+        notes.append("custom agent file not found; mode/intensity mapping check skipped (pass --installed to require it)")
 
 # --- delivered artifacts ---------------------------------------------------
 # Usage: python validate_template_kit.py [--delivered <path>] ...
@@ -799,6 +802,10 @@ else:
 # judges analysis correctness or evidence genuineness, and it does not replace
 # the browser click test or final acceptance.
 delivered_paths: list[Path] = []
+# Opt-in: on an installed machine the custom agent file must exist. Without the flag a
+# missing agent stays a visible note, because the kit can be validated from a clone that
+# has no installed agents at all.
+require_installed = False
 args = sys.argv[1:]
 index = 0
 while index < len(args):
@@ -809,6 +816,8 @@ while index < len(args):
             failures.append("--delivered requires a path")
             break
         delivered_paths.append(Path(args[index]))
+    elif arg == "--installed":
+        require_installed = True
     elif not arg.startswith("--"):
         delivered_paths.append(Path(arg))
     index += 1
