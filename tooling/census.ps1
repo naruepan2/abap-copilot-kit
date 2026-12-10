@@ -193,6 +193,10 @@ function Get-SweepReason([string]$group, [string]$p) {
         # Kit-authored skills own their references/, templates/, schemas/ and tools/ subtrees;
         # Add-Tree 'repo' 'skill' above names only SKILL.md, so the rest need an explicit reason.
         if ($p -match '^skills\\') { return 'kit-authored skill content' }
+        # Delivery run folders are evidence artifacts, not product code. They are committed only
+        # on an explicit owner request (public-safe override recorded in the commit message), and
+        # the gate that reads them is the delivery run validators, not this inventory.
+        if ($p -match '^runs\\') { return 'delivery run evidence artifact (owner-approved commit)' }
         return $null
     }
     if ($group -eq 'live\hooks') {

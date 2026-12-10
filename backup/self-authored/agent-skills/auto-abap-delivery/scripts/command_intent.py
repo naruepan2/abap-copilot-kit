@@ -104,6 +104,10 @@ def cmd_record(args):
     if missing:
         print("record: missing " + ", ".join(missing), file=sys.stderr)
         return 2
+    # A null before hash means the pre-write version is unrecoverable from this ledger.
+    # It stays allowed (a create has no before version), but the gap is reported, never silent.
+    if not ev.get("before_source_hash"):
+        print("record: note - no --before-hash; rollback pointer for " + ev["command_id"] + " will be absent", file=sys.stderr)
     append_event(path, ev)
     print(ev["command_id"])
     return 0
@@ -135,6 +139,12 @@ def cmd_mark(args):
         ev["observed_postcondition"] = args.observed_postcondition
     if args.observed_hash:
         ev["observed_source_hash"] = args.observed_hash
+    # Rollback pointers: which transport owns the change and which SAP object version
+    # to restore. Optional, so old callers and old log lines stay valid.
+    if getattr(args, "transport", None):
+        ev["transport"] = args.transport
+    if getattr(args, "object_version", None):
+        ev["object_version"] = args.object_version
     append_event(path, ev)
     print(args.command_id + " -> " + args.status)
     return 0
@@ -230,6 +240,8 @@ def main():
     m.add_argument("--status", required=True, choices=sorted(CLOSED | {"POSTCONDITION_UNKNOWN"}))
     m.add_argument("--observed-postcondition", default=None)
     m.add_argument("--observed-hash", default=None)
+    m.add_argument("--transport", default=None, help="transport request that carries the change")
+    m.add_argument("--object-version", default=None, help="SAP object version to restore on rollback")
     m.set_defaults(fn=cmd_mark)
     u = sub.add_parser("unreconciled")
     u.add_argument("run_dir")

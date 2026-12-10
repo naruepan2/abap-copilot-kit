@@ -68,3 +68,22 @@ Sample row: 3100004832/000010, sales org 1000, customer 0010000024, delivery 202
 1. Publish YUI_SO_BACKLOG_O4 in client 120 (SAP Activate, publish service binding).
 2. Open Fiori Elements preview and check the two presentation variants.
 3. Decide on VA03 navigation, row criticality and a free key date for v1.1.
+
+## Change timeline (generated from `command-log.jsonl`, append-only)
+
+| # | Object | Intended action | Before hash | Status | Transport | Object version |
+|---|---|---|---|---|---|---|
+| CMD-001 | YI_SO_BACKLOG | create DDLS in TEST_DEMO_VSCODE_005 | - | RECONCILED_PARTIAL | - | - |
+| CMD-002 | YI_SO_BACKLOG | write source + activate | - | RECONCILED_SUCCESS | - | - |
+| CMD-003 | YC_SO_BACKLOG | create projection DDLS | - | RECONCILED_SUCCESS | - | - |
+| CMD-004 | YC_SO_BACKLOG_MDE | create DDLX | - | RECONCILED_SUCCESS | - | - |
+| CMD-005 | YUI_SO_BACKLOG | create SRVD | - | RECONCILED_SUCCESS | - | - |
+| CMD-006 | YUI_SO_BACKLOG_O4 | create SRVB (OData V4 UI) | - | RECONCILED_SUCCESS | - | - |
+| CMD-007 | five objects | ATC check | - | RECONCILED_SUCCESS | - | - |
+| CMD-008 | YC_SO_BACKLOG_MDE | add @UI.facet identification reference | - | RECONCILED_SUCCESS | - | - |
+
+`-` means the field is empty in the ledger. Rollback pointers (before hash, transport,
+object version) were not recorded for this run, so a precise revert must use SAP's own
+version management and the package's transport state. The package is LOCAL (D5), so no
+correction transport exists for it. The ledger now warns when a record has no before hash
+and accepts `--transport` / `--object-version` on `mark`; future runs can fill them.

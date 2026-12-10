@@ -15,7 +15,7 @@ numbersections: false
 | Document information | Value |
 |---|---|
 | **Document ID** | {{TS-FI-001}} |
-| **Solution / primary object** | {{ZRTR092R or solution name}} |
+| **Solution / primary object** | {{program_name or solution name}} |
 | **Related requirement / FS** | {{Reference or source request}} |
 | **Package / software component** | {{Package / component}} |
 | **Target system / release** | {{Verified system and ABAP release}} |
