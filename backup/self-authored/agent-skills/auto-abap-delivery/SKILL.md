@@ -23,15 +23,20 @@ After Spec, plan, and Autonomy Envelope approval, resolve interaction policy usi
 - Use one delivery engine for both modes. Do not create a separate attended workflow.
 - Keep Review Queue separate from Decision Inbox.
 
+Lifecycle in one line:
+`UNDERSTAND → ALIGN → SPECIFY → PLAN → TEAM DECISION → APPROVE AND START → EXECUTE → VERIFY → LEARN`
+
 ## Workflow
 
 1. **Discover safely**: inspect the live MCP/tool surface and SAP target read-only. Never trust a remembered tool list. Load [capability-and-intake.md](references/capability-and-intake.md). Build the client matrix and re-check the tool gate before discovery, write, verification, and recovery; load [client-and-tool-reality.md](references/client-and-tool-reality.md).
 2. **Draft the assignment**: gather outcome, landscape, object/package/TR, scope, acceptance criteria, test permissions, and production boundary. Ask only what tools and SAP metadata cannot establish.
 3. **Resolve architecture and guardrails**: determine ECC, S/4HANA, ABAP Cloud, Clean Core, released API, authorization, client, LUW, lock, performance, transport, and observability controls. Resolve Methodology Profiles A–D and the Standard-first capability ladder; unknown dependencies block write. Load [sap-guardrails.md](references/sap-guardrails.md) and [methodology-and-capability.md](references/methodology-and-capability.md).
 4. **Assess trust and qualification**: load [trust-and-qualification.md](references/trust-and-qualification.md), classify unqualified/qualified/critical scope, and resolve the effective mode. Before promoting any scope to unattended, run `scripts/evaluate_qualification.py <metrics.json>` against the observed run metrics and store its JSON verdict in the run folder; a missing or failed verdict leaves the scope unqualified. Qualification is per scope — agent/skill version, MCP profile, SID/client, package, object types, guardrail profile and operation class — never global.
-5. **Seek approval**: freeze Spec, implementation plan, test plan, execution contract, autonomy envelope, and resolved interaction policy. Do not write SAP source before approval.
+5. **Seek approval**: freeze Spec, implementation plan, test plan, execution contract, autonomy envelope, and resolved interaction policy. Do not write SAP source before approval. The approval token is `APPROVE AND START`. Approval is **stale** when any of these changes: Spec revision/hash, target system/client, package/language, methodology, material object set, writer topology, persistence/draft/authorization design, service publication, or terminal target. A stale approval returns the run to read-only/design-only until re-approved.
 6. **Initialize the run**: execute `scripts/init_run.py` with approved identifiers and interaction fields; validate with `scripts/validate_run.py`.
-7. **Plan the team**: choose one-agent role passes, three roles, or five-to-seven specialist roles based on risk. Enforce one writer per production object. Load [team-and-testing.md](references/team-and-testing.md).
+7. **Plan the team**: choose one-agent role passes, three roles, or five-to-seven specialist roles based on risk. Enforce one writer per production object. Load [team-and-testing.md](references/team-and-testing.md). Team value rule (advisory only):
+   `value = independent_workstreams + specialist_need + context_isolation + parallelism + independent_verification - coupling - merge_risk - shared_state_risk - token_cost`.
+   Default single agent; prefer one writer plus auditor before one writer plus specialists; multi-writer is never the default.
 8. **Apply engineering judgment**: before create/complete decisions, load [engineering-judgment.md](references/engineering-judgment.md) and require reuse, simplicity, test-adequacy, consumer-impact, project-memory, and reviewer-competency controls as applicable.
 9. **Execute by slice**: fresh-read, check preconditions, add characterization/failing test when feasible, implement minimum change, syntax-check, activate, focused-test, repair, regress, ATC/CVA/readiness-check, audit, and checkpoint. Every slice states preconditions, exact objects, verification, postconditions, evidence output, and safe stop. Prefer class-based design (L1/L2/G); a new `FORM`/`PERFORM` needs a recorded reason. Apply UI text contracts, RAP persistence mapping, and notes-as-data rules from the linked references.
 10. **Apply interaction policy**:

@@ -10,6 +10,19 @@ interaction_policy:
 
 Initial default for unqualified scope is Attended Standard. Qualified scope may default to Unattended; critical scope requires at least Controlled. Attended changes only pause points and never weakens guardrails, testing, evidence, recovery, or UAT boundary.
 
+## Presentation: chat or popup
+
+The channel never changes the policy, only how a question is shown.
+
+| Situation | Channel | Why |
+|---|---|---|
+| Unattended mode | chat log only, no popup | nobody is present to answer; use interrupt + notification, never a blocking popup |
+| Attended grill — open questions (scope, ambiguity, trade-off) | chat | the answer is free-form and needs explanation |
+| Attended approval (Review Queue, `APPROVE AND START`) | popup UI when the harness provides it | fixed choices must not be missed in a long chat |
+| Attended fixed choice list (mode, review level, team topology) | popup UI when the harness provides it | options are validated and cannot be mistyped |
+
+If the harness has no question tool, fall back to chat and repeat the exact token or option list so the choice stays unambiguous. Do not invent a popup, and do not let an approval be given as a vague "ok".
+
 ## Resolution priority
 
 `mandatory organization/project policy > valid task selection > repository default > user default > system default (attended standard for unqualified scope)`.

@@ -18,6 +18,7 @@ inventory before answering.
 | "refresh technical spec ของโปรแกรม X" | `/pingpong-to-spec` | manual, ถามทีละข้อ, local หรือ ADT, เขียน MD อย่างเดียว ไม่ write SAP |
 | "ทำ spec พร้อม diagram" | `/pingpong-to-spec` → `templates/technical-specification-architecture-flow.md` (default) | template เลือกได้เฉพาะ headings; กฎ evidence ใน §3 และ Markdown-only ยังอยู่ |
 | "technical spec กับ RE ต่างกันยังไง" | `pingpong-to-spec` เทียบ `sap-abap-reverse-engineering` | คนละสกิล: อันหลังมี canonical template + contract ห้ามแตะ |
+| "จะเริ่ม delivery จริงได้เมื่อไหร่" | `/pingpong-mode` → `auto-abap-delivery` | ต้องผ่าน qualification + ได้ `APPROVE AND START` ก่อน SAP write; จบที่ `READY_FOR_UAT` |
 | "ตรวจว่าโปรแกรม processed data ถูกไหม" | `sap-data-verify` | อ่านข้อมูลจริงก่อน claims |
 | "audit ว่าเปลี่ยนแปลงอะไรใน transport/draft" | `sap-transport-review` (installed) | **UNVERIFIED ใน repo scope** — ตรวจ inventory ก่อนตอบ |
 
