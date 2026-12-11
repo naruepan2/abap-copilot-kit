@@ -14,7 +14,7 @@ Generate scenarios from acceptance criteria, invariants, object failure modes, d
 
 Select ABAP OO, SQL, CDS, Function Module, AMDP, or RAP test doubles by dependency and release capability. Use deterministic fixtures; no productive mutation or real outbound call. An activation is not proof of correctness.
 
-Repair at most three times per slice by default. If the same error signature repeats twice without a new hypothesis, stop and escalate.
+Repair at most three times per slice by default. If the same error signature repeats twice without a new hypothesis, stop and escalate. When a run has more than one slice, the evaluator (who judges the result) is not the same role as the actor (who made the change).
 
 ## Test artifact policy
 
