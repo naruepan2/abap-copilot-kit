@@ -1,0 +1,90 @@
+# Agent and skill ownership map
+
+Status: **reference notes, data only, not policy**. This file classifies what exists on
+this machine so a later discussion can edit the right objects. It creates no rule, skill,
+agent or gate. It was measured on 2026-12-15 from the kit clone and the two loader roots.
+
+**Maintenance:** update this file in the same commit whenever an agent or skill is added,
+renamed or removed in the kit clone, or when the lock file gains or loses a skill. The counts
+are a measurement, not a promise; re-derive them with the commands below instead of trusting
+the table.
+
+Public-safe: no host, user, client, transport or private run detail appears here.
+
+Measurement commands: `Get-ChildItem` over `D:\abap-copilot-kit\agents`, `…\skills`,
+`C:\Users\narue\.copilot\agents`, `C:\Users\narue\.agents\skills`, and
+`C:\Users\narue\.agents\.skill-lock.json` (83 locked third-party skills).
+
+## 1. Self-authored agents (4, in the kit clone)
+
+| Agent | Home |
+|---|---|
+| `abap-developer-by-pongg` | `agents/` |
+| `sap-abap-reverse-engineer-by-pongg` | `agents/` |
+| `sap-se38-report-tester-by-pongg` | `agents/` |
+| `sap-st22-dump-analysis-by-pongg` | `agents/` |
+
+Plus one installed coordinator, also ours: `abap-auto-delivery-by-pongg` in
+`~/.copilot/agents/` (backed up in the kit).
+
+## 2. Self-authored skills (20, in the kit clone)
+
+| Group | Skill |
+|---|---|
+| pingpong entry points | `pingpong-help`, `pingpong-mode`, `pingpong-partner`, `pingpong-to-spec` |
+| project records | `sap-new-record`, `sap-new-project`, `sap-new-program`, `sap-program-unregister`, `sap-project-unregister` |
+| reverse engineering and evidence | `sap-abap-reverse-engineering`, `sap-evidence-audit` |
+| delivery and quality | `rap-lifecycle`, `clean-core-decision-gates`, `sap-data-verify`, `long-task-control`, `capture-lesson` |
+| conversion | `alv-to-rap-converter` |
+| maintenance | `kit-backup`, `mcp-surface-audit`, `sap-mcp-upgrade` |
+
+Plus one installed skill, also ours: `auto-abap-delivery` in `~/.agents/skills/`
+(snapshot in the kit backup).
+
+## 3. Third-party agents installed by SAP AI Dev Toolkit (12 - do NOT edit)
+
+`abap-developer`, `abap-runtime-debugger`, `hana-cloud-hdi-specialist`,
+`rap-service-developer`, `sap-advanced-event-mesh-administrator`,
+`sap-btp-infrastructure-admin`, `sap-bw-datasphere-migration-specialist`,
+`sap-datasphere-developer`, `sap-devops-observability-specialist`,
+`sap-integration-architect`, `sap-integration-developer`,
+`sap-process-automation-developer`, `sap-solution-architect`
+
+(They live in `~/.copilot/agents/`, are hash-tracked by the toolkit manifest, and carry
+no kit namespace rule. Reinstall with their installer, never by edit.)
+
+## 4. Third-party skills from npx / GitHub (lock-tracked - do NOT edit)
+
+The lock file `~/.agents/.skill-lock.json` lists **83** entries. Installed in
+`~/.agents/skills/`, among others (family groups):
+
+| Group | Examples |
+|---|---|
+| caveman family | `caveman`, `caveman-commit`, `caveman-compress`, `caveman-review`, `caveman-stats`, … |
+| ponytail family | `ponytail`, `ponytail-review`, `ponytail-audit`, `ponytail-help`, … |
+| grilling family | `grilling`, `grill-me`, `grill-with-docs` |
+| SAP community skills | `sap-abap`, `sap-abap-cds`, `sap-clean-core-atc`, `sap-migration-dossier`, `sap-object-documenter`, `sap-transport-overview`, `sap-transport-review`, `sap-unused-code`, `sap-se38-report-tester`, `sap-st22-dump-analysis`, `senior-abap-development`, `sapui5`, `explain-abap-code`, `generate-abap-unit-test`, `debug-slow-sql`, `migrate-custom-code`, `migrate-segw-to-rap`, `convert-ui5-to-fiori-elements`, `modernize-ui5-app`, `research`, `grilling`, `domain-modeling`, `codebase-design`, `setup-abap-mirror`, `sap-ui-automation*`, … |
+
+A skill in this section is updated only through its own installer (`npx skills …`), never
+by editing the installed `SKILL.md`. The pstatus of any single name is decided by the
+lock file, not by this table; re-read it before acting.
+
+## 5. Workspace and extension surfaces (not kit content)
+
+- ABAP Remote FS extension (`murbani.vscode-abap-remote-fs`) contributes tools such as
+  `abapfs_*`; they are extension-owned, not kit content.
+- The `adt://` and `abap:/repotree-v1/…` workspace roots are live SAP objects, not
+  local files.
+
+## 6. Summary
+
+| Category | Count (measured) | Editable by this kit? |
+|---|---:|---|
+| Self-authored agents | 4 (+1 installed coordinator) | Yes, in the clone then reinstall |
+| Self-authored skills | 20 (+1 installed) | Yes, in the clone then reinstall |
+| Toolkit-installed agents | 13 | No |
+| npx/GitHub-locked skills | 83 locked entries | No |
+| Extension-owned tools | workspace-dependent | No |
+
+Skill and agent counts change on every install; re-derive them instead of trusting this
+table.
