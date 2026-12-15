@@ -10,6 +10,7 @@ Fail-open on an unparseable or unexpected payload: never block ordinary work
 because a hook could not understand the shape.
 """
 import json
+import os
 import re
 import sys
 
@@ -35,6 +36,13 @@ WRITE_HINTS = (
     "manage_transports", "set_transport", "apply_repository_workflow_object",
     "create_file", "createfile", "write_file", "replace_string_in_file",
     "apply_patch", "edit_file", "edit", "write",
+)
+# Execution and debugging can change business data even when source writes are
+# disabled. They are their own capability, so the gate denies them separately
+# instead of letting them ride on a write allowance.
+EXECUTE_HINTS = (
+    "run_report", "execute_class", "execute_program", "run_abap",
+    "debug_start", "debug_attach", "debug_step",
 )
 REPOSITORY_FILE = re.compile(r"\.(abap|ddls|bdef|dcls|asddls|asbdef|asdcls)$", re.I)
 ABAP_DENY = (
@@ -127,6 +135,18 @@ def main():
         if pattern.search(blob):
             return deny("delivery gate: prohibited transport/API release pattern in payload")
 
+    # Execution/debug is a distinct capability from source write. The hook payload carries
+    # no run or approval evidence, so the only honest signal is an owner-set environment
+    # flag for this run: AAD_ALLOW_EXECUTE=1. Without it the capability is closed, which
+    # keeps unattended runs from changing business data through execution silently.
+    lowered_names = {name.lower() for name in tool_names}
+    execute_hit = [h for h in EXECUTE_HINTS
+                   if any(h == name or name.startswith(h) for name in lowered_names)]
+    if execute_hit and os.environ.get("AAD_ALLOW_EXECUTE", "").strip() != "1":
+        return deny("delivery gate: execution/debug is a separate capability ("
+                    + execute_hit[0] + "); set AAD_ALLOW_EXECUTE=1 for an approved run, "
+                    "it is not granted by a write gate")
+
     if is_write:
         for key, value in pairs(data):
             if key.lower() not in OBJECT_KEYS or not isinstance(value, str):
@@ -162,34 +182,63 @@ def selftest():
         ("local markdown is not an SAP target", {"tool": "replace_string_in_file", "tool_input": {"filePath": "D:\\kit\\README.md"}}, False),
         ("deny transport release", {"tool": "saptransport", "tool_input": {"action": "release"}}, True),
         ("read of standard object stays free", {"tool": "sapread", "tool_input": {"object": "CL_STANDARD"}}, False),
+        ("deny run_report", {"tool_name": "run_report", "tool_input": {"program": "ZT"}}, True),
+        ("deny execute_class", {"tool_name": "execute_class", "tool_input": {"class": "ZCL_T"}}, True),
+        ("deny debug_start", {"tool_name": "debug_start", "tool_input": {}}, True),
+        ("deny debug_step", {"tool_name": "debug_step", "tool_input": {"action": "next"}}, True),
+        ("allow sapwrite to Z package", {"tool_name": "sapwrite", "tool_input": {"type": "PROG", "name": "ZRTR_TEST"}}, False),
+    ]
+    # With the owner flag set, execution is allowed; the case proves the flag is honoured.
+    flag_cases = [
+        ("allow run_report with AAD_ALLOW_EXECUTE=1", {"tool_name": "run_report", "tool_input": {"program": "ZT"}}, False),
     ]
     failed = []
-    for label, payload, expect_deny in cases:
-        saved = sys.stdin
-        sys.stdin = io.StringIO(json.dumps(payload))
-        out = io.StringIO()
-        try:
-            with contextlib.redirect_stdout(out):
-                main()
-        finally:
-            sys.stdin = saved
-        text = out.getvalue().strip()
-        denied = bool(text)
-        if denied != expect_deny:
-            failed.append(label + " (expected " + str(expect_deny) + ")")
-            continue
-        if denied:
+    saved_flag = os.environ.pop("AAD_ALLOW_EXECUTE", None)
+    try:
+        for label, payload, expect_deny in cases:
+            saved = sys.stdin
+            sys.stdin = io.StringIO(json.dumps(payload))
+            out = io.StringIO()
             try:
-                parsed = json.loads(text)
-            except ValueError:
-                failed.append(label + " (denial was not JSON)")
+                with contextlib.redirect_stdout(out):
+                    main()
+            finally:
+                sys.stdin = saved
+            text = out.getvalue().strip()
+            denied = bool(text)
+            if denied != expect_deny:
+                failed.append(label + " (expected " + str(expect_deny) + ")")
                 continue
-            if parsed.get("permissionDecision") != "deny":
-                failed.append(label + " (no top-level permissionDecision)")
+            if denied:
+                try:
+                    parsed = json.loads(text)
+                except ValueError:
+                    failed.append(label + " (denial was not JSON)")
+                    continue
+                if parsed.get("permissionDecision") != "deny":
+                    failed.append(label + " (no top-level permissionDecision)")
+        # Flag-on cases: the same execution payload must be allowed once the owner opts in.
+        os.environ["AAD_ALLOW_EXECUTE"] = "1"
+        for label, payload, expect_deny in flag_cases:
+            saved = sys.stdin
+            sys.stdin = io.StringIO(json.dumps(payload))
+            out = io.StringIO()
+            try:
+                with contextlib.redirect_stdout(out):
+                    main()
+            finally:
+                sys.stdin = saved
+            denied = bool(out.getvalue().strip())
+            if denied != expect_deny:
+                failed.append(label + " (expected " + str(expect_deny) + ")")
+    finally:
+        os.environ.pop("AAD_ALLOW_EXECUTE", None)
+        if saved_flag is not None:
+            os.environ["AAD_ALLOW_EXECUTE"] = saved_flag
     if failed:
         print("selftest FAILED: " + "; ".join(failed))
         return 1
-    print("selftest OK - %d cases, paths and both deny shapes verified" % len(cases))
+    print("selftest OK - %d cases, paths, deny shapes and the execute flag verified" % (len(cases) + len(flag_cases)))
     return 0
 
 

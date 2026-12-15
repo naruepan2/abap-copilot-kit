@@ -58,6 +58,18 @@ check that would settle it.
 | ⚠️ | true but misleading or incomplete | what is missing |
 | ❌ | wrong | the contradicting line |
 | 🕰 | was true, source or version moved | the new location |
+
+## 4.1 Release verdict (one line, after the marks)
+
+When the audit is used to decide whether something may be released, add one verdict line and a short justification:
+
+| Verdict | Rule |
+|---|---|
+| `NO-GO` | any `❌`, or a HIGH finding in security or authorization, or a claim that blocks use (e.g. service not published) |
+| `CONDITIONAL GO` | only `⚠️` and MEDIUM findings, each with a named remediation and owner |
+| `GO` | every material claim `✅` and no open HIGH |
+
+Also list the missing evidence as gaps (one per line), and name who must sign off per area (developer, technical lead, security owner) when the verdict is not `GO`. A LOW evidence set can never reach `GO`. Keep this to the audit scope: it does not approve a transport or a production action.
 | ❓ | cannot check now | the read-only check to run |
 
 Severity, sparingly - `blocker` (someone acts on a false fact), `major` (wrong but

@@ -11,6 +11,23 @@ Reconcile occurrence membership, canonical membership, root-to-leaf paths, missi
 
 Never substitute one count for another. Do not hard-code subtraction for the root or alter provider totals to match local discovery; state whether the native root is included and show the arithmetic if a derived count is useful.
 
+## Release-state annotation (per node, when readable)
+
+When the session can read API release state (`SAPRead(type="API_STATE")` with the object type), annotate each node with its measured state instead of a guess:
+
+| Node class | Example measured state | Meaning |
+|---|---|---|
+| SAP standard CDS / API | `C1 RELEASED` | released contract |
+| Custom view / table / class | `NOT_RELEASED` | unclassified -> Level C by the lowest-level-wins rule |
+
+Rules:
+- One lookup per unique object, keyed by object type; the same object appears once in the graph even when many edges reach it.
+- A node whose state cannot be read is `UNVERIFIED`, never omitted and never assumed released.
+- Annotate only nodes actually in the graph scope; do not expand into the consumed objects' own dependencies unless the requested scope says so.
+- Report the two layers separately in the summary: standard (released) versus custom (not released). A released foundation under a custom layer does not make the path Level A.
+
+Example outcome from a real trace (2026-12-15): every SAP standard view consumed was C1 released, every custom `ZI_RTR_AUC_*` view and custom table was NOT_RELEASED, so the whole path graded Level C.
+
 ## Artifact parsing and discovery
 1. Inspect the artifact's format, headers/schema, root, scope, provenance, version, and explicit truncation/limit indicators before counting or interpreting it. Preserve the original rows/nodes/edges and their ordering for auditability.
 2. Determine whether the representation is an adjacency list, nested tree, path-per-row export, matrix, or graph. Select the parser for the observed format; do not assume every CSV uses indented columns.
