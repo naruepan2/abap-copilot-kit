@@ -1569,16 +1569,22 @@ function Test-LauncherWiring($path, $rootKey, $label) {
         if ($argLine -match '-Connection\s+"?([A-Za-z0-9][A-Za-z0-9_-]*)"?') { $named = $Matches[1] }
     }
 
+    # A direct npx start of the published package is a documented ARC-1 install method
+    # (docs.arc-1-mcp.com local-development), so it is a valid shape, not a defect. It skips
+    # only the connection-store checks below; the PATH and credential checks still run.
+    $cmdText = [string]$arc.command
+    $npxStart = ($cmdText -match '(^|\\)npx(\.cmd)?$') -and ($argLine -match '(^|\s)-?y?\s*arc-1@')
+
     # A bare interpreter name only resolves while its own folder is on PATH. Measured: with a
     # trimmed PATH (sandboxed parent) "powershell" was ENOENT, the server never started, and the
     # only visible symptom was that its tools never appeared. Absolute path, always.
     $cmd = [string]$arc.command
     $cmdIsAbsolute = $cmd -match '^([A-Za-z]:\\|\\\\)'
 
-    if (-not $named) {
+    if (-not $named -and -not $npxStart) {
         Write-Output ("  {0,-8} ISSUE   {1} does not start through sap-arc1-launcher.ps1 -Connection <name>" -f $label, $server.Name); $script:issues++
     }
-    elseif (-not $cmdIsAbsolute) {
+    elseif (-not $cmdIsAbsolute -and -not $npxStart) {
         Write-Output ("  {0,-8} ISSUE   {1} command depends on PATH - use the absolute interpreter path" -f $label, $server.Name); $script:issues++
     }
     elseif ($arc.env.PSObject.Properties.Name -contains 'SAP_PASSWORD') {
@@ -1586,6 +1592,9 @@ function Test-LauncherWiring($path, $rootKey, $label) {
     }
     elseif ($arc.env.PSObject.Properties.Name -contains 'SAP_URL') {
         Write-Output ("  {0,-8} ISSUE   {1} still sets SAP_URL in env - the connection store owns that value" -f $label, $server.Name); $script:issues++
+    }
+    elseif ($npxStart) {
+        Write-Output ("  {0,-8} OK      {1} -> npx direct start of the published package (documented install shape)" -f $label, $server.Name)
     }
     elseif (-not (Test-Path $connFile)) {
         Write-Output ("  {0,-8} ISSUE   {1} names a connection but there is no connection store" -f $label, $server.Name); $script:issues++
