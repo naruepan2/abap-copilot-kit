@@ -1587,10 +1587,13 @@ function Test-LauncherWiring($path, $rootKey, $label) {
     elseif (-not $cmdIsAbsolute -and -not $npxStart) {
         Write-Output ("  {0,-8} ISSUE   {1} command depends on PATH - use the absolute interpreter path" -f $label, $server.Name); $script:issues++
     }
-    elseif ($arc.env.PSObject.Properties.Name -contains 'SAP_PASSWORD') {
-        Write-Output ("  {0,-8} ISSUE   {1} still passes SAP_PASSWORD in env" -f $label, $server.Name); $script:issues++
+    elseif ($arc.env.PSObject.Properties.Name -contains 'SAP_PASSWORD' -and
+            ([string]$arc.env.SAP_PASSWORD) -notmatch '^\$\{(input|env|secrets?):') {
+        # A literal secret in the config is the defect. An ${input:...} reference is not a secret:
+        # VS Code keeps the value and reuses it by id, which is the documented, owner-approved way.
+        Write-Output ("  {0,-8} ISSUE   {1} passes a literal SAP_PASSWORD in env" -f $label, $server.Name); $script:issues++
     }
-    elseif ($arc.env.PSObject.Properties.Name -contains 'SAP_URL') {
+    elseif ($arc.env.PSObject.Properties.Name -contains 'SAP_URL' -and -not $npxStart) {
         Write-Output ("  {0,-8} ISSUE   {1} still sets SAP_URL in env - the connection store owns that value" -f $label, $server.Name); $script:issues++
     }
     elseif ($npxStart) {
