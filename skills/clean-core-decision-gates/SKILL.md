@@ -40,6 +40,17 @@ Source: `skills/rap/SKILL.md` section "Clean Core Level Notes for RAP", key rule
 - Many findings -> **one** fine-grained ATC exemption at the wrapper, not one per caller.
 - Import the changelog for SAP objects via `SYCM`, and register the wrapper for retirement when SAP releases a successor.
 
+## 3.1 Package readiness and phased backlog
+
+When the question is a whole package rather than one object, grade each object and then the package:
+
+1. List every object (derive from the package, never from memory).
+2. Grade each: A released API only, B classic API, C internal/unclassified, D no API or P1 finding. Lowest level wins for the package.
+3. Order the work into phases: (1) fix blockers that make the result unusable (P1/D, unpublished service), (2) security and authorization, (3) persistence and transaction correctness, (4) mechanical API replacement, (5) cleanup. Give each item an S/M/L effort and an exit criterion that can be re-checked.
+4. State the evidence: which objects were graded live, which from a written spec only, and which are ungraded.
+
+A readiness grade is our own classification, not SAP's Clean Core Level; keep the two names apart.
+
 ## 4. ATC configuration anchors (verify before use)
 
 - Variants: `ABAP_CLEAN_CORE_DEVELOPMENT`, `ABAP_CLOUD_DEVELOPMENT_DEFAULT`, `ABAP_CLOUD_READINESS`. List the real names on the target first; a missing variant is not permission to silently run DEFAULT.

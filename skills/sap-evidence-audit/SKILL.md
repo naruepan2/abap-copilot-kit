@@ -61,7 +61,18 @@ check that would settle it.
 
 ## 4.1 Release verdict (one line, after the marks)
 
-When the audit is used to decide whether something may be released, add one verdict line and a short justification:
+When the audit is used to decide whether something may be released, first state the **evidence level**, then add one verdict line and a short justification.
+
+Evidence level (from the material actually supplied):
+
+| Level | Material present | Consequence |
+|---|---|---|
+| HIGH | objects, source, dependencies, real spec, syntax/activation, test evidence | may reach GO |
+| MEDIUM | key material present, some items missing (e.g. no test evidence) | at best CONDITIONAL GO |
+| LOW | thin: one file, no object list, no spec, no test evidence | NEED MORE EVIDENCE or NO-GO, never GO |
+| UNKNOWN | unstructured or scope indeterminate | NEED MORE EVIDENCE only |
+
+A stub document (a heading with no content) is missing material, not supplied material. Then:
 
 | Verdict | Rule |
 |---|---|
@@ -75,7 +86,24 @@ Also list the missing evidence as gaps (one per line), and name who must sign of
 Severity, sparingly - `blocker` (someone acts on a false fact), `major` (wrong but
 contained), `minor` (imprecise), `note`.
 
-## 5. Output
+## 5. Before/after verdict (when two versions exist)
+
+When the audit is given an old and a new version of the same artifact (a spec revision, a
+rework, a refactor), report four buckets instead of only a verdict:
+
+| Bucket | Meaning | How to match |
+|---|---|---|
+| resolved | a finding or gap in the old version that is gone in the new one | match by content, not by line number |
+| moved | the same text/finding exists in both, possibly at another line | content equality after line-ending normalisation |
+| introduced | something in the new version that the old one did not have | list every one with its location |
+| still open | present in both and unchanged | carry the old evidence forward |
+
+Rules: a moved item is not a fix; an introduced item that is correct new evidence (a measured
+fact) is labelled as such, not as a regression; never call a version better because it is longer.
+Close with one line: `verdict: no regression found | regression: <item>` plus the limitation
+(which lines were not read).
+
+## 6. Output
 
 One screen. No percentages, no "looks good", no praise - the artifact is not the person.
 Use `terse` by default; see `docs/reference/detail-levels.md` when a full listing is asked for.
