@@ -57,7 +57,7 @@ questions only if the user explicitly asks to answer all at once.
 - **Program name** — the SAP object name, exactly as typed.
 - **One-line purpose** — what the object is for.
 - **Spec** — `none` / exists in `spec/source` / elsewhere and the user will copy it in.
-- **Transport** — ask only if the project context does not settle it; see step 4. Never invent a
+- **Transport** — ask only if the project context does not settle it; see step 3. Never invent a
   transport number.
 
 Do not ask for a password and never read or echo `${input:...}`, `SAP_PASSWORD`, SAP user or
@@ -106,14 +106,14 @@ Rules:
   to a justified class. If material logic grows beyond a small scope, record the reason and propose
   the class extraction rather than silently expanding a local class.
 
-## 4. Transport
+## 3. Transport
 
 Transport belongs to the **program**, never to `project.yaml` (two programs in one project are
 normally developed on different requests). `$TMP` is for throwaway work. If the lookup returned a
 package and TR, reuse them. Otherwise offer "has TR / not yet / use $TMP" and record the answer.
 Never invent a number. Write `transport: none` when there is no request.
 
-## 5. Create from templates
+## 4. Create from templates
 
 ```
 Projects/<PROJECT>/<PROGRAM>/program.yaml   from templates/program.yaml  (fill `project:`)
@@ -139,21 +139,32 @@ Spec files:
 - No FS → `spec_mode: none` and **do not create an index**. An index with no spec behind it is a
   broken pointer that will be read as if it were valid.
 
-## 6. Verify
+## 5. Verify
 
-From the kit root (use `git -C <kit root>` if the shell is elsewhere; take the root from
-`$env:ABAP_KIT_ROOT` or `install-kit.ps1 -ShowPaths`):
+A Projects notebook can live in a git working tree or in a plain folder. Decide which one
+first, from the Projects root (not from this skill's own location):
 
 ```powershell
-git check-ignore -v "Projects/<PROJECT>/<PROGRAM>/program.yaml"
+git -C "<Projects root>" rev-parse --is-inside-work-tree
 ```
 
-It must report IGNORED. If it does not, stop — a customer identifier is about to be committed.
+- **`true`** (the real notebook is inside some repository) — the record must be ignored:
+
+  ```powershell
+  git -C "<Projects root>" check-ignore -v "<PROJECT>/<PROGRAM>/program.yaml"
+  ```
+
+  It must report IGNORED. If it does not, stop — a customer identifier is about to be committed.
+- **exit 128, `not a git repository`** (a plain folder, e.g. a standalone SAP Projects root) —
+  the ignore check does not apply. Report `NOT APPLICABLE - Projects root is not in a git work
+  tree` and continue. Do not call it a pass of the ignore check and do not stop on it; nothing
+  can commit the record. Never invent a repository to make the check runnable.
+
 For a vendored spec, confirm the integrity numbers match the file exactly. Re-read every file
 you created and confirm each filled value came from the user, a tool result, or the project
 record — not from this skill.
 
-## 7. Report
+## 6. Report
 
 List exact files written, the lookup result (or `SKIPPED — no confirmed target`), and every field
 left blank. State that nothing was deployed and no password was read. Never claim a scaffold is

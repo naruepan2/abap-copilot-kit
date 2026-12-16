@@ -67,14 +67,25 @@ to put there.
 
 ## 3. Verify
 
-From the kit root (use `git -C <kit root>` if the shell is elsewhere; take the root from
-`$env:ABAP_KIT_ROOT` or `install-kit.ps1 -ShowPaths`):
+A Projects notebook can live in a git working tree or in a plain folder. Decide which one
+first, from the Projects root (not from this skill's own location):
 
 ```powershell
-git check-ignore -v "Projects/<PROJECT>/project.yaml"
+git -C "<Projects root>" rev-parse --is-inside-work-tree
 ```
 
-It must report IGNORED. If it does not, stop — a customer identifier is about to be committed.
+- **`true`** (the real notebook is inside some repository) — the record must be ignored:
+
+  ```powershell
+  git -C "<Projects root>" check-ignore -v "<PROJECT>/project.yaml"
+  ```
+
+  It must report IGNORED. If it does not, stop — a customer identifier is about to be committed.
+- **exit 128, `not a git repository`** (a plain folder, e.g. a standalone SAP Projects root) —
+  the ignore check does not apply. Report `NOT APPLICABLE - Projects root is not in a git work
+  tree` and continue. Do not call it a pass of the ignore check and do not stop on it; nothing
+  can commit the record. Never invent a repository to make the check runnable.
+
 Re-read every file you created and confirm every filled value came from the user or a tool result.
 If `prog_template: project-default`, verify the folder has one main source and every `INCLUDE`
 it names exists; stop and ask the user if that check fails.
