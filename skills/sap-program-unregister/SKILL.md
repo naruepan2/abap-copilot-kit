@@ -33,14 +33,16 @@ missing, report that and stop; there is nothing to unregister.
 
 ## 2. Read the record and preflight
 
-Read `program.yaml`, `README.md`, `changes.md`, and `spec/notes.md` when present. Report:
+Read `program.yaml`, `README.md`, `CHANGELOG.md` (older records may still have `changes.md`),
+and `spec/notes.md` when present. Report:
 
 - project and program, transport value, spec mode, and last updated date
 - number of files under the program folder and total bytes
 - whether `spec/source/**` and `.baseline/**` exist — these are never mirrored, so losing them
   locally loses them completely unless retired locally
 
-**Stop and ask** if any row in `changes.md` has `TR state: open`, or if `.baseline/` exists.
+**Stop and ask** if the newest row in `CHANGELOG.md`/`changes.md` belongs to a TR that is not
+released yet, or if `.baseline/` exists.
 That baseline is the only rollback point before transport release. Deleting it is irreversible.
 State the exact rows/files and wait for a separate decision.
 

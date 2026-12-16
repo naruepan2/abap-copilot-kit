@@ -11,11 +11,10 @@
 # a denylist leaks the first time nobody notices a new extension.
 #
 #   Mirrored                          Never mirrored
-#   README.md                         spec\source\**   the functional's document, theirs
+#   README.md, AGENTS.md              spec\source\**   the functional's document, theirs
 #   project.yaml, program.yaml        .baseline\**     customer source captured before a TR
-#   changes.md                        anything else
+#   CHANGELOG.md, spec.md             anything else
 #   spec\INDEX.md, spec\notes.md
-#   spec\spec.md, spec\CHANGELOG.md
 #
 # The spec source is deliberately excluded, and the index is not trusted blindly because of it:
 # program.yaml records spec_lines and spec_bytes, and -Check compares those against the file on
@@ -99,9 +98,12 @@ $Workspace = (Resolve-Path -LiteralPath $Workspace).Path.TrimEnd('\')
 # the mirror, so a case change on disk cannot silently create a second file.
 $contractFiles = @(
     'README.md',
+    'AGENTS.md',
     'project.yaml',
     'program.yaml',
+    'CHANGELOG.md',
     'changes.md',
+    'spec.md',
     'spec\INDEX.md',
     'spec\notes.md',
     'spec\spec.md',

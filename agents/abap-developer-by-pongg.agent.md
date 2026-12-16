@@ -434,17 +434,18 @@ rather than expecting them here.
     `why` backed by the approved spec or observed evidence; if none exists, add no comment and
     report `UNVERIFIED: no why evidence`. Use `"` (not `*` column 1 — that frame is reserved for
     COEDIT proposal blocks), never comment out existing code, and never use comment text as an
-    edit anchor. Keep one intent id across code, `changes.md` and the change notice. Home of the
+    edit anchor. Keep one intent id across code, `CHANGELOG.md` and the change notice. Home of the
     syntax distinction: `docs/reference/coedit-comment-block-syntax.md` §*Frame vs inline
     why-comment*.
 9. **Record locally.** SAP keeps a version only when the TR is **released**, so during
    development there is no rollback point at all.
    - **Before the first activation of an object in an open TR**, save its active source to
      `Projects\<P>\<PROG>\.baseline\<OBJ>_<TR>.abap` — one file per object per TR, not per edit.
-   - **After activation succeeds**, append one row to `Projects\<P>\<PROG>\changes.md`: date,
-     intent, TR, TR state, objects, evidence. Never before — an earlier row is a plan, not a record.
+   - **After activation succeeds**, prepend one row to `Projects\<P>\<PROG>\CHANGELOG.md`
+     (newest first): version, date, TR, scope, what changed, evidence. Never before — an earlier
+     row is a plan, not a record.
    - **On release** (`SAPTransport(action="get")` shows `R`, or the user says so), update
-     `TR state` and delete that baseline.
+     the row's TR state and delete that baseline.
    A baseline records what *was* there, never what *should* be there, and proves nothing.
 10. **Report** at the *Report contract* level below — `terse` unless the user asks for more.
 

@@ -2616,9 +2616,9 @@ if (-not $repoOk) {
 }
 
 Line '10b. Pre-release change logs name a baseline that exists'
-# Before a TR is released SAP has no version to roll back to. changes.md is the AI's control plane
-# and .baseline/ is the data plane. A row that names a missing file is worse than no row: the AI
-# reads the description, concludes it knows the state, and writes from a guess. A baseline left
+# Before a TR is released SAP has no version to roll back to. CHANGELOG.md is the AI's control
+# plane and .baseline/ is the data plane. A row that names a missing file is worse than no row: the
+# AI reads the description, concludes it knows the state, and writes from a guess. A baseline left
 # after release is the opposite failure - stale source nobody dares delete. Both fail here.
 $logRows = 0
 $logBad = 0
@@ -2626,7 +2626,7 @@ $logSeen = 0
 $preReleaseLogs = @()
 $projectsRoot = if ($REPO) { Join-Path $REPO 'Projects' } else { $null }
 if ($projectsRoot -and (Test-Path -LiteralPath $projectsRoot)) {
-    $preReleaseLogs = @(Get-ChildItem -LiteralPath $projectsRoot -Recurse -File -Filter 'changes.md' -ErrorAction SilentlyContinue)
+    $preReleaseLogs = @(Get-ChildItem -LiteralPath $projectsRoot -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -in @('CHANGELOG.md', 'changes.md') })
 }
 foreach ($log in $preReleaseLogs) {
     $logSeen++
@@ -2660,7 +2660,13 @@ foreach ($log in $preReleaseLogs) {
         }
         continue
     }
-    $missingColumns = @('TR state', 'Baseline', 'Version', 'What', 'Why') | Where-Object { -not $ci.ContainsKey($_) }
+    # The real records use the CHANGELOG shape (Ver | Date | TR | Scope | What changed | Verified);
+    # the older changes.md shape carried TR state, Baseline, Version, What and Why explicitly. A
+    # log may use either, but it must state the version and the change, and a row whose TR is not
+    # released must be able to name its baseline.
+    $isChangelogShape = $ci.ContainsKey('Ver') -and $ci.ContainsKey('What changed') -and $ci.ContainsKey('TR')
+    $missingColumns = if ($isChangelogShape) { @() }
+                       else { @('TR state', 'Baseline', 'Version', 'What', 'Why') | Where-Object { -not $ci.ContainsKey($_) } }
     if ($missingColumns.Count -gt 0) {
         Write-Output ('  ISSUE   ' + $log.FullName + ' lacks column(s): ' + ($missingColumns -join ', '))
         $logBad++
@@ -2668,9 +2674,22 @@ foreach ($log in $preReleaseLogs) {
     }
     $referenced = @{}
     foreach ($line in $logLines) {
-        # A placeholder row starts with an em dash, not a number. It is not a change record.
-        if ($line -notmatch '^\s*\|\s*\d+\s*\|') { continue }
+        # A placeholder row starts with an em dash, not a number, or has no version cell.
+        if ($line -notmatch '^\s*\|\s*(\d+|v\d+)\s*\|') { continue }
         $cells = @($line.Split('|'))
+        if ($isChangelogShape) {
+            $version = $cells[$ci['Ver']].Trim()
+            $what = $cells[$ci['What changed']].Trim()
+            if ($what -eq '') {
+                Write-Output ('  ISSUE   ' + $log.FullName.Replace($REPO + '\', '') + ' row has no What changed description')
+                $logBad++
+            }
+            if ($version -notmatch '^v\d+$') {
+                Write-Output ('  ISSUE   ' + $log.FullName.Replace($REPO + '\', '') + ' row has an invalid Ver: ' + $version)
+                $logBad++
+            }
+            continue
+        }
         $state = $cells[$ci['TR state']].Trim()
         if ($state -ne 'open') { continue }
         $logRows++

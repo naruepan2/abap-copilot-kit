@@ -1,7 +1,7 @@
 # Changes — <PROGRAM>
 
-Pre-release change log. One row per **activated** change. Newest last. Written after activation
-succeeds — before that, a row is a hope, not a record.
+Pre-release change log. One row per **activated** change. **Newest first.** Written after
+activation succeeds — before that, a row is a hope, not a record.
 
 **Rollback has two owners. This file is the index; `.baseline/` is the payload.**
 
@@ -16,20 +16,22 @@ named baseline is missing, report `UNVERIFIED` and recommend a human decision �
 
 ## Rows
 
-| # | Date | Type | What | Why | TR | TR state | Objects | Activation | Version | Evidence | Baseline | Rollback-to |
-|---:|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | <YYYY-MM-DD> | <bug fix / extension / change request> | <object + behaviour changed + condition, one line> | <defect or request, one line; link spec/notes.md instead of copying it> | <TR> | open | <objects> | <n> | v<n> | <ATC clean · test 4.1 pass> | `.baseline/<OBJ>_<TR>.abap` | `.baseline/<OBJ>_<TR>.abap` |
+| Ver | Date | TR | Scope | What changed | Verified |
+|---|---|---|---|---|---|
+| v1 | <YYYY-MM-DD> | <TR> | <objects / include> | <object + behaviour changed + condition, one line> | <syntax 0, activated, read-back, ATC / test result> |
 
-`What` and `Why` are not interchangeable:
-
-- **What** — technical, one line: object, changed behaviour, the condition that triggered it.
-  "amount rounding for negative values in ZEXAMPLE01" — not "bug fix".
-- **Why** — business reason or defect, one line: "F-042: VAT off by 1 satang on credit notes".
-  For a change request, link `spec/notes.md` rather than copying the functional's text.
-- **Type** holds the category; do not repeat it in `What`.
-- **Version** is `v1`, `v2`, … in activation order. **Activation** is the same number.
-- **Baseline** is the source captured before this activation. **Rollback-to** is the path to read
-  when undoing this row. Both must be exact paths, not descriptions.
+- **Newest first.** The top data row is the current version; `Ver` is `v1`, `v2`, … in
+  activation order. The next row continues from the highest number above it.
+- **Scope** names the object or include the row touched, e.g. `ZEXAMPLE01_MODL`, or a function
+  module name.
+- **What changed** is technical, one line: object, changed behaviour, the condition that
+  triggered it. "amount rounding for negative values" — not "bug fix".
+- **Verified** is the evidence, not a promise: syntax result, activation, read-back (line count
+  or hash), plus the ATC or test outcome when one ran. `UAT pending` is honest; "done" without
+  evidence is not.
+- The business reason belongs to the spec or `spec/notes.md`; link it instead of copying it.
+- The baseline for a row is `.baseline/<OBJ>_<TR>.abap` (or `_v<n>` for a later activation) — the
+  exact path, never a description.
 
 ## `.baseline/` — source captured before each activation
 
@@ -57,9 +59,8 @@ git diff --no-index ".baseline/<OBJ>_<TR>_v2.abap" "<path to current source>"
 ## Rules
 
 - **A baseline is "before", not "correct".** It records what was there, not what should be.
-- **Keep `TR state` honest.** A row left `open` after release makes its baseline permanent by
-  accident. Update on the user's word, or when `SAPTransport(action="get")` reports `R`, then
-  delete every baseline for that TR.
+- **Keep the TR state honest.** A row whose TR is released makes its baseline permanent by
+  accident. Update the row, then delete every baseline for that TR.
 - **Never let this file replace verification.** "The changelog says it was changed" is not
   evidence that the change is right.
 - **Restore needs human approval.** The AI may read the baseline and propose the diff; it must not

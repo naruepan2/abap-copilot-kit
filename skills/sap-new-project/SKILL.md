@@ -1,6 +1,6 @@
 ---
 name: sap-new-project
-description: Scaffold one project record under Projects/<PROJECT>/ - project.yaml, README and an optional prog-template/ starter folder. Use for "register new project", "onboard project", "เพิ่มโปรเจคใหม่". Asks for every unknown, never guesses a SID or client, never creates a program, never connects to SAP, never edits mcp.json or reads credentials.
+description: Scaffold one project record under Projects/<PROJECT>/ - project.yaml, README, AGENTS.md and optional prog-template/ or doc-template/ starter folders. Use for "register new project", "onboard project", "เพิ่มโปรเจคใหม่". Asks for every unknown, never guesses a SID or client, never creates a program, never connects to SAP, never edits mcp.json or reads credentials.
 ---
 
 # New project — one project record
@@ -24,6 +24,8 @@ user's language.
   A blank field is a pending question, not permission to proceed, and it may be filled later at
   logon with the source stated. Never infer these from `mcp.json`, a connection list, another
   project, or the folder name.
+- **Transport** — not asked here. Transport belongs to each program record; do not write one
+  into `project.yaml`.
 - **PROG template starter** — ask one question for the project: `bundled SALV` (copy the five
   base `.abap` files and their MANIFEST lines from `reference-assets/salv/` into `prog-template/`,
   byte-for-byte; set `prog_template: project-default`) or `blank` (create an empty `prog-template/`
@@ -58,11 +60,13 @@ files in the same folder; stop and ask the owner which one governs. PRD is archi
 For `doc_template: none`, leave the folder empty.
 
 Fill only what the user confirmed. Leave unverified fields empty and list them in the report.
-Never copy system or client values down into a future program record: the program uses `project:`
-and an empty `override:` block. Transport is never written into `project.yaml`.
+`project.yaml` owns the system and clients; a program record pins the values it actually works
+with and repeats them only when they genuinely differ. Transport is never written into
+`project.yaml`.
 
-Do not create `AGENTS.md` at project level: the root `AGENTS.md` already states the access rules,
-and a second copy would drift. Do not create `_archive/` or `_sandbox/` until there is content
+Create `AGENTS.md` at project level from `templates/project-AGENTS.md`: scope, the system table
+and the programs list. The root contract states the shared access rules once; this file adds only
+what is specific to the project. Do not create `_archive/` or `_sandbox/` until there is content
 to put there.
 
 ## 3. Verify

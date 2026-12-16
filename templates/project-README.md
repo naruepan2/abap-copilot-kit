@@ -7,7 +7,7 @@ One-line purpose of this project.
 | System | <SID> |
 | Code client | <client> (ADT) |
 | Test client | <client> (SAP GUI) |
-| Transport | <transport> |
+| Transport | per program — see each `program.yaml` |
 
 ## Programs
 

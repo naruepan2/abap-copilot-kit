@@ -6,7 +6,8 @@ description: Decide which local record is needed before scaffolding SAP work, th
 # New record — decide, then delegate
 
 A record is cheap to create and expensive when wrong: a guessed SID or client sends a later
-change to the wrong system. This skill only classifies the request. It does not write files.
+change to the wrong system. This skill only classifies the request, then hands off: it writes
+no record itself — `sap-new-project` and `sap-new-program` create the files.
 
 All three skills in this family are SAP-specific: `sap-new-record` routes, `sap-new-project`
 creates a project record, and `sap-new-program` creates a program record. Retirement is a

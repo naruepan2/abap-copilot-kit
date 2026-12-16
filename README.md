@@ -287,7 +287,7 @@ private repository using an **allowlist**:
 
 | Mirrored | Never mirrored |
 | --- | --- |
-| `README.md`, `project.yaml`, `program.yaml`, `changes.md` | `spec\source\**` — the functional document |
+| `README.md`, `AGENTS.md`, `project.yaml`, `program.yaml`, `CHANGELOG.md`, `spec.md` | `spec\source\**` — the functional document |
 | `spec\INDEX.md`, `spec\notes.md`, `spec\spec.md`, `spec\CHANGELOG.md` | `.baseline\**` — captured customer source |
 | `manifest.json` (sha256, bytes, lines) | anything else |
 

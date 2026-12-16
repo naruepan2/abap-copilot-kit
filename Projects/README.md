@@ -19,16 +19,19 @@ keep them somewhere else.
 Projects\
 └── <PROJECT>\
     ├── README.md        verified facts for this project
+    ├── AGENTS.md        project rules: scope, system, conventions, deploy
     ├── project.yaml     the same facts, machine-readable
     ├── _archive\        retired work for this project
     ├── _sandbox\        scratch space, safe to delete
     └── <PROGRAM>\
         ├── README.md    verified facts for this object
+        ├── AGENTS.md    program rules: scope, system, constraints, deploy
         ├── program.yaml  facts + spec wiring
-        ├── changes.md    one row per activated change
+        ├── CHANGELOG.md  one row per activated change (rollback index)
         ├── .baseline\    pre-activation source, one file per object per TR
+        ├── spec.md       the contract: requirements, AC, deviations, questions
         └── spec\
-            ├── INDEX.md      section map — read this, not the spec
+            ├── INDEX.md      optional section map for a large spec
             ├── notes.md      our questions and contradictions
             └── source\       the functional's file, untouched
 ```
@@ -40,9 +43,9 @@ Projects\
 - `Projects/_retired/` is the local-only destination for unregistered records. It starts with
   an underscore, so `workspace-sync.ps1` never mirrors it and the public kit repository never
   sees it. Never push a retired record anywhere.
-- No `AGENTS.md` at project or program level. The root `AGENTS.md` already states the
-  access rules once, and a second copy would drift. This deliberately differs from the
-  usual pattern of one `AGENTS.md` per level.
+- Every project and program folder has `AGENTS.md`. The root `AGENTS.md` states the shared
+  access rules once; each nested file adds only what is specific to its level (scope, system
+  table, conventions, deploy policy) and never copies the parent rules.
 
 ## Change history — the gap SAP leaves open
 
@@ -52,7 +55,7 @@ happens. Two lightweight artifacts close it:
 
 | Artifact | Purpose | Lifetime |
 |---|---|---|
-| `changes.md` | one row per activated change: intent, TR, TR state, objects, evidence | the life of the program |
+| `CHANGELOG.md` | one row per activated change, newest first: version, TR, scope, what changed, evidence | the life of the program |
 | `.baseline/<OBJ>_<TR>.abap` | the active source captured **before the first activation** in that TR | deleted when the TR is released |
 
 **Rollback authority is SAP, not these files.** When the TR is released, use
@@ -66,7 +69,7 @@ Rules that keep it from rotting:
   accident and nobody dares delete it. Update on the user's word, or when
   `SAPTransport(action="get")` reports `R`, then delete the baseline.
 - **A baseline is "before", not "correct"** — it records what was there, not what should be.
-- **`changes.md` never replaces verification.** It says what changed, not that the change is right.
+- **`CHANGELOG.md` never replaces verification.** It says what changed, not that the change is right.
 
 Both live under `Projects/`, which is gitignored — so neither has a backup. That is deliberate:
 they are working notes, and the durable record is SAP's own version history plus the TR.
@@ -82,8 +85,9 @@ noticing, so the split is deliberate:
 | **`transport`** | **`program.yaml`** | two programs in one project are normally developed on different requests |
 | `spec_mode`, `spec_status`, spec paths | `program.yaml` | the spec belongs to the object, not the project |
 
-A program puts `project: <PROJECT>` and an **empty** `override:` block. It fills `override` only
-when it genuinely differs from the project — never by copying the project's values down.
+A program puts `project: <PROJECT>`, then pins the system and clients it actually works with
+(`system`, `code_client`, `test_client`) so the record is readable on its own. It repeats a value
+from the project only when it genuinely differs, and never copies one in to look complete.
 
 **A blank field is a pending question, not an answer.** A record may sit with `system:`,
 `code_client:`, `test_client:`, and `owner:` empty until the SAP logon confirms them, or the user

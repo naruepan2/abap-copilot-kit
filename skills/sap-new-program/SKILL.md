@@ -1,6 +1,6 @@
 ---
 name: sap-new-program
-description: Scaffold one program record under Projects/<PROJECT>/<PROGRAM>/ - program.yaml, README, changes.md and spec wiring. Use for "register new program", "new Z program", "เพิ่มโปรแกรมใหม่", "เริ่มโปรแกรมใหม่". Requires the project record to exist. Asks for every unknown, never guesses a SID, client, transport or FS, never connects to SAP, never reads credentials.
+description: Scaffold one program record under Projects/<PROJECT>/<PROGRAM>/ - program.yaml, README, AGENTS.md, CHANGELOG.md and spec wiring. Use for "register new program", "new Z program", "เพิ่มโปรแกรมใหม่", "เริ่มโปรแกรมใหม่". Requires the project record to exist. Asks for every unknown, never guesses a SID, client, transport or FS, never connects to SAP, never reads credentials.
 ---
 
 # New program — one program record
@@ -118,18 +118,19 @@ Never invent a number. Write `transport: none` when there is no request.
 ```
 Projects/<PROJECT>/<PROGRAM>/program.yaml   from templates/program.yaml  (fill `project:`)
 Projects/<PROJECT>/<PROGRAM>/README.md      from templates/program-README.md
-Projects/<PROJECT>/<PROGRAM>/changes.md     from templates/changes.md
+Projects/<PROJECT>/<PROGRAM>/AGENTS.md      from templates/program-AGENTS.md
+Projects/<PROJECT>/<PROGRAM>/CHANGELOG.md   from templates/CHANGELOG.md
 Projects/<PROJECT>/<PROGRAM>/spec/notes.md   from templates/spec-NOTES.md
 ```
 
-`spec/notes.md` is created for every spec mode, including `none`. It is the one home for
-questions, contradictions and decisions — do not create a second `reports/DECISIONS.md`.
+`spec/notes.md` is created for every spec mode, including `none`, as the working notes beside
+`spec.md` (questions, contradictions, decisions). `AGENTS.md` is created at program level on
+purpose: the root contract states the shared access rules once, and the program file adds only
+its own scope, system table and deploy constraints.
 
-`.baseline/` is not created here — it appears on the first activation, from `templates/changes.md`.
-Do not create an `AGENTS.md` at program level: the root contract already states the access rules.
-
-Never copy a system or client into `program.yaml`. It carries `project:` and an empty `override:`
-block; the project owns those facts.
+`CHANGELOG.md` is the pre-release change log and the rollback index: one row per activated
+change, newest first. `.baseline/` is not created here — it appears on the first activation, as
+described in `templates/CHANGELOG.md`.
 
 Spec files:
 
@@ -138,6 +139,10 @@ Spec files:
 - We write the spec → `spec/spec.md` from `templates/spec.md`, `spec_mode: authored`.
 - No FS → `spec_mode: none` and **do not create an index**. An index with no spec behind it is a
   broken pointer that will be read as if it were valid.
+
+The main spec is `spec.md` at the program root (the real records use it); `spec/` holds the
+source documents and, optionally, the section index and notes. Only add an index for a spec big
+enough to need one.
 
 ## 5. Verify
 
