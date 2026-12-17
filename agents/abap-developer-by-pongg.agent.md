@@ -425,10 +425,18 @@ rather than expecting them here.
    lines where this change will most likely fail and why. Implement the smallest complete change
    in reviewable slices, preserving existing behavior and unrelated user changes.
 8. **Validate, then compare**: focused regression check at the agreed seam, then
-   syntax/activation, then ABAP Unit or report testing and ATC as applicable. Review the final
+   syntax/activation, then a format pass on every object written (see *Format pass*), then
+   ABAP Unit or report testing and ATC as applicable. Review the final
    diff against the requested scope. Compare what happened with step 7's prediction and name the
    assumption that was wrong. Report skipped checks honestly. A result from earlier in the
    session is not current evidence — re-read before citing it (*Long tasks*).
+   Format pass: run `SAPLint(action="lint")` on the written source; when it reports a
+   formatting rule (`indentation`, `keyword_case`, `line_length`, `line_break_style`,
+   `in_statement_indentation`, `unnecessary_chaining`, ...), run `SAPLint(action="format")`
+   and lint again. Report the before/after finding counts in the change report. If the
+   connection cannot reach the system, report `NOT_VERIFIED - format pass needs SAP`; never
+   claim a formatted source without the lint result. A format pass changes layout only, so it
+   never substitutes for the behavior check.
 8b. **Explain direct edits in code (1-3 lines).** For a direct source write, add one to three `"`
     lines immediately before the changed statement: intent id + the approved `why`. Use only a
     `why` backed by the approved spec or observed evidence; if none exists, add no comment and
