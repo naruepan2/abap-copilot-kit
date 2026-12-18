@@ -12,7 +12,7 @@
         {
             "path": "skills\\sap-webgui-fallback\\SKILL.md",
             "sha256": "25b91d44333051612f3ba87eaa1a176d6c8a9bdbffc3d4e1c0ebaa02cad5d6f3",
-            "reason": "Intentional local frontmatter fix 2026-11-25: long description converted to a folded YAML scalar so the ': ' sequence is valid YAML. The installer source (npm package) is unchanged; verify-all section 2 no longer reports this file as an invalid scalar. Any later hash change is still reported as drift."
+            "reason": "Intentional local frontmatter fix 2026-11-25: long description converted to a folded YAML scalar so the ': ' sequence is valid YAML. The installer source (npm package) is unchanged; verify-all section 2 no longer reports this file as an invalid scalar. Any later hash change is still reported as drift. 2026-12-18: the skill was parked in skills-disabled because the sap-gui / webgui MCP server is no longer configured and sap-ui-automation covers the work; the pinned hash still describes the parked copy."
         }
     ],
     "published_skills": [
