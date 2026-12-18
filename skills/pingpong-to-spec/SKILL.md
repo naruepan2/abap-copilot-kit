@@ -33,6 +33,27 @@ Do not continue with an invalid value.
 - If no program / entry point is named, ask one freeform Question UI question and wait.
 - State the exact output file you intend to write before doing any work.
 
+## 1b. Capture the intent before reading anything
+
+Intent is what the owner wants to achieve, not the words they typed. Write it as three short
+lines and confirm each one through the Question UI, one at a time, before any source read:
+
+```text
+goal:    <what the finished spec must let someone decide or do>
+success: <the observable signal that it is done>
+out:     <what the spec deliberately does not cover>
+```
+
+Rules:
+
+- Derive the draft from the request and the target object, then ask `goal` first, `success`
+  second, `out` third. Offer options when the intent is ambiguous; freeform only when it is not.
+- A confirmed line is a requirement input for §5. An unconfirmed line is never written: if the
+  owner skips or rejects a line, stop and report what is missing instead of guessing it.
+- Keep it small: one line each. A long intent is a spec written in the wrong place.
+- The confirmed intent feeds the REQ table in §5, and every REQ must be covered by an AC row -
+  the same rule as the Traceability view in `templates/spec.md`.
+
 ## 2. Choose the reference source
 Ask one Question UI question with two options:
   "อ่าน reference จาก (1) local files หรือ (2) SAP ผ่าน ADT?"
@@ -68,6 +89,9 @@ and mark the divergence `UNVERIFIED`.
 
 ## 5. Write the technical spec
 - Markdown only. No Word/PDF conversion.
+- Start from the confirmed intent in §1b: turn `goal` and `success` into the REQ rows, and give
+  every REQ at least one AC row that cites it. An `out` item is listed as out of scope, not as a
+  requirement.
 - Default structure: technical overview, architecture profile, object inventory,
   dependencies, processing flow, data structures and mapping, error/retry
   semantics, security, performance, transport/deployment, verification strategy,
@@ -106,3 +130,5 @@ and mark the divergence `UNVERIFIED`.
 - Read-only until the save step.
 - Never connect to SAP at session start; never store credentials.
 - Never modify SAP standard code.
+- The confirmed intent in §1b is the only requirement source; never derive a REQ from an inferred
+  intent. Inferred intent stays `UNVERIFIED` in open items until the owner confirms it.
