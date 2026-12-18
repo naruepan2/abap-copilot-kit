@@ -17,6 +17,11 @@ Canonical files stay canonical. A derived index answers **"where should I look?"
 true?"**. Every decision-bearing value is re-read from the canonical file after hash verification.
 Deleting the index is always safe; rebuilding it is always possible.
 
+An index cannot repair its sources. If a record or note is wrong, incomplete or stale, the index
+will faithfully point at the wrong thing - it adds no data quality of its own. That is why the
+canonical file stays the authority and why a hash match is only proof that nothing changed, never
+proof that the content is correct.
+
 ## Shape if adopted
 
 | Property | Value |
