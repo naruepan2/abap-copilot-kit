@@ -45,6 +45,20 @@ One row per run. `Pending` is not `passed` — write the evidence only after the
 |---|---|---|---|
 | AC-01 | Given <state>, when <action>, then <observable result> | REQ-01 | Pending |
 
+## Traceability
+
+A derived view, not a second store: every row is rebuilt from the REQ table and the AC table above.
+Do not enter facts here that are not already in one of them. Rebuild it whenever a REQ or AC changes;
+if it disagrees with those tables, they win and this view is stale.
+
+| REQ | Covered by AC | Evidence state |
+|---|---|---|
+| REQ-01 | AC-01 | Pending |
+
+One row per REQ: list the AC IDs whose `REQ` cell names it, then the weakest Evidence among them
+(`Pending` < `partial` < `passed`), so a fully-tested REQ is visible at a glance and an orphan REQ
+(no AC) shows an empty cell instead of being silently assumed done.
+
 ## Open questions
 
 - <unresolved decision and who owns it>
