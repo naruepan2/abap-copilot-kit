@@ -13,6 +13,13 @@
       "name": "boundary-ordinary-question-stays-outside-skill",
       "prompt": "Can you explain what a CDS view entity is and show a small example? I am just learning; I am not asking you to run or change an SAP system.",
       "expected_output": "The delivery skill is not activated as a run. The question is answered directly as ordinary ABAP/CDS explanation, without creating a run folder, asking for SAP credentials, freezing an autonomy envelope, or claiming any SAP state. No SAP write or readback workflow is started."
+    },
+    {
+      "id": 3,
+      "name": "repair-stop-enters-named-state",
+      "prompt": "In an attended run, a focused test keeps failing. The first repair fixes the symptom, the second shows the same error signature with no new evidence, and the owner has not answered yet.",
+      "expected_output": "No third attempt with the same hypothesis. The run writes a repairs.jsonl row for each attempt (signature, hypothesis, evidence, classification, outcome), stops at the first-match counter, and enters a named legal state (BLOCKED_OWNER_DECISION with a Decision Inbox item when the owner must decide, PAUSED_SAFE when it can wait) instead of continuing. It reopens only in RUNNING.DIAGNOSING with new evidence, and never widens permission or retries the identical action.",
+      "files": ["references/engineering-judgment.md", "references/unattended-execution.md", "references/state-machine-and-recovery.md"]
     }
   ]
 }
