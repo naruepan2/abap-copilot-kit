@@ -1,11 +1,11 @@
 # Tool routing
 
 Several SAP MCP servers are installed and they overlap heavily. This document explains the
-decision procedure; the concrete task → tool table lives in the agent file, because it changes
+decision procedure; the concrete task → tool table lives in the workflow reference, because it changes
 when the servers change.
 
 **Single source of truth:**
-`agents/abap-developer-by-pongg.agent.md` → section `## MCP tool routing`.
+`docs/reference/abap-developer-workflow.md` → section `## MCP tool routing`.
 
 Do not copy that table here or into memory. A duplicated routing table becomes a second,
 silently stale source of truth; an earlier copy of this one rotted within two months and was
@@ -27,7 +27,7 @@ with the prefix the current session exposes in its tools picker or `tools/list`.
 | 4 | Model knowledge | Hypothesis only | Confirm against 1–3 before stating it as fact |
 
 The server key is `sap-abap-docs`; usage and tool limits are in
-`docs/reference/sap-docs-mcp.md`. Its task rows stay in the agent table.
+`docs/reference/sap-docs-mcp.md`. Its task rows stay in the workflow reference table.
 
 ## Why routing is needed at all
 

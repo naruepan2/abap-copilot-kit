@@ -1,6 +1,6 @@
 # sap-abap-docs MCP - usage
 
-Read on demand. The task-to-tool table lives in `agents/abap-developer-by-pongg.agent.md`;
+Read on demand. The task-to-tool table lives in `docs/reference/abap-developer-workflow.md`;
 this file explains the tools and their limits.
 
 Server key in `%APPDATA%\Code\User\mcp.json`:
