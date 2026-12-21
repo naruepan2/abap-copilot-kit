@@ -36,8 +36,7 @@ fields are a design defect, not a cosmetic afterthought.
 - Check status/string values against their declared lengths; silent truncation is a real failure.
 - Classify each fix as `proven`, `empirical`, or `unresolved`. `proven` requires an observed root
   cause and a read-only probe or reproduction. Symptom-driven casts are `empirical`, never proven.
-- Record the classification in the root-cause record and in evidence; a second repair for the same
-  signature requires new evidence.
+- Record the classification in the root-cause record and in evidence. The rule for a second repair of the same signature lives in [engineering-judgment.md](engineering-judgment.md) § Fix evidence.
 
 ## Evidence
 

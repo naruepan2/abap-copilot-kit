@@ -1,0 +1,41 @@
+{
+  "task_id": "EXAMPLE-001",
+  "spec_revision": "R001",
+  "spec_sha256": "replace_with_actual_sha256",
+  "target": {
+    "sid": "to_be_discovered",
+    "development_client": "to_be_discovered",
+    "runtime_client": "to_be_discovered",
+    "package": "to_be_discovered",
+    "language_version": "to_be_discovered"
+  },
+  "identity": {
+    "principal": "to_be_verified",
+    "tool_permission_enforcement": "unverified"
+  },
+  "mode": "attended",
+  "qualified": false,
+  "objects": {
+    "create": [],
+    "change": [],
+    "prohibited": []
+  },
+  "team": {
+    "topology": "T0",
+    "sap_writers": 1,
+    "read_only_specialists": 0
+  },
+  "budgets": {
+    "repair_hypotheses_per_signature": 3,
+    "token_limit": null,
+    "time_limit_minutes": null
+  },
+  "stop_conditions": [
+    "wrong_client",
+    "source_drift",
+    "missing_permission",
+    "material_spec_delta"
+  ],
+  "terminal_target": "READY_FOR_MANUAL_TEST",
+  "approval": "AWAITING_APPROVE_AND_START"
+}

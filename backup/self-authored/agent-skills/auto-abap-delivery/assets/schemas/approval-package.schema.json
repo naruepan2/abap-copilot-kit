@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "approval-package.schema.json",
+  "title": "Auto ABAP Delivery approval package",
+  "type": "object",
+  "required": [
+    "task_id",
+    "spec_revision",
+    "spec_sha256",
+    "target",
+    "identity",
+    "mode",
+    "qualified",
+    "objects",
+    "team",
+    "budgets",
+    "stop_conditions",
+    "terminal_target",
+    "approval"
+  ],
+  "properties": {
+    "task_id": { "type": "string", "minLength": 1 },
+    "spec_revision": { "type": "string", "minLength": 1 },
+    "spec_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "target": {
+      "type": "object",
+      "required": ["sid", "development_client", "runtime_client", "package", "language_version"],
+      "properties": {
+        "sid": { "type": "string", "minLength": 1 },
+        "development_client": { "type": "string", "minLength": 1 },
+        "runtime_client": { "type": "string", "minLength": 1 },
+        "package": { "type": "string", "minLength": 1 },
+        "language_version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "required": ["principal", "tool_permission_enforcement"],
+      "properties": {
+        "principal": { "type": "string", "minLength": 1 },
+        "tool_permission_enforcement": { "enum": ["verified", "unverified"] }
+      }
+    },
+    "mode": { "enum": ["unattended", "attended"] },
+    "qualified": { "type": "boolean" },
+    "objects": {
+      "type": "object",
+      "required": ["create", "change", "prohibited"],
+      "properties": {
+        "create": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "change": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "prohibited": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "team": {
+      "type": "object",
+      "required": ["topology", "sap_writers"],
+      "properties": {
+        "topology": { "enum": ["T0", "T1", "T2"] },
+        "sap_writers": { "type": "integer", "minimum": 1, "maximum": 1 },
+        "read_only_specialists": { "type": "integer", "minimum": 0, "maximum": 3 }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "required": ["repair_hypotheses_per_signature"],
+      "properties": {
+        "repair_hypotheses_per_signature": { "type": "integer", "minimum": 1 },
+        "token_limit": { "type": ["integer", "null"], "minimum": 1 },
+        "time_limit_minutes": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    },
+    "stop_conditions": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "terminal_target": {
+      "enum": ["READY_FOR_UAT", "READY_FOR_MANUAL_TEST", "BLOCKED_OWNER_DECISION", "BLOCKED_TOOLING", "PAUSED_SAFE", "FAILED_SAFE", "CANCELLED"]
+    },
+    "approval": { "enum": ["AWAITING_APPROVE_AND_START", "APPROVED_AND_STARTED", "REVOKED"] }
+  }
+}

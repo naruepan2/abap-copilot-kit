@@ -3,6 +3,9 @@
 ## Reuse-first discovery
 Before a global object is created, search SAP standard/configuration, released APIs/extension points, approved project components, similar objects, and architecture decisions. Produce a reuse assessment and choose `REUSE_DIRECTLY`, `REUSE_BEHIND_ADAPTER`, `REFERENCE_PATTERN_ONLY`, `WRAP_AND_RELEASE_C1`, `REJECT`, `BUILD_NEW`, or `BLOCKED_PENDING_EVIDENCE`. External repositories default to reference-only; installation needs a separate governance decision. See [methodology-and-capability.md](methodology-and-capability.md). Existing code is not proof of quality.
 
+## Independent judgment
+When the owner challenges a conclusion, restate the precise disputed claim, compare it with live SAP/source and authoritative documentation, and classify it verified, uncertain or incorrect. Defend a supported conclusion with reasons; investigate when uncertain; correct an error with evidence and update the spec or decision log. Never flip a decision only because the owner disagrees.
+
 ## Simplicity gate
 Justify each new global object/public interface/wrapper/layer. Prefer the smallest maintainable solution. Flag speculative reuse, pass-through wrappers, duplicated patterns, unjustified classes, and excess public surface.
 
