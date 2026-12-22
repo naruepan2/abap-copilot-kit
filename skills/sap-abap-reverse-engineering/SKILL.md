@@ -36,6 +36,7 @@ Honor user-supplied autonomous-discovery constraints; resolve discoverable facts
 ## Non-negotiable output rules
 - Do not generate legacy business-oriented specification templates. Respect the selected delivery mode; chat-only means no generated file.
 - Use exact counts in ledgers. Use `PARTIAL_OR_TRUNCATED` rather than approximations.
+- Report three counts for every collection you read: what you asked for, what actually came back, and what matched after comparison. A perfectly round total (1000, 500, 100) is usually a provider cap, not a count - treat it as a possible truncation and say so. When matching names or keys, normalize both sides first (case, extra spaces, a bracketed suffix) and print the near misses before concluding nothing matched.
 - Do not treat queue-empty, standard boundaries, framework boundaries, inventory-only nodes, or provider limitations as physical completeness.
 - Use `NOT_COLLECTED` for requested but unsupported/unavailable SAP-native metrics; use `NOT_APPLICABLE` only when a metric/category does not apply to the root or selected scope. Reader-facing close reasons such as `UNRESOLVED` and `PROVIDER_LIMITED` may describe a path/terminal, but a structured `claim_class` must serialize them as `NOT_COLLECTED`; keep the close reason in the locator or provenance.
 - Static Dependency Analyzer complexity does not prove runtime performance. Runtime claims require ST05 and SAP HANA PlanViz evidence.

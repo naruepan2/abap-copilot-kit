@@ -25,6 +25,16 @@ Do not capture: the task result, a transitory error that was retried successfull
 of something already written elsewhere. Point at the existing note instead — a second copy becomes
 a second, silently-stale truth.
 
+Two rules that keep the record honest:
+
+- **A blocked or partial read is not a fact.** If a tool returns text that is not the real content
+  (a consent wall, a menu-only page, an error page, a truncated response), record it as `unread`
+  with the reason. Never store it as a source a later step will trust.
+- **A new fact supersedes the old one.** Before adding a note, find the older note that states the
+  same thing. If one exists, mark it `status: deprecated` and name the replacement
+  (`superseded_by: <new note>`) before writing the new one. Never keep a corrected fact beside the
+  wrong one; history stays in git, not in the retrieval path.
+
 ## 2. Choose the destination by half-life
 
 | Destination | Half-life | Put here | Never put here |
