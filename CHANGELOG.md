@@ -37,6 +37,7 @@ text that has to stay identical in three places already.
 | v0.13.8 | 2026-12-04 | Delivered-FSD gate, Thai corruption guard, repaired HTML | `24f20b7` |
 | v0.13.9 | 2026-12-06 | Help router and delivered-artifact read-back hardening | `1d10979` |
 | v0.13.10 | 2026-12-11 | Spec-template consolidation, question-UI guidance, tooling fixes | `3f805c0` |
+| v0.13.11 | 2026-12-23 | Record conventions, format pass, honest learning rules | `9a3e668` |
 
 `verify-all.ps1` section 9f checks that every tag has a row and every row names a real tag.
 Add the new row in the same commit as the release notes, before creating the tag. Do not rewrite
