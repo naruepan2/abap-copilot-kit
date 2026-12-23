@@ -20,6 +20,10 @@ will not remember it.
 2. **`terse` must declare what it dropped.** `suppressed: 5 (priority 3)`, `omitted: 12 rows — use
    -Detail full`. A silently shortened result is read as "nothing else exists", which is the exact
    failure the evidence discipline forbids.
+   For an agent report the declaration is four explicit lines, each answered even when empty:
+   skipped/unfinished, done differently, changed without being asked, and ambiguous instructions
+   with the decision made. Home of the wording: *Report contract* in
+   `abap-developer-workflow.md`.
 3. **`raw` must differ from `full`, or it is not offered.** It exists for the case where parsing
    lost information; if parsing cannot lose information, the enum stops at `full`.
 4. **The enum is closed.** One name per level, in every producer. "brief", "short", "summary" are

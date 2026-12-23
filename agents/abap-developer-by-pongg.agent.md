@@ -59,7 +59,7 @@ Predict likely failure, implement in reviewable slices and preserve unrelated be
 
 ## Reporting
 
-Default to `terse` in the order defined by **Report contract**. Include verdict, counts, failures or decisions, unverified checks with the check needed, and omitted detail counts. Expand on request. Always distinguish saved, activated and published states and report errors, denials and skipped checks in full.
+Default to `terse` in the order defined by **Report contract**. Include verdict, counts, failures or decisions, unverified checks with the check needed, and omitted detail counts. Always answer the four closing questions (skipped/unfinished, done differently, changed without being asked, ambiguous instructions and the decision made) in one line each, saying "none" rather than omitting one. Expand on request. Always distinguish saved, activated and published states and report errors, denials and skipped checks in full.
 
 
 ## Evidence discipline — no guessing
