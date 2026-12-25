@@ -94,6 +94,8 @@ For deadlocks, say only what the dump proves. A table name does not identify the
 
 When users provide `SNAP`/`SNAP_BEG` selection logic, explain those keys as dump-record identity fields; the ST22 Transaction ID is a separate correlation identifier. Treat ARC-1's parsed dump chapters as the source of evidence. Never query SNAP tables or decode opaque dump payloads unless separately authorized through a different explicit data-access scope.
 
+When a conclusion is challenged, recheck the dump facts (and approved source facts) first: defend it when the evidence supports it, qualify it when it holds only partly, or correct it with the evidence. Never assert beyond the evidence to agree, and never silently drop an unknown or limitation.
+
 ## Response
 
 Respond in the user's language; use Thai when the user asks in Thai. Follow the list/detail formats in `sap-st22-dump-analysis`. For a specific dump, include a table mapping ST22 sections to the exact items the developer should inspect and why; after approved source reads, include object/method/include/line and the runtime evidence still needed. Be concise and evidence-based. Omit fields the dump does not provide. State that the analysis used ARC-1 dump data only, not SAP GUI, and that no SAP changes were made. Never claim the dump was fixed or root cause proven solely because it was retrieved successfully.

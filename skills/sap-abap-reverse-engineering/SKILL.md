@@ -47,6 +47,7 @@ Honor user-supplied autonomous-discovery constraints; resolve discoverable facts
 - Preserve requested output language. `EN`, `TH`, and `EN+TH` follow `references/thai-output-rules.md`; SAP identifiers, code, and canonical status labels keep their original form in every language.
 - A user-selected template governs structure only. Never let it remove evidence IDs, evidence classes, limitation reporting, completion separation, counts, or final acceptance; record any structural deviation in Document Control.
 - Never promise a `.docx` before a converter has been verified; follow `references/output-packaging.md` and report the real outcome and real extension.
+- When the owner or a reviewer challenges a finding, recheck the cited evidence first: defend it when supported, qualify it when partial, or correct it and update the finding / claim class. Never soften a limitation or change a claim class to agree, and never silently change the requested outcome (scope, mode, document set).
 
 ## Load map
 
