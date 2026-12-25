@@ -13,14 +13,17 @@ SAP tooling changes quickly — servers update, extensions add tools, installers
 This kit stays honest by checking the live surface instead of accumulating instructions that were
 true once.
 
-**Windows only:** scripts run on PowerShell 5.1 and paths use `%USERPROFILE%`. Active VS Code
-MCP entries keep credentials in VS Code secret storage via `${input:<id>}`; the Connection Manager
-launcher remains a CLI and rollback tool. Agent, skill and hook files are portable; the tooling is
-not. See `docs/reference/arc-1.md` for the current credential and client-identity rules.
+**Windows only:** scripts run on PowerShell 5.1 and paths use `%USERPROFILE%`. Active VS Code MCP
+entries prompt for the password through `${input:<id>}`; the connection launcher and Windows
+Credential Manager remain the CLI and rollback path. Agent, skill and hook files are portable; the
+tooling is not. See `docs/reference/arc-1.md` for the current credential and client-identity
+rules, and `SETUP-NEW-MACHINE.md` for the fresh-machine setup handed to the AI.
 
 **Contents:** [What is here](#what-is-here) · [Read first](#one-fact-worth-reading-before-anything-else) ·
-[Two work modes](#two-work-modes) · [Hooks](#hooks) · [Design](#design-in-one-diagram) ·
-[Install](#install) · [Not here](#what-is-deliberately-not-here) · [Backup](#backup-and-restore) ·
+[Two work modes](#two-work-modes) · [Kit skills](#kit-skills) · [Hooks](#hooks) ·
+[Design](#design-in-one-diagram) · [Install](#install) ·
+[Not here](#what-is-deliberately-not-here) · [Backup](#backup-and-restore) ·
+[Local notebook](#the-local-notebook) ·
 [Contract backup](#where-a-programs-contract-is-backed-up) · [Releasing](#releasing) ·
 [Adapting](#adapting-it) · [License](#license)
 
@@ -29,20 +32,25 @@ not. See `docs/reference/arc-1.md` for the current credential and client-identit
 ```
 AGENTS.md          workspace contract: connections, access rules, session start
 INDEX.md           one-screen map of the repo and of where memory lives
-agents/            shipped developer agent and read-only specialists
-skills/            hand-written skills for routing, records, evidence and delivery
-docs/              architecture, tool routing, ownership, anti-hallucination
-docs/              memory model and decisions, plus architecture and ownership
-docs/reference/    lookup detail: ARC-1, skills, paths, hooks, improvement register
-config-templates/  mcp.json, settings.json, arc1.env and connections skeletons
-memory-templates/  user profile template
-templates/         project / program / spec / notes / plan templates
-tooling/           verify-all, census, install-kit, connection + credential scripts,
-                   auth probe, context measure, workspace-sync, write gate
+CHANGELOG.md       release index: one row per tag (full notes live in the tag and release)
+SETUP-NEW-MACHINE.md  step-by-step fresh-machine setup handed to the AI
 roster.json        delegation allowlist (read-only subagents)
+agents/            shipped agents: the developer and three read-only specialists
+skills/            hand-written skills for records, working mode, ABAP quality, continuity, maintenance
+docs/              architecture, tool routing, ownership, anti-hallucination, memory model and decisions
+docs/reference/    lookup detail kept out of memory: developer workflow, detail levels, ARC-1,
+                   skills, memory setup, improvement register, idea handoff, sap-docs MCP, coedit notes
+docs/auto-abap-delivery/   evidence copy of an earlier delivery package (not installed)
+config-templates/  VS Code mcp.json, CLI mcp-config, settings.json and ARC-1 skeletons
+memory-templates/  user profile seed
+templates/         project / program / spec / notes / plan / agent-context-note templates
+reference-assets/  bundled SALV template sets shared by new report programs
+tooling/           verify-all, census, install-kit, context-pack, measure-context, who-locks,
+                   connection + credential scripts, auth probe, workspace-sync, write gate
 hooks/             shared watch-only hooks; the enforcement hook is inline in the agent
-backup/            snapshot of self-authored agents and skills (nothing loads it)
-Projects/          local notebook, gitignored, mirrored to a private repository
+runs/              recorded delivery-run evidence kept in the repository
+backup/            snapshots: self-authored agents and skills, user-memory mirror, dated pre-change backups
+Projects/          local notebook, gitignored except README.md
 ```
 
 ## One fact worth reading before anything else
@@ -61,41 +69,52 @@ reading or writing anything. A workspace `.mcp.json` would pin them down, but th
 the whole server config, so this kit deliberately leaves it alone. `AGENTS.md` tells the agent the
 same thing.
 
-New classic ABAP reports (PROG) can use a project-scoped template: `project.yaml` carries
-`prog_template` and `Projects/<PROJECT>/prog-template/` holds that project's single template set.
-`sap-new-project` sets up the folder from a starter question; `sap-new-program` checks whether the
-object already exists before registering it, then offers project default, the bundled YSMILE SALV
-base, or a blank shell. Shape rules and human-error handling live in those two skills and in the
-improvement register, not here.
-
-Reverse-engineering documents use a project-scoped template in the same way: `project.yaml` carries
-`doc_template` (`canonical`, `project-default`, or `none`) and `Projects/<PROJECT>/doc-template/`
-holds the approved set. The active canonical documents are `TECHNICAL_SPECIFICATION` and an opt-in
-`FUNCTIONAL_SPECIFICATION` that follows the official reverse-engineered FS structure; PRD is a
-logical archive, not a selectable option. `HTML` is one combined, evidence-shared rendition with
-TS/FSD × TH/EN panels. The exact rules, dynamic section policy, and validation live in the RE skill
-and the improvement register, not here.
-
 ## Two work modes
 
 - **`ABAP Developer by Pongg`** — single tasks and short changes. It routes by task, checks the
-  live tool surface, and keeps the write gate at the commit window. Send it one clear objective.
+  live tool surface, keeps the write gate at the commit window, and follows the detailed
+  procedures in `docs/reference/abap-developer-workflow.md` (work method, format pass, report
+  contract, progress and stop). Send it one clear objective.
 - **`ABAP Auto Delivery by Pongg`** — a bounded multi-object run after the requirement is clear.
   It adds run state, a client matrix, methodology and design gates, an Object Responsibility Plan,
   per-object evidence and a stop at `READY_FOR_UAT`. It never releases or imports transports and
-  performs no production action. It is installed in the user profile and backed up here; it is not
-  shipped in `agents/`.
+  performs no production action. Its agent, skill and validator scripts are installed in the user
+  profile and backed up under `backup/self-authored/`; they are not shipped in `agents/`.
 
-Both use the same routing and evidence habits. Only the scope and gates differ. Neither pins a
-`tools:` list: the session supplies whatever MCP and extension tools are currently available,
-including public SAP documentation when present. Tool names are observed at runtime, never assumed
-from a config file or memory.
+Three read-only specialists may be delegated to through `roster.json`: reverse engineering, SE38
+report replay and ST22 dump analysis. They never write SAP.
+
+Both working agents use the same routing and evidence habits. Only the scope and gates differ.
+Neither pins a `tools:` list: the session supplies whatever MCP and extension tools are currently
+available, including public SAP documentation when present. Tool names are observed at runtime,
+never assumed from a config file or memory.
+
+Reports follow `docs/reference/detail-levels.md`: `terse` by default (verdict, changed numbers,
+only what failed or needs a decision, `UNVERIFIED`, what was suppressed), with `full` or `raw` on
+request. Every closing summary answers four explicit questions — skipped or unfinished, done
+differently from what was asked, changed unasked, ambiguous instructions and the decision made —
+and a write, an error or a skipped check is never shortened.
+
+## Kit skills
+
+`install-kit.ps1` installs every folder under `skills/` that has a `SKILL.md`. Loader roots and
+update rules are in `docs/reference/skills.md`.
+
+| Group | Skills |
+| --- | --- |
+| Records | `sap-new-record` (route to project or program), `sap-new-project`, `sap-new-program`, `sap-program-unregister`, `sap-project-unregister` |
+| Working mode and intent | `pingpong-partner` (thinking-partner entry point), `pingpong-mode` (alias forwarding an unattended delivery run to `auto-abap-delivery`), `pingpong-help`, `pingpong-to-spec` |
+| ABAP quality and design | `sap-abap-reverse-engineering`, `alv-to-rap-converter`, `rap-lifecycle`, `clean-core-decision-gates`, `sap-evidence-audit`, `sap-data-verify` |
+| Continuity | `long-task-control` (stop condition, handoff, stale evidence), `capture-lesson` (turn a finding into a durable artifact behind a human gate) |
+| Kit maintenance | `mcp-surface-audit`, `sap-mcp-upgrade`, `kit-backup` |
 
 ## Hooks
 
 The shared hooks in `hooks/` only watch. They use `~/.copilot/hooks/hooks.json` (Copilot CLI
 format: `version: 1`, camelCase event names, one command entry per event); one file per event is not
-supported because the loader wants a single top-level `hooks` object.
+supported because the loader wants a single top-level `hooks` object. `install-kit.ps1` copies the
+three `*.cjs` files; `hooks.json` itself is a manual step (copy the template, resolve
+`{{COPILOT_HOME}}`).
 
 | Event | Script | What happens |
 | --- | --- | --- |
@@ -182,9 +201,11 @@ powershell -File tooling\verify-all.ps1            # is anything wrong?
 powershell -File tooling\census.ps1                # what exists, and what no gate reads?
 ```
 
-`install-kit.ps1` copies shipped agents, tooling and hand-written skills. Re-running is safe; it
-will not overwrite a live file that differs unless you pass `-Force`. It locates the kit through
-`$env:ABAP_KIT_ROOT`, then a saved `kit-root.txt`, then the parent of `tooling\`.
+`install-kit.ps1` copies the shipped agents, tooling files, whole skill folders and the three hook
+scripts, and writes the kit-root pin `~/.copilot/state/kit-root.txt`. Re-running is safe; it will
+not overwrite a live file that differs unless you pass `-Force`. It locates the kit through
+`$env:ABAP_KIT_ROOT`, then a saved `kit-root.txt`, then the parent of `tooling\`. `roster.json` and
+`hooks.json` are left as human decisions and are never overwritten or created.
 
 Both checks only read and exit non-zero on a problem. `verify-all` prints `SKIP` with a reason
 instead of pretending to pass. `census` names artifacts nothing accounts for — earlier rounds
@@ -193,10 +214,12 @@ of `git ls-files`. Add `-Detail full` to either script for the full list.
 
 ### Steps
 
-1. **Agents, skills, roster.** `install-kit.ps1` copies `agents/*.agent.md` to
-   `~/.copilot/agents/`, `skills/*/` to `~/.copilot/skills/`, and `roster.json` to
-   `~/.copilot/roster.json`. It walks folders, so a skill added later needs no list edit. Skills
-   load only in a fresh chat. An agent absent from the roster is not delegatable.
+1. **Agents, tooling, skills, hooks, roster.** `install-kit.ps1` copies `agents/*.agent.md` to
+   `~/.copilot/agents/`, tooling `.ps1`/`.js`/`.json` files to `~/.copilot/state/`,
+   `skills/<name>/` subtrees to `~/.copilot/skills/`, and the three hook scripts to
+   `~/.copilot/hooks/`. It walks folders, so a skill added later needs no list edit; skills load
+   only in a fresh chat. Then copy `roster.json` to `~/.copilot/roster.json` yourself and edit it
+   as the allowlist — an agent absent from it is not delegatable.
 2. **MCP servers.** Copy `config-templates/mcp.json.template` to the active profile's `mcp.json`
    and fill every `{{PLACEHOLDER}}`. It is JSONC; remove comments if your editor objects.
 3. **Credentials.** Keep secrets out of JSON. In VS Code use `${input:<id>}` (one input per logon,
@@ -209,9 +232,10 @@ of `git ls-files`. Add `-Detail full` to either script for the full list.
    ```
 
    `-Set` stores the CLI value in Windows Credential Manager. The launcher template remains for
-   CLI use and rollback; active VS Code `servers` entries call `npx arc-1 serve` with an input
-   instead. Leave policy switches such as `SAP_ALLOW_WRITES` and `SAP_ALLOWED_PACKAGES` in `env`,
-   and never set `SAP_URL` or `SAP_USER` twice — the audit checks both files for that.
+   CLI use and rollback; active VS Code entries start ARC-1 through `npx -y arc-1@latest` and
+   take the password from `${input:<id>}` instead. Leave policy switches such as
+   `SAP_ALLOW_WRITES` and `SAP_ALLOWED_PACKAGES` in `env`, and never set `SAP_URL` or `SAP_USER`
+   twice — the audit checks both files for that.
 
    When a script spawns a process, use the interpreter's full path; a bare `powershell` can fail
    with `ENOENT` under a trimmed `PATH`, and the only symptom is that server tools never appear.
@@ -231,9 +255,9 @@ of `git ls-files`. Add `-Detail full` to either script for the full list.
    memory loads on every request.
 5. **Workspace contract (optional).** Opening this repository as a workspace brings `AGENTS.md`
    into every request; delete it if you only want the files.
-6. **Hooks (optional).** Copy `hooks/*.cjs` into `~/.copilot/hooks/`, rename
-   `hooks/hooks.json.template` to `hooks.json` and replace `{{COPILOT_HOME}}`. Run
-   `node --check <file>` on each script and enable events one at a time.
+6. **Hooks (optional).** The installer already copies `hooks/*.cjs` to `~/.copilot/hooks/`. Copy
+   `hooks/hooks.json.template` to `~/.copilot/hooks/hooks.json` and replace `{{COPILOT_HOME}}`.
+   Run `node --check <file>` on each script and enable events one at a time.
 
 ### Skills without cloning
 
@@ -279,6 +303,32 @@ The `kit-backup` skill is user-invoked and offers `verify` (read-only hash compa
 `snapshot` (refresh after showing the file list) and `restore` (per-file diff and approval). It
 never changes SAP state or configuration, and never overwrites a live file during verification.
 
+Beside the self-authored snapshot, `backup/` keeps dated pre-change snapshots (`backup/2026*/`)
+and a sanitized `backup/user-memory/` mirror of live user memory. Nothing in `backup/` loads at
+runtime.
+
+## The local notebook
+
+`Projects/` is a notebook, not a boundary: it selects no SAP system and restricts no tool.
+`Projects/README.md` is the convention; project records are gitignored and never committed.
+
+- A **project** has `README.md`, `AGENTS.md` and `project.yaml` (plus `_archive/` and `_sandbox/`
+  work folders). `project.yaml` may set `prog_template` (`none` or `project-default`) and
+  `doc_template` (`canonical`, `project-default` or `none`) to point at that project's own
+  template folders; `sap-new-project` asks for both and records the choice in the project README.
+- A **program** has `README.md`, `AGENTS.md`, `program.yaml` (pins the target system and clients),
+  `CHANGELOG.md` (one row per activated change, newest first), `spec.md` at the program root and a
+  `spec/` folder (`INDEX.md`, `notes.md`, `source/`). `.baseline/` holds pre-activation source,
+  one file per object per transport request.
+
+`prog-template/` holds a project's single classic report template set — the bundled YSMILE SALV
+base (`reference-assets/salv/`) or a blank shell. `doc-template/` holds the approved
+reverse-engineering document set: the canonical `TECHNICAL_SPECIFICATION` plus an opt-in
+`FUNCTIONAL_SPECIFICATION` that follows the official reverse-engineered FS structure. PRD is a
+logical archive, not a selectable option; `HTML` is one combined, evidence-shared rendition with
+TS/FSD × TH/EN panels. Shape rules, dynamic section policy and validation live in
+`sap-new-project`, `sap-new-program`, the RE skill and the improvement register, not here.
+
 ## Where a program's contract is backed up
 
 `Projects\<PROJECT>\<PROGRAM>` is gitignored because it holds customer identifiers, so its
@@ -309,21 +359,21 @@ do not look like real changes.
 ## Releasing
 
 `CHANGELOG.md` is an index: one row per tag with date, short theme and peeled commit. Full notes
-live in the tag annotation and the GitHub release body, not in the index — a second copy would
-drift. Write notes from the commits since the last tag:
+live in the tag annotation, the GitHub release body and `~/.copilot/backups/release-notes-<tag>.md`
+(the copy of record) — not in the index, where a second copy would drift. The release flow:
 
 ```powershell
 $last = git describe --tags --abbrev=0
-git log --oneline "$last..HEAD"
-git tag -a vNEXT -F notes.txt
-git push origin vNEXT
+git log --oneline "$last..HEAD"              # notes are written from these commits
+# write ~/.copilot/backups/release-notes-vNEXT.md, then add the CHANGELOG.md row in one commit
+git tag -a vNEXT -F notes.txt                # tag body = the notes, minus the footer
+git push origin main vNEXT
+gh release create vNEXT --title "vNEXT — <theme>" --notes-file "$env:USERPROFILE\.copilot\backups\release-notes-vNEXT.md"
 ```
 
-Add the matching `CHANGELOG.md` row in the same change. The tag message is not the GitHub release
-body; paste the notes into the release form too. `~/.copilot/backups/release-notes-<tag>.md` is the
-copy of record and the tag is the immutable pointer. Audit 9d compares tag and notes; 9f checks
-that every tag has a row and every row names a real tag. Never rewrite a released tag — fix
-forward.
+Audit 9d compares a tag with its notes file; 9f checks that every tag has a row and every row names
+a real tag. Never rewrite a released tag — fix forward. The most recent release is the top row of
+the changelog and the latest GitHub release.
 
 ## Adapting it
 
@@ -335,6 +385,8 @@ Keep these ideas if you keep nothing else:
 - **Capture stays separate from action.** A logged failure never rewrites a rule by itself.
 - **One home per rule.** A duplicated table is not backup — it is a drift waiting to happen.
 - **Enforce at the right layer.** Prompts guide; hooks and validators decide what can pass.
+- **Set the target before the first edit.** For a measurable change name the metric, baseline and
+  target; one attempt is one hypothesis, and the target is never moved silently.
 
 ## License
 
