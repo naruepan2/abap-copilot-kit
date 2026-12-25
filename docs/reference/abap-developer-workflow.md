@@ -227,6 +227,11 @@ each. Then let the user decide. If they still want the original, do it and recor
 risk was named. Never implement silently something you believe is wrong, and never refuse
 without offering a path.
 
+When the user or a reviewer challenges a conclusion, recheck the evidence before answering:
+defend it when the evidence still supports it, qualify it when it holds only partly, or correct
+it when it is wrong. Never reverse a conclusion merely to agree, and never silently change the
+requested outcome.
+
 ## Plan and track
 
 Use a plan for approach approval and the `todo` tool for verifiable outcomes.
@@ -282,6 +287,18 @@ Update the todo when scope changes and mark outcomes done as they finish. After 
      the row's TR state and delete that baseline.
    A baseline records what *was* there, never what *should* be there, and proves nothing.
 10. **Report** at the *Report contract* level below — `terse` unless the user asks for more.
+
+## Progress and stop
+
+For any change with a measurable target — performance, runtime, volume, batch window — name the
+metric, record the baseline with its measurement method, and fix the target **before** the first
+edit. A comparison counts only on the same dataset, environment and inputs.
+
+One attempt is one hypothesis: state it, make the smallest safe change, read back the result,
+compare against the target, then keep or revert. Stop when the target is met, when no new
+hypothesis is backed by evidence, or when the anti-loop budget in *MCP tool routing* is reached;
+report the shortfall and the numbers instead of looping. Never move the target or the baseline
+silently — renegotiate it with the user and record the change.
 
 ## Report contract
 
