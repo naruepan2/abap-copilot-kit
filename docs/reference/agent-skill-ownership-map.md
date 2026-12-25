@@ -41,7 +41,7 @@ Plus one installed coordinator, also ours: `abap-auto-delivery-by-pongg` in
 Plus one installed skill, also ours: `auto-abap-delivery` in `~/.agents/skills/`
 (snapshot in the kit backup).
 
-## 3. Third-party agents installed by SAP AI Dev Toolkit (12 - do NOT edit)
+## 3. Third-party agents installed by SAP AI Dev Toolkit (13 - do NOT edit)
 
 `abap-developer`, `abap-runtime-debugger`, `hana-cloud-hdi-specialist`,
 `rap-service-developer`, `sap-advanced-event-mesh-administrator`,
@@ -66,7 +66,7 @@ The lock file `~/.agents/.skill-lock.json` lists **83** entries. Installed in
 | SAP community skills | `sap-abap`, `sap-abap-cds`, `sap-clean-core-atc`, `sap-migration-dossier`, `sap-object-documenter`, `sap-transport-overview`, `sap-transport-review`, `sap-unused-code`, `sap-se38-report-tester`, `sap-st22-dump-analysis`, `senior-abap-development`, `sapui5`, `explain-abap-code`, `generate-abap-unit-test`, `debug-slow-sql`, `migrate-custom-code`, `migrate-segw-to-rap`, `convert-ui5-to-fiori-elements`, `modernize-ui5-app`, `research`, `grilling`, `domain-modeling`, `codebase-design`, `setup-abap-mirror`, `sap-ui-automation*`, … |
 
 A skill in this section is updated only through its own installer (`npx skills …`), never
-by editing the installed `SKILL.md`. The pstatus of any single name is decided by the
+by editing the installed `SKILL.md`. The status of any single name is decided by the
 lock file, not by this table; re-read it before acting.
 
 ## 5. Workspace and extension surfaces (not kit content)
