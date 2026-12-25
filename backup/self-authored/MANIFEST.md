@@ -1,6 +1,6 @@
 # Self-authored backup — file manifest
 
-Snapshot: **2026-11-25; refreshed 2026-12-07, again 2026-12-09 for pingpong-help, pingpong-to-spec and its single architecture-flow template.** Source paths use `~` notation, not machine-specific absolute paths.
+Snapshot: **2026-11-25; refreshed 2026-12-07, again 2026-12-09 for pingpong-help, pingpong-to-spec and its single architecture-flow template; refreshed 2026-12-25 for the pingpong-help inventory update.** Source paths use `~` notation, not machine-specific absolute paths.
 Live copies are authoritative. Restore only when the live copy is gone. Never edit the snapshot to change behaviour.
 
 ## Snapshot contents
@@ -22,8 +22,8 @@ Added 2026-12-07 (kit-owned skills committed after the 2026-11-25 snapshot):
 
 | source (live) | snapshot | SHA-256 at snapshot |
 |---|---|---|
-| ~/.copilot/skills/pingpong-help/SKILL.md | backup/self-authored/copilot-skills/pingpong-help/SKILL.md | `88089c71b6a7981e0706604d7b55ee754ef88bc694ef21f61f8572eeb044932a` |
-| ~/.copilot/skills/pingpong-help/examples.md | backup/self-authored/copilot-skills/pingpong-help/examples.md | `c2f685dbcc55168b3d0ccead9d0f5feed89a6a9f408c37edf6b5b426caaa2b9a` |
+| ~/.copilot/skills/pingpong-help/SKILL.md | backup/self-authored/copilot-skills/pingpong-help/SKILL.md | `c6ada41f44a8716db6456f3366cc2ccacea402e36c90bd01fc28b7cff875cf89` |
+| ~/.copilot/skills/pingpong-help/examples.md | backup/self-authored/copilot-skills/pingpong-help/examples.md | `c58488cbfd809ce5a5d4dc372a3de1b5776727526eb573287866abc705632688` |
 | ~/.copilot/skills/alv-to-rap-converter/SKILL.md | backup/self-authored/copilot-skills/alv-to-rap-converter/SKILL.md | `7002a5c8cbb2c6815c5c49bbb42ebe2b5bfd5a6681e223570bd965066abd1a6d` |
 | ~/.copilot/skills/alv-to-rap-converter/references/alv-specific-gates.md | backup/self-authored/copilot-skills/alv-to-rap-converter/references/alv-specific-gates.md | `fedf6ff5c0086eae730ae360e750b9e6b3a1f5c13ea50eb829a8171b9d0a8088` |
 

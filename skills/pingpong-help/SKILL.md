@@ -28,8 +28,8 @@ until it is read from disk.
 
 Inventory sources, all under the kit clone:
 
-- `skills/*/SKILL.md` — frontmatter `name` and `description`, and the file's
-  own "Invocation" or "When to Use" section.
+- `skills/*/SKILL.md` — frontmatter `name` and `description`, plus an
+  `## Invocation` or `## When to use` section when the file has one.
 - `agents/*.agent.md` — agent purpose and ownership boundary.
 - `docs/reference/improvement-register.md` — status and APPLIED hash when the
   user asks "is this implemented?".
@@ -52,24 +52,29 @@ what is missing. Use the same pattern as `sap-new-project` §1.
 First question:
 
 > อยากให้ help เรื่องไหน? เลือก 1 ข้อ: `skill ทั้งหมด` / `pingpong` /
-> `project records (sap-new-*)` / `RE` / `validation & tooling` / `agents` /
-> `technical spec` / `ตัวอย่าง prompt`
+> `project records (sap-new-*)` / `RE` / `ABAP quality & design` / `continuity` /
+> `kit maintenance` / `agents` / `technical spec` / `ตัวอย่าง prompt`
 
 Then branch:
 
 - `skill ทั้งหมด` — list the real `skills/*` names read from disk, one line each
   with the purpose from that file's frontmatter. Do not add commentary.
 - a named category — list only the matching skills/agents from the inventory.
+  Group names follow the *Kit skills* table in `README.md`; membership is still
+  read from each `SKILL.md` on disk.
 - `pingpong` — include `pingpong-to-spec` when present on disk: a manual,
-  user-invoked ABAP Technical Specification refresh; it asks for one target
-  and one reference source, reads local files or live SAP via ADT, writes
-  Markdown only, and never writes SAP. Its default diagram layout is
-  `templates/technical-specification-architecture-flow.md`. Unlike
-  `pingpong-partner`, `pingpong-mode` and `pingpong-help`, it is not a pointer
-  skill: it owns its procedure.
+  user-invoked ABAP Technical Specification refresh; it confirms the target,
+  captures three intent lines (goal / success / out) before reading source,
+  then asks for one reference source (local files or live SAP via ADT) and a
+  layout, writes Markdown only, and never writes SAP. Its recommended diagram
+  layout is
+  `skills/pingpong-to-spec/templates/technical-specification-architecture-flow.md`.
+  Unlike `pingpong-partner`, `pingpong-mode` and `pingpong-help`, it is not a
+  pointer skill: it owns its procedure.
 - `technical spec` — read `skills/pingpong-to-spec/SKILL.md` from disk and
-  report the six steps. Do not point at the RE canonical template unless the
-  user asks about `sap-abap-reverse-engineering`; that is a different skill.
+  report its sections in order (§0 to §6, including §1b intent capture). Do
+  not point at the RE canonical template unless the user asks about
+  `sap-abap-reverse-engineering`; that is a different skill.
 - a specific skill name the user typed — verify it against disk before answering.
   If the name is not present, say so and offer to list the real names.
 - `ตัวอย่าง prompt` — read `examples.md`, then ask which example category.

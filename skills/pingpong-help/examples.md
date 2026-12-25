@@ -16,10 +16,19 @@ inventory before answering.
 | "จะยุติ/เพิกถอน record" | `sap-program-unregister` / `sap-project-unregister` | มี confirmation gate แยก |
 | "อ่าน/วิเคราะห์ ABAP/CDS ด้วย evidence" | `sap-abap-reverse-engineering` | มี parser/gate ของตัวเอง |
 | "refresh technical spec ของโปรแกรม X" | `/pingpong-to-spec` | manual, ถามทีละข้อ, local หรือ ADT, เขียน MD อย่างเดียว ไม่ write SAP |
-| "ทำ spec พร้อม diagram" | `/pingpong-to-spec` → `templates/technical-specification-architecture-flow.md` (default) | template เลือกได้เฉพาะ headings; กฎ evidence ใน §3 และ Markdown-only ยังอยู่ |
+| "ทำ spec พร้อม diagram" | `/pingpong-to-spec` → `skills/pingpong-to-spec/templates/technical-specification-architecture-flow.md` (recommended) | template เลือกได้เฉพาะ headings; กฎ evidence ใน §3 และ Markdown-only ยังอยู่ |
 | "technical spec กับ RE ต่างกันยังไง" | `pingpong-to-spec` เทียบ `sap-abap-reverse-engineering` | คนละสกิล: อันหลังมี canonical template + contract ห้ามแตะ |
 | "จะเริ่ม delivery จริงได้เมื่อไหร่" | `/pingpong-mode` → `auto-abap-delivery` | ต้องผ่าน qualification + ได้ `APPROVE AND START` ก่อน SAP write; จบที่ `READY_FOR_UAT` |
 | "ตรวจว่าโปรแกรม processed data ถูกไหม" | `sap-data-verify` | อ่านข้อมูลจริงก่อน claims |
+| "ทำ ALV report เก่าเป็น RAP/Fiori" | `alv-to-rap-converter` | analysis + gates ก่อนสร้าง RAP/Fiori Elements |
+| "จะเริ่มสร้าง RAP BO ยังไง" | `rap-lifecycle` | ลำดับขั้นและ server เจ้าของแต่ละขั้น |
+| "จะตัดสิน Clean Core Level A–D ยังไง" | `clean-core-decision-gates` | unclassified = Level C; wrapper governance |
+| "audit งานที่ทำมา เชื่อได้แค่ไหน" | `sap-evidence-audit` | evidence tiers + verdict marks |
+| "งานยาวข้าม request / context ใกล้เต็ม" | `long-task-control` | stop condition, handoff, stale evidence |
+| "มี finding ควรเก็บไหม" | `capture-lesson` | เลือกที่เก็บ + exact diff + human gate |
+| "MCP tool หายหรือ route ผิด" | `mcp-surface-audit` | rebuild live surface จาก config + manifests |
+| "เช็ค MCP version ใหม่" | `sap-mcp-upgrade` | compare local vs newest, ถามก่อน upgrade |
+| "backup/restore agent กับ skill" | `kit-backup` | snapshot / verify / restore ใต้ `backup/self-authored/` |
 | "audit ว่าเปลี่ยนแปลงอะไรใน transport/draft" | `sap-transport-review` (installed) | **UNVERIFIED ใน repo scope** — ตรวจ inventory ก่อนตอบ |
 
 Last row is deliberate: a name that is not in `skills/*` must be marked
@@ -34,8 +43,8 @@ User: `/pingpong-help`
 Assistant must ask one question with options, in Thai:
 
 > อยากให้ help เรื่องไหน? เลือก 1 ข้อ: `skill ทั้งหมด` / `pingpong` /
-> `project records (sap-new-*)` / `RE` / `validation & tooling` / `agents` /
-> `ตัวอย่าง prompt`
+> `project records (sap-new-*)` / `RE` / `ABAP quality & design` / `continuity` /
+> `kit maintenance` / `agents` / `technical spec` / `ตัวอย่าง prompt`
 
 It must not answer with a full skill list immediately.
 
