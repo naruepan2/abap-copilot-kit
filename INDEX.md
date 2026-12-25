@@ -14,6 +14,10 @@ Shared read-only. Keep it under one screen; it is a map, not documentation.
 | `skills/capture-lesson/` | Procedure for turning a finding into a durable artifact |
 | `skills/pingpong-partner/` | User-invoked thinking-partner entry point (คู่คิด); pointer only, rules live in user memory |
 | `skills/pingpong-mode/` | User-invoked alias that forwards an unattended SAP ABAP delivery run to `auto-abap-delivery`; not a third mode |
+| `skills/pingpong-help/` | User-invoked help router: reports what a kit skill or agent is for and how to invoke it; asks one question with no arguments |
+| `skills/pingpong-to-spec/` | User-invoked manual ABAP Technical Specification refresh for a named program; Markdown only, never writes SAP |
+| `skills/alv-to-rap-converter/` | Analysis router for converting classic ALV reports to RAP and Fiori Elements, with its own gates |
+| `skills/sap-abap-reverse-engineering/` | Evidence-driven reverse engineering of ABAP, CDS, RAP and related objects into TS/FSD or chat analysis |
 | `skills/clean-core-decision-gates/` | Decision rules for Clean Core Level A–D work, wrappers and ATC findings |
 | `skills/sap-evidence-audit/` | Audit finished work against evidence tiers, verdicts and a coverage line |
 | `skills/sap-data-verify/` | Clean-Core-first data verification; probes the ARC-1 data gates and stops when closed |
@@ -48,7 +52,7 @@ Shared read-only. Keep it under one screen; it is a map, not documentation.
 | `memory-templates/` | Seed for user memory |
 | `templates/` | `project.yaml`, `project-README.md`, `project-AGENTS.md`, `program.yaml`, `program-README.md`, `program-AGENTS.md`, `spec.md`, `spec-INDEX.md`, `spec-NOTES.md`, `changes.md`, `plan.md` (copy as `plan-<task>.md`), `sandbox.yaml.template` (idea only — see `docs/reference/coedit-gap-closure.md`) |
 | `tooling/` | Audit scripts that measure context and check consistency. `verify-all.ps1` asks "is this wrong"; `census.ps1` asks "what exists" and fails when a file on disk has no inventory row and no stated reason; `sap-connection.ps1` is the logon list (add/remove/list, like ABAP FS's Connection Manager); `sap-secret.ps1` holds each password in DPAPI; `sap-arc1-launcher.ps1` starts `-Connection <name>` and repairs a stale password; `sap-auth-probe.js` decides whether a stored password still authenticates (OK / STALE / UNKNOWN, Node so the verdict matches ARC-1); `workspace-sync.ps1` mirrors a program's contract files into the private workspace repository by allowlist, never the customer's specification; `install-kit.ps1` copies agents, tooling and skills into place and refuses to overwrite a newer live file |
-| `backup/` | A recovery snapshot of user memory. Not loaded by anything — see its README before restoring |
+| `backup/` | Recovery snapshots only (nothing here loads): `user-memory/` dump, `self-authored/` agents and kit skills, dated pre-change backups — see its README before restoring |
 | `Projects/README.md` | How to add a project; project folders are not committed |
 
 ## Memory — where the real thing lives
@@ -84,6 +88,8 @@ a SAP system or restrict any tool. Connections are user-scoped — see **Connect
 `AGENTS.md` before trusting any project-level assumption.
 
 Not committed — project records carry customer identifiers. A project has
-`Projects\<PROJECT>\README.md` and `project.yaml`; a program has
-`Projects\<PROJECT>\<PROGRAM>\README.md` and `program.yaml`. There is no per-level
-`AGENTS.md`, on purpose. Conventions are in `Projects/README.md`.
+`Projects\<PROJECT>\README.md`, `AGENTS.md` and `project.yaml`; a program has
+`Projects\<PROJECT>\<PROGRAM>\README.md`, `AGENTS.md`, `program.yaml`, `CHANGELOG.md`,
+`spec.md` and a `spec/` folder. Every project and program folder has its own `AGENTS.md` that
+adds only what its level needs; the root `AGENTS.md` holds the shared rules once. Conventions
+are in `Projects/README.md`.
