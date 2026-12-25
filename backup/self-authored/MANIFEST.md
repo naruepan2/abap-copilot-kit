@@ -1,6 +1,6 @@
 # Self-authored backup — file manifest
 
-Snapshot: **2026-11-25; refreshed 2026-12-07, again 2026-12-09 for pingpong-help, pingpong-to-spec and its single architecture-flow template; refreshed 2026-12-25 for the pingpong-help inventory update.** Source paths use `~` notation, not machine-specific absolute paths.
+Snapshot: **2026-11-25; refreshed 2026-12-07, again 2026-12-09 for pingpong-help, pingpong-to-spec and its single architecture-flow template; refreshed 2026-12-25 for the pingpong-help inventory update and again 2026-12-25 for the V10.2 challenged-conclusion extension (13 live files across agents and kit skills).** Source paths use `~` notation, not machine-specific absolute paths.
 Live copies are authoritative. Restore only when the live copy is gone. Never edit the snapshot to change behaviour.
 
 ## Snapshot contents
@@ -8,8 +8,8 @@ Live copies are authoritative. Restore only when the live copy is gone. Never ed
 | group | source (live) | snapshot | files |
 |---|---|---|---:|
 | agents | ~/.copilot/agents | backup/self-authored/agents | 5 |
-| copilot-skills | ~/.copilot/skills | backup/self-authored/copilot-skills | 19 |
-| agent-skills | ~/.agents/skills | backup/self-authored/agent-skills | 35 |
+| copilot-skills | ~/.copilot/skills | backup/self-authored/copilot-skills | 22 |
+| agent-skills | ~/.agents/skills | backup/self-authored/agent-skills | 40 |
 
 Added 2026-11-25 (kit-owned, user-invoked pointer skills):
 
@@ -31,8 +31,25 @@ Refreshed 2026-12-07 (pingpong-help updated; pingpong-to-spec added):
 
 | source (live) | snapshot | SHA-256 at snapshot |
 |---|---|---|
-| ~/.copilot/skills/pingpong-to-spec/SKILL.md | backup/self-authored/copilot-skills/pingpong-to-spec/SKILL.md | `fb7bd849548e494286f8432055cc43b6abcf3dedda687f3159d64b7837f99f1d` |
-| ~/.copilot/skills/pingpong-to-spec/templates/technical-specification-architecture-flow.md | backup/self-authored/copilot-skills/pingpong-to-spec/templates/technical-specification-architecture-flow.md | `d910d53d9f8f80733880a8f2a566410b61429a9661c372802349b202038423f4` |
+| ~/.copilot/skills/pingpong-to-spec/SKILL.md | backup/self-authored/copilot-skills/pingpong-to-spec/SKILL.md | `0b601dbd8a0b74fee0c029f2b8694744b26cb3d5d1a1929ad180ed128b9df272` |
+| ~/.copilot/skills/pingpong-to-spec/templates/technical-specification-architecture-flow.md | backup/self-authored/copilot-skills/pingpong-to-spec/templates/technical-specification-architecture-flow.md | `6ae83624114a921f468a852b2f7fce4f92390532f446dbb097c177934bf39fb8` |
+
+Refreshed 2026-12-25 (agents and kit skills caught up with the live files):
+
+| source (live) | snapshot | SHA-256 at snapshot |
+|---|---|---|
+| ~/.copilot/agents/abap-developer-by-pongg.agent.md | backup/self-authored/agents/abap-developer-by-pongg.agent.md | `566ffc1debf3c451a36e110f9fd43d2c180953697e01eb9d7a4f14e0d5be08f8` |
+| ~/.copilot/agents/sap-abap-reverse-engineer-by-pongg.agent.md | backup/self-authored/agents/sap-abap-reverse-engineer-by-pongg.agent.md | `6563e08bed70c5bef6d970554df7114dc7dba91deec7755f95f3ec3e50582f78` |
+| ~/.copilot/agents/sap-se38-report-tester-by-pongg.agent.md | backup/self-authored/agents/sap-se38-report-tester-by-pongg.agent.md | `4036d5a2eb9b4b2507cb02ebdedf00ca73a0431248d5715d53fc3a532e10a2d9` |
+| ~/.copilot/agents/sap-st22-dump-analysis-by-pongg.agent.md | backup/self-authored/agents/sap-st22-dump-analysis-by-pongg.agent.md | `63df66c17b191b0858d047dd941e41d3399075cd376bfd63f4e0697824c253cf` |
+| ~/.copilot/skills/capture-lesson/SKILL.md | backup/self-authored/copilot-skills/capture-lesson/SKILL.md | `92c256d1ac066b44bbccd8f66c991066d435a02d2da2778071faa5a15ff77b9c` |
+| ~/.copilot/skills/clean-core-decision-gates/SKILL.md | backup/self-authored/copilot-skills/clean-core-decision-gates/SKILL.md | `924dba29dc680474a33571b743a6637536e08f4b02af44350316490769317701` |
+| ~/.copilot/skills/sap-data-verify/SKILL.md | backup/self-authored/copilot-skills/sap-data-verify/SKILL.md | `fbc65274421d8edc0ef87ff0f41192564d89b9dd07b1d6dad69e85fde11d6ec4` |
+| ~/.copilot/skills/sap-evidence-audit/SKILL.md | backup/self-authored/copilot-skills/sap-evidence-audit/SKILL.md | `760d7aca53e35c6ca6d61ab54660059ce53db80f888eafb0922b54c1367ef0b3` |
+| ~/.copilot/skills/sap-new-program/SKILL.md | backup/self-authored/copilot-skills/sap-new-program/SKILL.md | `ce1275d7e769cce9fba1285c92dfa5a27f96a21f2a059f07e51db5d398ed880a` |
+| ~/.copilot/skills/sap-new-project/SKILL.md | backup/self-authored/copilot-skills/sap-new-project/SKILL.md | `56cf0bc4b350a9245a914aaa1ba6d988f66427237a38e64291dc8651ebfb0677` |
+| ~/.copilot/skills/sap-new-record/SKILL.md | backup/self-authored/copilot-skills/sap-new-record/SKILL.md | `dc035101864ce0438c1f7dccb469fb35b1fdb588d377f0e58a9042301c8d181f` |
+| ~/.copilot/skills/sap-program-unregister/SKILL.md | backup/self-authored/copilot-skills/sap-program-unregister/SKILL.md | `674e6a3743526a3c04c7956bbbe5235bc4b53c7f0e6b6725e717cdb95890352a` |
 
 These are full SHA-256 digests of the live files at snapshot time; compare both files with the
 command in Integrity before a restore. The clone copies differ only by line-ending normalisation

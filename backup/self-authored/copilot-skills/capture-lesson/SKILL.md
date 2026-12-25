@@ -25,6 +25,16 @@ Do not capture: the task result, a transitory error that was retried successfull
 of something already written elsewhere. Point at the existing note instead — a second copy becomes
 a second, silently-stale truth.
 
+Two rules that keep the record honest:
+
+- **A blocked or partial read is not a fact.** If a tool returns text that is not the real content
+  (a consent wall, a menu-only page, an error page, a truncated response), record it as `unread`
+  with the reason. Never store it as a source a later step will trust.
+- **A new fact supersedes the old one.** Before adding a note, find the older note that states the
+  same thing. If one exists, mark it `status: deprecated` and name the replacement
+  (`superseded_by: <new note>`) before writing the new one. Never keep a corrected fact beside the
+  wrong one; history stays in git, not in the retrieval path.
+
 ## 2. Choose the destination by half-life
 
 | Destination | Half-life | Put here | Never put here |
@@ -41,11 +51,8 @@ demand. When user memory is close to its budget, prefer repo memory even for a g
 fact.
 
 Ownership is by provenance, not by folder. Editable: a file ending `-by-pongg`, a skill you
-created, and this kit's eleven skills (`capture-lesson`, `long-task-control`,
-`mcp-surface-audit`, `sap-data-verify`, `sap-evidence-audit`, `sap-new-record`,
-`sap-new-project`, `sap-new-program`, `sap-project-unregister`,
-`sap-program-unregister`, `rap-lifecycle`) — their source of truth is the
-kit repo, so edit the clone and
+created, and any skill in this kit's `skills/` root — enumerate the folders instead of trusting a
+count, because installs add skills. Their source of truth is the kit repo, so edit the clone and
 reinstall. Read-only: other installer-owned skills (SAP AI Dev Toolkit) and any other file under
 `~/.copilot` — say so and stop.
 
