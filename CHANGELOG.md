@@ -39,6 +39,7 @@ text that has to stay identical in three places already.
 | v0.13.10 | 2026-12-11 | Spec-template consolidation, question-UI guidance, tooling fixes | `3f805c0` |
 | v0.13.11 | 2026-12-23 | Record conventions, format pass, honest learning rules | `9a3e668` |
 | v0.13.12 | 2026-12-25 | V10.2 review: progress-and-stop and challenged-conclusion rules | `41d1717` |
+| v0.13.13 | 2026-12-25 | README rewritten for the current kit: inventory, work modes, skills, notebook, release flow | `7caf010` |
 
 `verify-all.ps1` section 9f checks that every tag has a row and every row names a real tag.
 Add the new row in the same commit as the release notes, before creating the tag. Do not rewrite
