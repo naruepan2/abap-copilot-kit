@@ -14,6 +14,15 @@ After restart: acquire new fencing token; load append-only logs; rediscover tool
 Replay: reads/tests without side effects may repeat. Source write requires hash reconciliation. Activation requires active/inactive reconciliation. External sends, postings, commit/mass updates never replay without idempotency proof and are normally outside this skill.
 
 
+## Checkpoint integrity
+
+After a context compaction, an agent restart, or a resumed session, compare the checkpoint with the
+run state before any write: spec revision and hash, approval package and envelope, target SID and
+client, object set, current slice, verification contract, repair budget and stop conditions. Any
+mismatch blocks SAP writes and returns the run to `RECOVERING`, recovered from the append-only logs
+and a SAP readback, never from a summary or from memory. A checkpoint field that cannot be read is a
+mismatch, not a blank.
+
 ## Review states
 Add `REVIEW_PENDING`, `REVIEWING`, and `RECONFIGURING`. Review approvals are revisioned evidence snapshots and become stale when source, dependency, spec, target, profile, or evidence changes. Recovery must restore open reviews and revalidate their snapshot before applying an answer.
 

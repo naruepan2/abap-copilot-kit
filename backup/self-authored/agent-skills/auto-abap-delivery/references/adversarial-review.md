@@ -17,5 +17,15 @@ unapproved test data to make a check possible.
 | Integration | timeout, replay/idempotency, malformed payload, partial response, credential redaction |
 | Modernization | filter/aggregation/total parity, user defaults, authorization, sort/format semantics |
 
+## Review depth follows the risk band
+
+Use the existing risk score in [team-and-testing.md](team-and-testing.md) (section Team selection);
+do not add a second scale.
+
+- Risk 0-24: the single-agent adversarial checklist is enough; state that no independent review ran.
+- Risk 25-54: an independent read-only auditor when feasible.
+- Risk 55-100: independent adversarial review when feasible; if no qualified reviewer is available, record that and do not claim the review ran.
+- Financial posting, payment, revenue recognition or another high-impact change: the owner decision is mandatory and no reviewer substitutes for it.
+
 If an independent auditor adds little value, a single-agent adversarial checklist is enough; say
 so rather than pretending a second opinion ran.

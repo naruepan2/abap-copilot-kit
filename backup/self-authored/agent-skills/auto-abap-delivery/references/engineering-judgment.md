@@ -12,6 +12,8 @@ Justify each new global object/public interface/wrapper/layer. Prefer the smalle
 ## Test adequacy
 Independent auditor challenges scenario coverage, negative/exception/authorization/alternative/boundary/concurrency/regression cases, test-double fidelity, assertion strength, and manual-UAT gaps. Passing tests alone do not pass this gate.
 
+For a critical business invariant, confirm the check can fail: where safe and feasible, a negative or deliberately faulty fixture must make it fail (mutation-style validation). Never mutate productive data or shared SAP objects merely to prove a test.
+
 ## Consumer impact
 For CDS/RAP/OData/RFC/BAPI/IDoc/DDIC/public interfaces/forms/events, enumerate consumers, contract deltas, semantic compatibility, regression tests, versioning and rollout.
 

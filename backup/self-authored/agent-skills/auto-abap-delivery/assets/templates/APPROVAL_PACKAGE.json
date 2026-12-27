@@ -36,6 +36,7 @@
     "missing_permission",
     "material_spec_delta"
   ],
+  "expires_at": null,
   "terminal_target": "READY_FOR_MANUAL_TEST",
   "approval": "AWAITING_APPROVE_AND_START"
 }

@@ -1,6 +1,6 @@
 # Self-authored backup — file manifest
 
-Snapshot: **2026-11-25; refreshed 2026-12-07, again 2026-12-09 for pingpong-help, pingpong-to-spec and its single architecture-flow template; refreshed 2026-12-25 for the pingpong-help inventory update and again 2026-12-25 for the V10.2 challenged-conclusion extension (13 live files across agents and kit skills).** Source paths use `~` notation, not machine-specific absolute paths.
+Snapshot: **2026-11-25; refreshed 2026-12-07, again 2026-12-09 for pingpong-help, pingpong-to-spec and its single architecture-flow template; refreshed 2026-12-25 for the pingpong-help inventory update and again 2026-12-25 for the V10.2 challenged-conclusion extension (13 live files across agents and kit skills); refreshed 2026-12-27 for the V10.3 merges in the delivery skill (7 files).** Source paths use `~` notation, not machine-specific absolute paths.
 Live copies are authoritative. Restore only when the live copy is gone. Never edit the snapshot to change behaviour.
 
 ## Snapshot contents
@@ -50,6 +50,18 @@ Refreshed 2026-12-25 (agents and kit skills caught up with the live files):
 | ~/.copilot/skills/sap-new-project/SKILL.md | backup/self-authored/copilot-skills/sap-new-project/SKILL.md | `56cf0bc4b350a9245a914aaa1ba6d988f66427237a38e64291dc8651ebfb0677` |
 | ~/.copilot/skills/sap-new-record/SKILL.md | backup/self-authored/copilot-skills/sap-new-record/SKILL.md | `dc035101864ce0438c1f7dccb469fb35b1fdb588d377f0e58a9042301c8d181f` |
 | ~/.copilot/skills/sap-program-unregister/SKILL.md | backup/self-authored/copilot-skills/sap-program-unregister/SKILL.md | `674e6a3743526a3c04c7956bbbe5235bc4b53c7f0e6b6725e717cdb95890352a` |
+
+Refreshed 2026-12-27 (V10.3 merges in the delivery skill, `~/.agents/skills/auto-abap-delivery`):
+
+| source (live) | snapshot | SHA-256 at snapshot |
+|---|---|---|
+| ~/.agents/skills/auto-abap-delivery/references/state-machine-and-recovery.md | backup/self-authored/agent-skills/auto-abap-delivery/references/state-machine-and-recovery.md | `a6d9d5089206ce1349e1556cb701e525a303ec5666d8fae58096061c2c061835` |
+| ~/.agents/skills/auto-abap-delivery/references/capability-and-intake.md | backup/self-authored/agent-skills/auto-abap-delivery/references/capability-and-intake.md | `2fffe9b2d74f36aec070cb04048f91668f10d69eb793e3473a4d2995d1ac7abc` |
+| ~/.agents/skills/auto-abap-delivery/references/engineering-judgment.md | backup/self-authored/agent-skills/auto-abap-delivery/references/engineering-judgment.md | `a80a2248530e743146fa0a4872840048d701be465b4b79c689749184ec2e141c` |
+| ~/.agents/skills/auto-abap-delivery/references/adversarial-review.md | backup/self-authored/agent-skills/auto-abap-delivery/references/adversarial-review.md | `4faaedc9d68e47932c85a4f6a09263041619be9fd254415f61d247f5b9543103` |
+| ~/.agents/skills/auto-abap-delivery/assets/schemas/approval-package.schema.json | backup/self-authored/agent-skills/auto-abap-delivery/assets/schemas/approval-package.schema.json | `c605b18f7358f7f3d4bc117eb67bc7af2cb3fd3fe8e808b9930ddceb77fc65c4` |
+| ~/.agents/skills/auto-abap-delivery/assets/templates/APPROVAL_PACKAGE.json | backup/self-authored/agent-skills/auto-abap-delivery/assets/templates/APPROVAL_PACKAGE.json | `06981e66d2d56f32c7b5b06d8c6ef0551fed8cbf4b4b4a54d0a431d25375532e` |
+| ~/.agents/skills/auto-abap-delivery/scripts/validate_approval.py | backup/self-authored/agent-skills/auto-abap-delivery/scripts/validate_approval.py | `ca7d8b429b593930e38fe24bc8ebb8f034cb38ec3fef863df3dd94907ac2b44e` |
 
 These are full SHA-256 digests of the live files at snapshot time; compare both files with the
 command in Integrity before a restore. The clone copies differ only by line-ending normalisation

@@ -7,6 +7,7 @@ Usage:
 Exit 0 = valid, 1 = errors (printed as JSON).
 """
 import argparse
+import datetime
 import json
 import re
 import sys
@@ -22,6 +23,28 @@ PLACEHOLDERS = ('to_be_', 'replace_with')
 
 def is_placeholder(value):
     return isinstance(value, str) and value.lower().startswith(PLACEHOLDERS)
+
+
+def parse_expiry(value):
+    """Return a naive UTC datetime for an ISO-8601 date or date-time, else None."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    text = value.strip()
+    if len(text) == 10:
+        try:
+            day = datetime.date.fromisoformat(text)
+        except ValueError:
+            return None
+        return datetime.datetime(day.year, day.month, day.day, 23, 59, 59)
+    if text.endswith('Z') or text.endswith('z'):
+        text = text[:-1] + '+00:00'
+    try:
+        stamp = datetime.datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if stamp.tzinfo is not None:
+        stamp = stamp.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+    return stamp
 
 
 def check(pkg, run_state=None, allow_placeholder=False):
@@ -97,6 +120,14 @@ def check(pkg, run_state=None, allow_placeholder=False):
         errors.append(f'invalid terminal_target: {pkg.get("terminal_target")}')
     if pkg.get('approval') not in APPROVAL:
         errors.append(f'invalid approval: {pkg.get("approval")}')
+
+    expires = pkg.get('expires_at')
+    if expires is not None:
+        stamp = parse_expiry(expires)
+        if stamp is None:
+            errors.append('expires_at must be an ISO-8601 date or date-time, or null')
+        elif stamp <= datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None):
+            errors.append('expires_at has passed: approval expired')
 
     if run_state is not None:
         if pkg.get('spec_revision') != run_state.get('spec_revision'):
