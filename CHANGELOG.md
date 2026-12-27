@@ -41,6 +41,7 @@ text that has to stay identical in three places already.
 | v0.13.12 | 2026-12-25 | V10.2 review: progress-and-stop and challenged-conclusion rules | `41d1717` |
 | v0.13.13 | 2026-12-25 | README rewritten for the current kit: inventory, work modes, skills, notebook, release flow | `7caf010` |
 | v0.13.14 | 2026-12-25 | Pingpong-help refresh, challenged-conclusion coverage, backup snapshot, INDEX fixes | `c3fa3ba` |
+| v0.13.15 | 2026-12-28 | V10.3 merges, adaptive task summary contract, AGENTS.md connection fix | `d0515a9` |
 
 `verify-all.ps1` section 9f checks that every tag has a row and every row names a real tag.
 Add the new row in the same commit as the release notes, before creating the tag. Do not rewrite
