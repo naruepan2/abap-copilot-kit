@@ -91,9 +91,9 @@ never assumed from a config file or memory.
 
 Reports follow `docs/reference/detail-levels.md`: `terse` by default (verdict, changed numbers,
 only what failed or needs a decision, `UNVERIFIED`, what was suppressed), with `full` or `raw` on
-request. Every closing summary answers four explicit questions — skipped or unfinished, done
-differently from what was asked, changed unasked, ambiguous instructions and the decision made —
-and a write, an error or a skipped check is never shortened.
+request. A closing summary uses the optional ✅ Done / ⏳ Pending / ⚠️ Attention / ➡️ Next
+headings — showing only those that apply — and a write, an error or a skipped check is never
+shortened.
 
 ## Kit skills
 

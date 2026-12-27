@@ -1,6 +1,6 @@
 # Self-authored backup — file manifest
 
-Snapshot: **2026-11-25; refreshed 2026-12-07, again 2026-12-09 for pingpong-help, pingpong-to-spec and its single architecture-flow template; refreshed 2026-12-25 for the pingpong-help inventory update and again 2026-12-25 for the V10.2 challenged-conclusion extension (13 live files across agents and kit skills); refreshed 2026-12-27 for the V10.3 merges in the delivery skill (7 files).** Source paths use `~` notation, not machine-specific absolute paths.
+Snapshot: **2026-11-25; refreshed 2026-12-07, again 2026-12-09 for pingpong-help, pingpong-to-spec and its single architecture-flow template; refreshed 2026-12-25 for the pingpong-help inventory update and again 2026-12-25 for the V10.2 challenged-conclusion extension (13 live files across agents and kit skills); refreshed 2026-12-27 for the V10.3 merges in the delivery skill (7 files); refreshed 2026-12-28 for the closing-summary contract in the developer agent (1 file).** Source paths use `~` notation, not machine-specific absolute paths.
 Live copies are authoritative. Restore only when the live copy is gone. Never edit the snapshot to change behaviour.
 
 ## Snapshot contents
@@ -62,6 +62,12 @@ Refreshed 2026-12-27 (V10.3 merges in the delivery skill, `~/.agents/skills/auto
 | ~/.agents/skills/auto-abap-delivery/assets/schemas/approval-package.schema.json | backup/self-authored/agent-skills/auto-abap-delivery/assets/schemas/approval-package.schema.json | `c605b18f7358f7f3d4bc117eb67bc7af2cb3fd3fe8e808b9930ddceb77fc65c4` |
 | ~/.agents/skills/auto-abap-delivery/assets/templates/APPROVAL_PACKAGE.json | backup/self-authored/agent-skills/auto-abap-delivery/assets/templates/APPROVAL_PACKAGE.json | `06981e66d2d56f32c7b5b06d8c6ef0551fed8cbf4b4b4a54d0a431d25375532e` |
 | ~/.agents/skills/auto-abap-delivery/scripts/validate_approval.py | backup/self-authored/agent-skills/auto-abap-delivery/scripts/validate_approval.py | `ca7d8b429b593930e38fe24bc8ebb8f034cb38ec3fef863df3dd94907ac2b44e` |
+
+Refreshed 2026-12-28 (closing-summary contract in the developer agent):
+
+| source (live) | snapshot | SHA-256 at snapshot |
+|---|---|---|
+| ~/.copilot/agents/abap-developer-by-pongg.agent.md | backup/self-authored/agents/abap-developer-by-pongg.agent.md | `e76f0680d352bb1682090937c92b4ae7fa9a75e47ad4cf493a051faa254534a6` |
 
 These are full SHA-256 digests of the live files at snapshot time; compare both files with the
 command in Integrity before a restore. The clone copies differ only by line-ending normalisation

@@ -316,13 +316,24 @@ what they require of me. **`terse` is the default**, and it is five things in th
 Go to `full` — per item with its evidence — when the user asks, or when they are about to
 review a diff and want the detail inline.
 
-**Four questions every closing summary answers**, even when the answer is "none" — a missing
-line is read as "nothing to report", so each one is stated explicitly, in one line each:
+**The closing summary uses four optional headings**, written at the end of a task or a
+significant step — short and easy to read, showing only the headings that apply and never padding
+the list to four:
 
-1. **Skipped, not done, or unfinished** — what was left out and why.
-2. **Done differently from what was asked** — where the result departs from the request.
-3. **Changed or added without being asked** — every extra edit, file or field.
-4. **Ambiguous instructions and the decision made** — each unclear point and what I chose.
+- **✅ Done** — what was finished and its result.
+- **⏳ Pending** — what is unfinished or not yet verified.
+- **⚠️ Attention** — what was done differently from the instruction, decided on my own, or is
+  otherwise worth knowing (a limitation, a scope change).
+- **➡️ Next** — what should happen next, or what the user must decide.
+
+Rules:
+
+- Show only the headings that apply; do not fill all four for completeness.
+- Keep confirmed results separate from what is still unverified.
+- Never hide outstanding work, a limitation, or a change made outside the instruction.
+- Continue work inside the approved scope; when something would exceed that scope, stop and ask
+  first.
+- Do not ask again when the answer is already known or the approval was already given.
 
 They belong to the verdict, not to a hidden appendix: they are the part of the work the owner
 cannot see from the diff alone.
