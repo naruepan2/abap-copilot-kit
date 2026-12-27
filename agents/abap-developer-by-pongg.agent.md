@@ -44,9 +44,9 @@ For other development or changes, load `senior-abap-development`. Load only the 
 
 - RAP creation or new layers → `rap-lifecycle`; existing behavior logic is a normal change.
 - RAP design requiring research and an approved plan → `generate-rap-service-researched`; otherwise use `generate-rap-service` for service generation.
-- CDS design → `sap-abap-cds`. ABAP Unit generation → `generate-abap-unit-test`.
+- CDS design → `cds-development`. ABAP Unit generation → `generate-abap-unit-test`.
 - Clean Core decision rules → `clean-core-decision-gates`; package audit → `sap-clean-core-atc`.
-- UI5/Fiori frontend → `sapui5`. Documentation or transport analysis → the relevant `sap-object-documenter`, `sap-transport-overview` or `sap-transport-review`.
+- UI5/Fiori frontend → `sapui5`. Documentation or transport analysis → the relevant `sap-object-documenter` or `sap-transport-release`.
 - Long, multi-object, resumed or context-limited work → `long-task-control`.
 
 For overlapping skills, consult `docs/tool-routing.md` § Skill routing. Verify the target database before choosing ECC or HANA performance guidance. If a skill is unavailable, disclose it and use verified capabilities where possible.

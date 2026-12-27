@@ -611,11 +611,17 @@ if (-not $repoOk) {
         $namedFiles += @(Get-ChildItem (Join-Path $REPO 'agents') -File -Filter '*.agent.md' -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
         $namedFiles += @(Get-ChildItem (Join-Path $REPO 'skills') -Directory -ErrorAction SilentlyContinue |
             ForEach-Object { Join-Path $_.FullName 'SKILL.md' } | Where-Object { Test-Path $_ })
+        # A skill's own examples.md is a handoff surface too. Measured 2026-12-28: examples.md named
+        # an uninstalled skill and only SKILL.md was read, so the dead name went unseen. Add every
+        # skills/<name>/examples.md that exists; its table rows are scanned below.
+        $exampleFiles = @(Get-ChildItem (Join-Path $REPO 'skills') -Directory -ErrorAction SilentlyContinue |
+            ForEach-Object { Join-Path $_.FullName 'examples.md' } | Where-Object { Test-Path $_ })
+        $namedFiles += $exampleFiles
         # A skill table is not prose: `| ABAP style | `abap-code-review` |` has no "use" before the
         # name, so the regex above walked straight past it. Measured 2026-11-18 on the new
         # sap-evidence-audit skill: three dead handoffs in one table, and this section reported
-        # "all resolve". Scan table rows too, but only in repository-owned SKILL.md files - agent
-        # tables name MCP servers and tools, which are not skills and must not be reported here.
+        # "all resolve". Scan table rows too, but only in repository-owned skill markdown files
+        # (SKILL.md and examples.md) - agent tables name MCP servers and tools, which are not skills and must not be reported here.
         $gateTableRx = '`([a-z0-9]+(?:-[a-z0-9]+)+)`'
         # User-invoked skills are named in slash form (`/pingpong-mode`). Measured 2026-11-25: both
         # new pointer skills were written only that way and the prose regex counted neither. Strip
@@ -630,6 +636,9 @@ if (-not $repoOk) {
         # explicit; a tool like abaplint has no hyphen and cannot match the pattern at all.
         $gateNonSkill = @{}
         foreach ($gateToken in @('pending-test', 'not-applicable', 'in-progress')) { $gateNonSkill[$gateToken] = $true }
+        # `start-unattended` is an invocation token of auto-abap-delivery (its SKILL.md accepts it),
+        # named in pingpong-help/examples.md; it is not a skill of its own.
+        $gateNonSkill['start-unattended'] = $true
         # Self-test the guard, not just the regex: the synthetic prose line must be ignored while
         # the table line yields one token. Without this, a broken guard prints a healthy zero.
         $gateSelfLines = @('| Question | Go to |', '| x | `no-such-skill-here` |', 'Use `no-such-skill-here` here')

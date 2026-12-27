@@ -29,7 +29,7 @@ inventory before answering.
 | "MCP tool หายหรือ route ผิด" | `mcp-surface-audit` | rebuild live surface จาก config + manifests |
 | "เช็ค MCP version ใหม่" | `sap-mcp-upgrade` | compare local vs newest, ถามก่อน upgrade |
 | "backup/restore agent กับ skill" | `kit-backup` | snapshot / verify / restore ใต้ `backup/self-authored/` |
-| "audit ว่าเปลี่ยนแปลงอะไรใน transport/draft" | `sap-transport-review` (installed) | **UNVERIFIED ใน repo scope** — ตรวจ inventory ก่อนตอบ |
+| "audit ว่าเปลี่ยนแปลงอะไรใน transport/draft" | `sap-transport-release` (installed) | **UNVERIFIED ใน repo scope** — ตรวจ inventory ก่อนตอบ |
 
 Last row is deliberate: a name that is not in `skills/*` must be marked
 `UNVERIFIED`, never presented as a repo skill.

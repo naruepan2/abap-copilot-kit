@@ -2,7 +2,8 @@
 
 Status: **reference notes, data only, not policy**. This file classifies what exists on
 this machine so a later discussion can edit the right objects. It creates no rule, skill,
-agent or gate. It was measured on 2026-12-15 from the kit clone and the two loader roots.
+agent or gate. It was measured on 2026-12-15 from the kit clone and the two loader roots, and
+re-measured on 2026-12-28 (`.agents/skills` holds 23 folders).
 
 **Maintenance:** update this file in the same commit whenever an agent or skill is added,
 renamed or removed in the kit clone, or when the lock file gains or loses a skill. The counts
@@ -56,7 +57,9 @@ no kit namespace rule. Reinstall with their installer, never by edit.)
 ## 4. Third-party skills from npx / GitHub (lock-tracked - do NOT edit)
 
 The lock file `~/.agents/.skill-lock.json` lists **83** entries. Installed in
-`~/.agents/skills/`, among others (family groups):
+`~/.agents/skills/` as of 2026-12-28: **23** skill folders (22 third-party plus
+`auto-abap-delivery`). The family groups below are lock entries, not an install list -
+re-read the folder before assuming a name exists.
 
 | Group | Examples |
 |---|---|
@@ -83,7 +86,7 @@ lock file, not by this table; re-read it before acting.
 | Self-authored agents | 4 (+1 installed coordinator) | Yes, in the clone then reinstall |
 | Self-authored skills | 20 (+1 installed) | Yes, in the clone then reinstall |
 | Toolkit-installed agents | 13 | No |
-| npx/GitHub-locked skills | 83 locked entries | No |
+| npx/GitHub-locked skills | 83 locked entries; 23 folders installed 2026-12-28 | No |
 | Extension-owned tools | workspace-dependent | No |
 
 Skill and agent counts change on every install; re-derive them instead of trusting this

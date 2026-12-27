@@ -62,7 +62,7 @@ description cannot make:
 - `ponytail` carries the smallest-complete-change rule for both a bug fix and a structural change;
   when the change needs a test written first, say so in the plan rather than loading a skill for it.
 - `sapui5` only when the scope includes SAPUI5/Fiori frontend work.
-- `sap-object-documenter`, `sap-transport-overview`, `sap-transport-review` only when
+- `sap-object-documenter`, `sap-transport-release` only when
   documentation or transport analysis is actually requested.
 
 If a Skill is unavailable, continue with verified runtime capability and disclose the gap.
