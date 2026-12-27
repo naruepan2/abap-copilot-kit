@@ -1134,19 +1134,28 @@ if (-not $repoOk) {
 else {
     $skcAgentRoot = Join-Path $env:USERPROFILE '.agents\skills'
     $skcRoots = @($skcAgentRoot, $SK)
-    $skcAgentCount = @(Get-ChildItem $skcAgentRoot -Directory -ErrorAction SilentlyContinue |
-        Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') }).Count
-    $skcCopilotCount = @(Get-ChildItem $SK -Directory -ErrorAction SilentlyContinue |
-        Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') }).Count
-    $skcRepoSkillCount = @(Get-ChildItem (Join-Path $REPO 'skills') -Directory -ErrorAction SilentlyContinue |
-        Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') }).Count
+    $skcAgentNames = @(Get-ChildItem $skcAgentRoot -Directory -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } | ForEach-Object { $_.Name })
+    $skcCopilotNames = @(Get-ChildItem $SK -Directory -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } | ForEach-Object { $_.Name })
+    $skcRepoNames = @(Get-ChildItem (Join-Path $REPO 'skills') -Directory -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } | ForEach-Object { $_.Name })
+    $skcAgentCount = $skcAgentNames.Count
+    $skcCopilotCount = $skcCopilotNames.Count
+    $skcRepoSkillCount = $skcRepoNames.Count
     $skcRepoAgentCount = @(Get-ChildItem (Join-Path $REPO 'agents') -File -Filter '*.agent.md' -ErrorAction SilentlyContinue).Count
     $skcToolkitAgentCount = @(Get-ChildItem $AG -File -Filter '*.agent.md' -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -notlike '*-by-pongg.agent.md' }).Count
     $skcLockPath = Join-Path $env:USERPROFILE '.agents\.skill-lock.json'
     $skcLockCount = -1
+    $skcLockSource = @{}
     if (Test-Path $skcLockPath) {
-        try { $skcLockCount = @(([System.IO.File]::ReadAllText($skcLockPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json).skills.PSObject.Properties).Count }
+        try {
+            $skcLockDoc = [System.IO.File]::ReadAllText($skcLockPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+            $skcLockProps = @($skcLockDoc.skills.PSObject.Properties)
+            $skcLockCount = $skcLockProps.Count
+            foreach ($skcLp in $skcLockProps) { $skcLockSource[$skcLp.Name] = [string]$skcLp.Value.source }
+        }
         catch { $skcLockCount = -1 }
     }
     $skcDmiCount = 0
@@ -1159,6 +1168,28 @@ else {
             if ($skcSkillText -match '(?m)^disable-model-invocation:\s*true') { $skcDmiCount++ }
         }
     }
+    # Family split, derived from the lock file source field and the toolkit manifest, not typed:
+    # `.agents/skills` = arc-mcp/arc-1 + hand-installed SAP + sap-ui-automation setup + this kit;
+    # `.copilot/skills` = kit repo skills + SAP AI Dev Toolkit manifest skills + the rest.
+    $skcManifestPath = Join-Path $env:USERPROFILE '.copilot\.sap-ai-dev-toolkit-assets.json'
+    $skcManifestSkills = @{}
+    if (Test-Path $skcManifestPath) {
+        try {
+            $skcManifestDoc = [System.IO.File]::ReadAllText($skcManifestPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+            foreach ($skcMf in $skcManifestDoc.files.PSObject.Properties.Name) {
+                if ($skcMf -match '^skills\\([^\\]+)\\') { $skcManifestSkills[$Matches[1]] = $true }
+            }
+        }
+        catch { $skcManifestSkills = @{} }
+    }
+    $skcSetupRx = '^sap-ui-automation(-|$)|^sap-ui-workflow-authoring$'
+    $skcAgentArc1 = @($skcAgentNames | Where-Object { $skcLockSource.ContainsKey($_) -and $skcLockSource[$_] -eq 'arc-mcp/arc-1' }).Count
+    $skcAgentSetup = @($skcAgentNames | Where-Object { $_ -match $skcSetupRx }).Count
+    $skcAgentKit = @($skcAgentNames | Where-Object { $_ -eq 'auto-abap-delivery' }).Count
+    $skcAgentHand = @($skcAgentNames | Where-Object { (-not $skcLockSource.ContainsKey($_)) -and ($_ -notmatch $skcSetupRx) -and ($_ -ne 'auto-abap-delivery') }).Count
+    $skcCopilotKit = @($skcCopilotNames | Where-Object { $skcRepoNames -contains $_ }).Count
+    $skcCopilotToolkit = @($skcCopilotNames | Where-Object { $skcManifestSkills.ContainsKey($_) }).Count
+    $skcCopilotOther = $skcCopilotNames.Count - $skcCopilotKit - $skcCopilotToolkit
     $skcMapText = $null
     $skcRefText = $null
     try { $skcMapText = [System.IO.File]::ReadAllText((Join-Path $REPO 'docs\reference\agent-skill-ownership-map.md'), [System.Text.Encoding]::UTF8) } catch { $skcMapText = $null }
@@ -1184,7 +1215,18 @@ else {
             @{ D = 'skills'; L = 'skills reference agents folders';                  R = '`~/\.agents/skills` (\d+)\s+folders'; W = $skcAgentCount },
             @{ D = 'skills'; L = 'skills reference lock entries';                    R = '`~/\.agents/\.skill-lock\.json` (\d+)\s+entries'; W = $skcLockCount },
             @{ D = 'skills'; L = 'skills reference trimmed-to folders';              R = 'trimmed to (\d+)\s+folders'; W = $skcAgentCount },
-            @{ D = 'skills'; L = 'skills reference disable-model-invocation total';  R = '(\d+) installed skills declare it'; W = $skcDmiCount }
+            @{ D = 'skills'; L = 'skills reference disable-model-invocation total';  R = '(\d+) installed skills declare it'; W = $skcDmiCount },
+            @{ D = 'map';    L = 'ownership map family arc-mcp/arc-1';                 R = 'arc-mcp/arc-1 \(lock-tracked\) \| (\d+) \|'; W = $skcAgentArc1 },
+            @{ D = 'map';    L = 'ownership map family hand-installed SAP';            R = 'SAP community skills \(hand-installed, no lock entry\) \| (\d+) \|'; W = $skcAgentHand },
+            @{ D = 'map';    L = 'ownership map family sap-ui-automation setup';       R = 'sap-ui-automation setup family \| (\d+) \|'; W = $skcAgentSetup },
+            @{ D = 'map';    L = 'ownership map family this kit';                      R = 'This kit \(installed under `~/\.agents/skills`\) \| (\d+) \|'; W = $skcAgentKit },
+            @{ D = 'skills'; L = 'skills reference family arc-mcp/arc-1';              R = '`~/\.agents/skills` holds (\d+)\s+arc-mcp/arc-1'; W = $skcAgentArc1 },
+            @{ D = 'skills'; L = 'skills reference family hand-installed SAP';         R = '(\d+)\s+hand-installed SAP skills'; W = $skcAgentHand },
+            @{ D = 'skills'; L = 'skills reference family sap-ui-automation setup';    R = '(\d+)\s+sap-ui-automation setup skills'; W = $skcAgentSetup },
+            @{ D = 'skills'; L = 'skills reference family this kit in agents';         R = 'setup skills and (\d+)\s+kit\s+skill'; W = $skcAgentKit },
+            @{ D = 'skills'; L = 'skills reference family kit in copilot';             R = '`~/\.copilot/skills` holds (\d+)\s+kit skills'; W = $skcCopilotKit },
+            @{ D = 'skills'; L = 'skills reference family toolkit manifest';           R = '(\d+)\s+SAP AI Dev Toolkit manifest skills'; W = $skcCopilotToolkit },
+            @{ D = 'skills'; L = 'skills reference family other installed';            R = '(\d+)\s+other installed skills'; W = $skcCopilotOther }
         )
         $skcBad = 0
         $skcCompared = 0
@@ -1203,6 +1245,16 @@ else {
                 Write-Output ("  ISSUE   " + $skcDoc + " says " + $skcStated + " for " + $skcCheck.L + "; the live count is " + [int]$skcCheck.W)
                 $skcBad++
             }
+        }
+        # Family split must cover every installed skill; an unclassified name means a new family
+        # arrived and the docs' family counts cannot be right.
+        if (($skcAgentArc1 + $skcAgentHand + $skcAgentSetup + $skcAgentKit) -ne $skcAgentCount) {
+            Write-Output ('  ISSUE   the .agents/skills family split does not cover all ' + $skcAgentCount + ' installed skills')
+            $skcBad++
+        }
+        if (($skcCopilotKit + $skcCopilotToolkit + $skcCopilotOther) -ne $skcCopilotCount) {
+            Write-Output ('  ISSUE   the .copilot/skills family split does not cover all ' + $skcCopilotCount + ' installed skills')
+            $skcBad++
         }
         # Self-test: the reader must extract and find a wrong number, else the section is decoration.
         $skcProbe = [regex]::Match('the doc says 5 skills', 'says (\d+)\s+skills')

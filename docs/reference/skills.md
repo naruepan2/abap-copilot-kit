@@ -15,9 +15,12 @@ without checking first.
 ## Where each family lives
 
 Installed counts, measured 2026-12-28: `~/.copilot/skills` 37 folders, `~/.agents/skills` 23
-folders, `~/.agents/.skill-lock.json` 83 entries. `tooling/verify-all.ps1` section 5f compares
-these and the counts written in `agent-skill-ownership-map.md` with the live roots, so a changed
-root fails the gate until the docs are updated.
+folders, `~/.agents/.skill-lock.json` 83 entries. By family: `~/.agents/skills` holds 13
+arc-mcp/arc-1 skills, 5 hand-installed SAP skills, 4 sap-ui-automation setup skills and 1 kit
+skill; `~/.copilot/skills` holds 20 kit skills, 11 SAP AI Dev Toolkit manifest skills and 6
+other installed skills. `tooling/verify-all.ps1` section 5f compares these and the counts
+written in `agent-skill-ownership-map.md` with the live roots and the toolkit manifest, so a
+changed root fails the gate until the docs are updated.
 
 | Family | Location | Lock-tracked | Installed 2026-12-28 |
 |---|---|---|---|

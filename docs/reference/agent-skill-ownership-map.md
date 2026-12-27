@@ -61,12 +61,12 @@ The lock file `~/.agents/.skill-lock.json` lists **83** entries, but the folder 
 2026-12-28 trim took the folder from 100 to 23). The installed set is listed below. A lock
 entry is not an install: re-read the folder before assuming a name exists.
 
-| Group | Installed (2026-12-28) |
-|---|---|
-| arc-mcp/arc-1 (lock-tracked) | `convert-ui5-to-fiori-elements`, `debug-slow-sql`, `explain-abap-code`, `generate-abap-unit-test`, `generate-cds-unit-test`, `generate-rap-logic`, `generate-rap-service`, `generate-rap-service-researched`, `migrate-custom-code`, `modernize-ui5-app`, `sap-clean-core-atc`, `sap-object-documenter`, `sap-unused-code` |
-| SAP community skills (hand-installed, no lock entry) | `sap-abap-reverse-engineering`, `sap-se38-report-tester`, `sap-st22-dump-analysis`, `sapui5`, `senior-abap-development` |
-| sap-ui-automation setup family | `sap-ui-automation`, `sap-ui-automation-cli`, `sap-ui-automation-setup`, `sap-ui-workflow-authoring` |
-| This kit (installed under `~/.agents/skills`) | `auto-abap-delivery` |
+| Group | Count | Installed (2026-12-28) |
+|---|---:|---|
+| arc-mcp/arc-1 (lock-tracked) | 13 | `convert-ui5-to-fiori-elements`, `debug-slow-sql`, `explain-abap-code`, `generate-abap-unit-test`, `generate-cds-unit-test`, `generate-rap-logic`, `generate-rap-service`, `generate-rap-service-researched`, `migrate-custom-code`, `modernize-ui5-app`, `sap-clean-core-atc`, `sap-object-documenter`, `sap-unused-code` |
+| SAP community skills (hand-installed, no lock entry) | 5 | `sap-abap-reverse-engineering`, `sap-se38-report-tester`, `sap-st22-dump-analysis`, `sapui5`, `senior-abap-development` |
+| sap-ui-automation setup family | 4 | `sap-ui-automation`, `sap-ui-automation-cli`, `sap-ui-automation-setup`, `sap-ui-workflow-authoring` |
+| This kit (installed under `~/.agents/skills`) | 1 | `auto-abap-delivery` |
 
 A lock-tracked skill is updated only through its own installer (`npx skills ...`), never by
 editing the installed `SKILL.md`; the hand-installed and setup families have no upstream. The
