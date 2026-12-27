@@ -82,7 +82,7 @@ It regenerates the live tool surface from `mcp.json`, the extension manifests, a
 
 ## Skill routing — the same problem, one layer up
 
-MCP servers are not the only overlapping surface. Eight pairs of installed **skills** match the same
+MCP servers are not the only overlapping surface. Five pairs of installed **skills** match the same
 realistic request, and the wrong pick costs the difference in body size — which for one pair is
 23,289 bytes. These pairs are owned by their installers (`~/.agents/skills` from `npx skills`,
 `~/.copilot/skills` from `sap-ai-dev-toolkit`), so the resolution belongs here, in the repository,
@@ -91,13 +91,16 @@ not as an edit that the next upgrade overwrites.
 | Request | Two skills match | Choose | Why |
 | --- | --- | --- | --- |
 | "build a RAP service for Z booking" | `generate-rap-service` / `generate-rap-service-researched` | the plain one, unless the user asked for research or a production plan | the researched variant is 23,289 B larger and does a planning loop the request did not ask for |
-| "create a CDS view for X" | `sap-abap-cds` / `cds-development` | `cds-development` to write or change one; `sap-abap-cds` for annotations, DCL, or a CDS error | 17,457 vs 6,294 B, and the reference skill is the one with the annotation catalogue |
 | "investigate this runtime error" | `sap-st22-dump-analysis` / `abap-runtime-analysis` | `sap-st22-dump-analysis` when there is a dump ID; the other for a live debugger session | 15,553 vs 5,580 B, and the dump skill is the one with the ST22 procedure |
 | "debug why this fails" | `abap-debugging` / `abap-runtime-analysis` | `abap-runtime-analysis` | 78% of the shorter description (314 of 404 chars) is byte-identical to the other, so the pair is one capability described twice |
 | "build a Fiori app on my RAP service" | `convert-ui5-to-fiori-elements` / `generate-rap-service` / `sapui5` | `convert-ui5-to-fiori-elements` only when a V4 service already exists | 52,493 / 36,374 / 16,967 B; generating the service is a different task from consuming it |
-| "migrate this Z program" | `migrate-custom-code` / `migrate-segw-to-rap` | `migrate-custom-code` for ATC-driven clean-core work; the SEGW one only for an OData V2 service | 14,747 vs 57,672 B |
 | "modernize this UI5 app" | `modernize-ui5-app` / `sapui5` | `modernize-ui5-app` for a legacy upgrade, `sapui5` for new development | 80,252 vs 16,967 B |
-| "clean core check for this package" | `sap-clean-core-atc` / `sap-migration-dossier` | `sap-clean-core-atc` for the A–D classification, the dossier for a shareable report | 10,903 vs 16,390 B |
+
+Three rows were removed on 2026-12-28 when `~/.agents/skills` was trimmed to 23 folders and one side
+of each pair was no longer installed: `cds-development` lost `sap-abap-cds`, `migrate-custom-code`
+lost `migrate-segw-to-rap`, and `sap-clean-core-atc` lost `sap-migration-dossier`. Each surviving
+skill now routes alone: `cds-development` for CDS views, `migrate-custom-code` for clean-core
+migration, `sap-clean-core-atc` for the A–D classification.
 
 Rules that keep this list honest:
 

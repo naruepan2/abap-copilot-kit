@@ -59,8 +59,9 @@ description cannot make:
   non-released API, an ATC finding or exemption, or a classic API inside RAP. It holds the decision
   rules only: for a package-wide Level A-D audit use `sap-clean-core-atc`, and for release state use
   `docs.sap_get_object_details` — do not duplicate either workflow here.
-- `ponytail` carries the smallest-complete-change rule for both a bug fix and a structural change;
-  when the change needs a test written first, say so in the plan rather than loading a skill for it.
+- the smallest-complete-change rule applies to both a bug fix and a structural change (the `ponytail`
+  skill carried it until it left the installed set on 2026-12-28); when the change needs a test
+  written first, say so in the plan rather than loading a skill for it.
 - `sapui5` only when the scope includes SAPUI5/Fiori frontend work.
 - `sap-object-documenter`, `sap-transport-release` only when
   documentation or transport analysis is actually requested.

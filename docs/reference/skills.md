@@ -29,25 +29,28 @@ without checking first.
 Every skill's `name` + `description` loads into **every** request. `disable-model-invocation: true`
 suppresses automatic selection — the skill is offered only when named — but this harness still
 showed all three such descriptions in the loaded list (measured 2026-11-16 from this session's
-transcript), so do not claim a token saving from that flag alone. Three installed skills declare it
-(`caveman`, `grill-with-docs`, `improve-codebase-architecture`), 556 chars combined. A skill that
+transcript), so do not claim a token saving from that flag alone. Six installed skills declare it as
+of 2026-12-28: the kit's five user-invoked entry points (`kit-backup`, `pingpong-help`,
+`pingpong-mode`, `pingpong-partner`, `pingpong-to-spec`) and `sap-mcp-upgrade`. A skill that
 is irrelevant to the current work still costs tokens forever. On 2026-11-14 these eleven were moved to
 `~/.copilot/skills-disabled/`, saving roughly 750 tokens per request:
 
 `btp-platform-administration`, `bw-datasphere-migration`, `cloud-alm-operations`,
 `datasphere-administration`, `datasphere-development`, `hana-cloud-inspection`,
 `hana-cloud-native-development`, `hana-cloud-validation`, `integration-suite-delivery`,
-`process-automation-development`, `sap-integration-architect`
+`process-automation-development`, `sap-integration-architect`. `sap-webgui-fallback` joined the
+parked folder on 2026-12-18 (the sap-gui / webgui MCP server is no longer configured).
 
 To use one: move the folder back into `~/.copilot/skills/` and start a new chat. A toolkit
 reinstall may recreate them in the live root — move them out again rather than deleting them, so
 a future reader can see they were parked rather than lost. A copy of all eleven is at
 `~/.copilot/docs/archive/skills-disable-2026-11-14/`.
 
-The hand-installed skills with no upstream: `sap-abap`, `sap-abap-cds`, `sapui5`,
+The hand-installed skills with no upstream, installed on 2026-12-28: `sapui5`,
 `senior-abap-development`, `sap-abap-reverse-engineering`, `sap-se38-report-tester`,
-`sap-st22-dump-analysis`. Nothing updates them, so edits survive; keep a copy if an edit is
-large.
+`sap-st22-dump-analysis`. Two more (`sap-abap`, `sap-abap-cds`) were removed when `~/.agents/skills`
+was trimmed to 23 folders on 2026-12-28. Nothing updates them, so edits survive; keep a copy if an
+edit is large.
 
 Extension-provided skills are a fourth source and are not user-managed: ABAP Remote FS ships 13,
 plus Pylance, TypeScript, and VS Code built-ins.
