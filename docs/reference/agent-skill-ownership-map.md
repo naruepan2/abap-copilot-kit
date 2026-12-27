@@ -54,23 +54,24 @@ Plus one installed skill, also ours: `auto-abap-delivery` in `~/.agents/skills/`
 (They live in `~/.copilot/agents/`, are hash-tracked by the toolkit manifest, and carry
 no kit namespace rule. Reinstall with their installer, never by edit.)
 
-## 4. Third-party skills from npx / GitHub (lock-tracked - do NOT edit)
+## 4. Third-party skills under `~/.agents/skills` (lock-tracked or hand-installed - do NOT edit)
 
-The lock file `~/.agents/.skill-lock.json` lists **83** entries. Installed in
-`~/.agents/skills/` as of 2026-12-28: **23** skill folders (22 third-party plus
-`auto-abap-delivery`). The family groups below are lock entries, not an install list -
-re-read the folder before assuming a name exists.
+The lock file `~/.agents/.skill-lock.json` lists **83** entries, but the folder holds only
+**23** skill folders as of 2026-12-28; the rest of the lock entries are not installed (the
+2026-12-28 trim took the folder from 100 to 23). The installed set is listed below. A lock
+entry is not an install: re-read the folder before assuming a name exists.
 
-| Group | Examples |
+| Group | Installed (2026-12-28) |
 |---|---|
-| caveman family | `caveman`, `caveman-commit`, `caveman-compress`, `caveman-review`, `caveman-stats`, … |
-| ponytail family | `ponytail`, `ponytail-review`, `ponytail-audit`, `ponytail-help`, … |
-| grilling family | `grilling`, `grill-me`, `grill-with-docs` |
-| SAP community skills | `sap-abap`, `sap-abap-cds`, `sap-clean-core-atc`, `sap-migration-dossier`, `sap-object-documenter`, `sap-transport-overview`, `sap-transport-review`, `sap-unused-code`, `sap-se38-report-tester`, `sap-st22-dump-analysis`, `senior-abap-development`, `sapui5`, `explain-abap-code`, `generate-abap-unit-test`, `debug-slow-sql`, `migrate-custom-code`, `migrate-segw-to-rap`, `convert-ui5-to-fiori-elements`, `modernize-ui5-app`, `research`, `grilling`, `domain-modeling`, `codebase-design`, `setup-abap-mirror`, `sap-ui-automation*`, … |
+| arc-mcp/arc-1 (lock-tracked) | `convert-ui5-to-fiori-elements`, `debug-slow-sql`, `explain-abap-code`, `generate-abap-unit-test`, `generate-cds-unit-test`, `generate-rap-logic`, `generate-rap-service`, `generate-rap-service-researched`, `migrate-custom-code`, `modernize-ui5-app`, `sap-clean-core-atc`, `sap-object-documenter`, `sap-unused-code` |
+| SAP community skills (hand-installed, no lock entry) | `sap-abap-reverse-engineering`, `sap-se38-report-tester`, `sap-st22-dump-analysis`, `sapui5`, `senior-abap-development` |
+| sap-ui-automation setup family | `sap-ui-automation`, `sap-ui-automation-cli`, `sap-ui-automation-setup`, `sap-ui-workflow-authoring` |
+| This kit (installed under `~/.agents/skills`) | `auto-abap-delivery` |
 
-A skill in this section is updated only through its own installer (`npx skills …`), never
-by editing the installed `SKILL.md`. The status of any single name is decided by the
-lock file, not by this table; re-read it before acting.
+A lock-tracked skill is updated only through its own installer (`npx skills ...`), never by
+editing the installed `SKILL.md`; the hand-installed and setup families have no upstream. The
+status of any single name is decided by the folder and the lock file, not by this table;
+re-read them before acting.
 
 ## 5. Workspace and extension surfaces (not kit content)
 

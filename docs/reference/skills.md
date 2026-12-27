@@ -14,22 +14,28 @@ without checking first.
 
 ## Where each family lives
 
-| Family | Location | Lock-tracked |
-|---|---|---|
-| arc-mcp/arc-1 | `~/.agents/skills` | yes |
-| mattpocock/skills (`skills/engineering/*`, `skills/productivity/*`) | `~/.agents/skills` | yes |
-| JuliusBrussee/caveman | `~/.agents/skills` | yes |
-| DietrichGebert/ponytail | `~/.agents/skills` | yes |
-| SAP AI Dev Toolkit | `~/.copilot/skills` | **no** |
-| No upstream source (hand-installed) | `~/.agents/skills` | **no** |
-| Hand-maintained in this kit | `~/.copilot/skills` | **no** — edited by hand |
+Installed counts, measured 2026-12-28: `~/.copilot/skills` 37 folders, `~/.agents/skills` 23
+folders, `~/.agents/.skill-lock.json` 83 entries. `tooling/verify-all.ps1` section 5f compares
+these and the counts written in `agent-skill-ownership-map.md` with the live roots, so a changed
+root fails the gate until the docs are updated.
+
+| Family | Location | Lock-tracked | Installed 2026-12-28 |
+|---|---|---|---|
+| arc-mcp/arc-1 | `~/.agents/skills` | yes | yes |
+| SAP AI Dev Toolkit | `~/.copilot/skills` | **no** | yes |
+| sap-ui-automation setup family | both roots | **no** | yes |
+| No upstream source (hand-installed) | `~/.agents/skills`, `~/.copilot/skills` | **no** | yes |
+| Hand-maintained in this kit | `~/.copilot/skills`; `auto-abap-delivery` in `~/.agents/skills` | **no** — edited by hand | yes |
+| mattpocock/skills (`skills/engineering/*`, `skills/productivity/*`) | lock entry only — not installed | yes | no |
+| JuliusBrussee/caveman | lock entry only — not installed | yes | no |
+| DietrichGebert/ponytail | lock entry only — not installed | yes | no |
 
 ## `~/.copilot/skills-disabled/` — parked on purpose
 
 Every skill's `name` + `description` loads into **every** request. `disable-model-invocation: true`
 suppresses automatic selection — the skill is offered only when named — but this harness still
 showed all three such descriptions in the loaded list (measured 2026-11-16 from this session's
-transcript), so do not claim a token saving from that flag alone. Six installed skills declare it as
+transcript), so do not claim a token saving from that flag alone. 6 installed skills declare it as
 of 2026-12-28: the kit's five user-invoked entry points (`kit-backup`, `pingpong-help`,
 `pingpong-mode`, `pingpong-partner`, `pingpong-to-spec`) and `sap-mcp-upgrade`. A skill that
 is irrelevant to the current work still costs tokens forever. On 2026-11-14 these eleven were moved to

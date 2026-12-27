@@ -31,7 +31,7 @@ words, never copied as a playbook bundle. The 14/22-playbook copy, the
 | `/tdd` smallest failing test then fix | `references/team-and-testing.md` Engineering loop | covered; mandatory ABAP Unit in production is `REJECTED` |
 | Reproduce before fix; match check to change | `references/engineering-judgment.md`, `references/evidence-and-uat.md` | covered |
 | `prove-it-works`, `fix-root-causes`, `sequence-verifiable-units`, `encode-lessons-in-structure` | `evidence-and-uat.md`, `engineering-judgment.md`, `capture-lesson/SKILL.md` | covered |
-| `laziness-protocol`, `model-the-domain`, `boundary-discipline`, `minimize-reader-load` | installed `ponytail`, `domain-modeling`, `codebase-design`; `clean-core-decision-gates` | covered |
+| `laziness-protocol`, `model-the-domain`, `boundary-discipline`, `minimize-reader-load` | kit rules only: `docs/reference/abap-developer-workflow.md` Work method, `references/engineering-judgment.md` Simplicity gate, `clean-core-decision-gates`, `docs/reference/detail-levels.md` — the `ponytail`, `domain-modeling` and `codebase-design` skills left `~/.agents/skills` on 2026-12-28 | covered by kit rules; the skills were removed |
 | Go deep first, then trust-calibrated parallelism | `auto-abap-delivery` qualification + T0/T1/T2 topology | covered |
 | "Done must name the final decision owner" | `READY_FOR_UAT` final stop | covered |
 | `/poteto-mode` picking a playbook by work type | no single kit router; register rows 176–177 name extension homes instead | partial; a catalog router was `DEFERRED` (line 180) |

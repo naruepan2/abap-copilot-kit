@@ -1122,6 +1122,100 @@ else {
     }
 }
 
+Line '5f. Stated skill counts match the live loader roots'
+# Measured 2026-12-28: the ownership map and the skills reference state counts (`.agents/skills`
+# folders, lock entries, kit clone skills and agents, disable-model-invocation skills). The
+# 2026-12-28 trim took `.agents/skills` from 100 to 23 folders in one step and every stated
+# number went stale silently. Each stated count is compared with the folder or file it names; a
+# number the doc no longer prints is an ISSUE too, because silence is not agreement.
+if (-not $repoOk) {
+    Skip 'kit repository not found - cannot compare the stated skill counts'
+}
+else {
+    $skcAgentRoot = Join-Path $env:USERPROFILE '.agents\skills'
+    $skcRoots = @($skcAgentRoot, $SK)
+    $skcAgentCount = @(Get-ChildItem $skcAgentRoot -Directory -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') }).Count
+    $skcCopilotCount = @(Get-ChildItem $SK -Directory -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') }).Count
+    $skcRepoSkillCount = @(Get-ChildItem (Join-Path $REPO 'skills') -Directory -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') }).Count
+    $skcRepoAgentCount = @(Get-ChildItem (Join-Path $REPO 'agents') -File -Filter '*.agent.md' -ErrorAction SilentlyContinue).Count
+    $skcToolkitAgentCount = @(Get-ChildItem $AG -File -Filter '*.agent.md' -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -notlike '*-by-pongg.agent.md' }).Count
+    $skcLockPath = Join-Path $env:USERPROFILE '.agents\.skill-lock.json'
+    $skcLockCount = -1
+    if (Test-Path $skcLockPath) {
+        try { $skcLockCount = @(([System.IO.File]::ReadAllText($skcLockPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json).skills.PSObject.Properties).Count }
+        catch { $skcLockCount = -1 }
+    }
+    $skcDmiCount = 0
+    foreach ($skcRoot in $skcRoots) {
+        foreach ($skcDir in (Get-ChildItem $skcRoot -Directory -ErrorAction SilentlyContinue)) {
+            $skcSkillFile = Join-Path $skcDir.FullName 'SKILL.md'
+            if (-not (Test-Path $skcSkillFile)) { continue }
+            $skcSkillText = $null
+            try { $skcSkillText = [System.IO.File]::ReadAllText($skcSkillFile, [System.Text.Encoding]::UTF8) } catch { continue }
+            if ($skcSkillText -match '(?m)^disable-model-invocation:\s*true') { $skcDmiCount++ }
+        }
+    }
+    $skcMapText = $null
+    $skcRefText = $null
+    try { $skcMapText = [System.IO.File]::ReadAllText((Join-Path $REPO 'docs\reference\agent-skill-ownership-map.md'), [System.Text.Encoding]::UTF8) } catch { $skcMapText = $null }
+    try { $skcRefText = [System.IO.File]::ReadAllText((Join-Path $REPO 'docs\reference\skills.md'), [System.Text.Encoding]::UTF8) } catch { $skcRefText = $null }
+    if ($null -eq $skcMapText -or $null -eq $skcRefText) {
+        Skip 'the ownership map or the skills reference is unreadable - nothing compared'
+    }
+    else {
+        $skcChecks = @(
+            @{ D = 'map';    L = 'ownership map .agents/skills folders (header)';   R = '`\.agents/skills` holds (\d+)\s+folders'; W = $skcAgentCount },
+            @{ D = 'map';    L = 'ownership map measurement note lock entries';      R = '\((\d+) locked third-party skills\)'; W = $skcLockCount },
+            @{ D = 'map';    L = 'ownership map self-authored agents heading';       R = '## 1\. Self-authored agents \((\d+),'; W = $skcRepoAgentCount },
+            @{ D = 'map';    L = 'ownership map self-authored skills heading';       R = '## 2\. Self-authored skills \((\d+),'; W = $skcRepoSkillCount },
+            @{ D = 'map';    L = 'ownership map toolkit agents heading';             R = 'SAP AI Dev Toolkit \((\d+)'; W = $skcToolkitAgentCount },
+            @{ D = 'map';    L = 'ownership map lock entries (section 4)';           R = 'lists \*\*(\d+)\*\* entries'; W = $skcLockCount },
+            @{ D = 'map';    L = 'ownership map .agents/skills folders (section 4)'; R = '\*\*(\d+)\*\*\s+skill\s+folders'; W = $skcAgentCount },
+            @{ D = 'map';    L = 'ownership map summary lock entries';               R = '(\d+) locked entries;'; W = $skcLockCount },
+            @{ D = 'map';    L = 'ownership map summary installed folders';          R = 'locked entries;\s+(\d+) folders installed'; W = $skcAgentCount },
+            @{ D = 'map';    L = 'ownership map summary self-authored agents';       R = '\| Self-authored agents \| (\d+)'; W = $skcRepoAgentCount },
+            @{ D = 'map';    L = 'ownership map summary self-authored skills';       R = '\| Self-authored skills \| (\d+)'; W = $skcRepoSkillCount },
+            @{ D = 'map';    L = 'ownership map summary toolkit agents';             R = '\| Toolkit-installed agents \| (\d+)'; W = $skcToolkitAgentCount },
+            @{ D = 'skills'; L = 'skills reference copilot folders';                 R = '`~/\.copilot/skills` (\d+)\s+folders'; W = $skcCopilotCount },
+            @{ D = 'skills'; L = 'skills reference agents folders';                  R = '`~/\.agents/skills` (\d+)\s+folders'; W = $skcAgentCount },
+            @{ D = 'skills'; L = 'skills reference lock entries';                    R = '`~/\.agents/\.skill-lock\.json` (\d+)\s+entries'; W = $skcLockCount },
+            @{ D = 'skills'; L = 'skills reference trimmed-to folders';              R = 'trimmed to (\d+)\s+folders'; W = $skcAgentCount },
+            @{ D = 'skills'; L = 'skills reference disable-model-invocation total';  R = '(\d+) installed skills declare it'; W = $skcDmiCount }
+        )
+        $skcBad = 0
+        $skcCompared = 0
+        foreach ($skcCheck in $skcChecks) {
+            $skcText = if ($skcCheck.D -eq 'map') { $skcMapText } else { $skcRefText }
+            $skcDoc = if ($skcCheck.D -eq 'map') { 'agent-skill-ownership-map.md' } else { 'skills.md' }
+            $skcMatch = [regex]::Match($skcText, $skcCheck.R)
+            if (-not $skcMatch.Success) {
+                Write-Output ("  ISSUE   stated skill count not found in " + $skcDoc + ": " + $skcCheck.L)
+                $skcBad++
+                continue
+            }
+            $skcStated = [int]$skcMatch.Groups[1].Value
+            $skcCompared++
+            if ($skcStated -ne [int]$skcCheck.W) {
+                Write-Output ("  ISSUE   " + $skcDoc + " says " + $skcStated + " for " + $skcCheck.L + "; the live count is " + [int]$skcCheck.W)
+                $skcBad++
+            }
+        }
+        # Self-test: the reader must extract and find a wrong number, else the section is decoration.
+        $skcProbe = [regex]::Match('the doc says 5 skills', 'says (\d+)\s+skills')
+        if (-not $skcProbe.Success -or [int]$skcProbe.Groups[1].Value -eq 2) {
+            Write-Output '  ISSUE   skill-count parse self-test failed - the stated-count reader cannot be trusted'
+            Note 'ISSUE' 1
+        }
+        Write-Output ("  {0} stated skill count(s) compared with the loader roots" -f $skcCompared)
+        Ran 'skill-counts' $skcCompared
+        Note 'ISSUE' $skcBad
+    }
+}
+
 Line '6. Repo memory: does it duplicate the agent?'
 $rmN = 0; $rmMirror = 0
 if (-not $awsOk) {
