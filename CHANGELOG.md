@@ -43,6 +43,7 @@ text that has to stay identical in three places already.
 | v0.13.14 | 2026-12-25 | Pingpong-help refresh, challenged-conclusion coverage, backup snapshot, INDEX fixes | `c3fa3ba` |
 | v0.13.15 | 2026-12-28 | V10.3 merges, adaptive task summary contract, AGENTS.md connection fix | `d0515a9` |
 | v0.13.16 | 2026-12-28 | Dead-skill routing fixes, examples.md gate scan, trimmed-root docs | `6585566` |
+| v0.13.17 | 2026-12-28 | Family tables follow the installed set; verify-all 5f compares stated skill counts | `ea13617` |
 
 `verify-all.ps1` section 9f checks that every tag has a row and every row names a real tag.
 Add the new row in the same commit as the release notes, before creating the tag. Do not rewrite
