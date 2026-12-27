@@ -3,7 +3,8 @@
 
 Reads the hook payload as JSON on stdin. Denies only high-confidence violations:
 transport release/import/delete/reassign, service publish/unpublish, production
-write, and write targets outside Z*, Y*, $TMP or TEST_DEMO*.
+write, write targets outside Z*, Y*, $TMP or TEST_DEMO*, and writes to the
+delivery control-plane files that govern the executor itself.
 
 No SAP calls. No file writes. No secrets, host names or customer identifiers.
 Fail-open on an unparseable or unexpected payload: never block ordinary work
@@ -15,6 +16,15 @@ import re
 import sys
 
 ALLOWED_PREFIXES = ("Z", "Y", "$TMP", "TEST_DEMO")
+# Control-plane policy the executor must not edit: the delivery skill, the coordinator
+# agent that carries this hook, the hook shim, and this gate. Matched case-insensitively
+# after normalising backslashes; reading these files stays free.
+CONTROL_PLANE = (
+    "/.agents/skills/auto-abap-delivery/",
+    "/.copilot/agents/abap-auto-delivery-by-pongg.agent.md",
+    "/.copilot/state/write-gate-shim.ps1",
+    "/tooling/aad_write_gate.py",
+)
 FORBIDDEN_ACTIONS = {
     "release", "import", "delete", "reassign", "unlock",
     "publish", "unpublish", "publish_srvb", "unpublish_srvb",
@@ -76,6 +86,12 @@ def deny(reason):
         }
     }, ensure_ascii=False))
     return 0
+
+
+def is_control_plane(value):
+    """True when the path names delivery policy the executor may not edit."""
+    v = value.replace("\\", "/").lower()
+    return any(seg in v for seg in CONTROL_PLANE)
 
 
 def repository_leaf(value):
@@ -163,6 +179,8 @@ def main():
         for key, value in pairs(data):
             if key.lower() not in PATH_KEYS or not isinstance(value, str):
                 continue
+            if is_control_plane(value):
+                return deny("delivery gate: control-plane file is not writable by the executor: " + value)
             leaf = repository_leaf(value)
             if leaf and not leaf.startswith(ALLOWED_PREFIXES):
                 return deny("delivery gate: write target outside Z*/Y*/$TMP/TEST_DEMO*: " + value)
@@ -180,6 +198,11 @@ def selftest():
         ("deny lowercase standard-object path", {"tool": "edit", "tool_input": {"filePath": "/repo/cl_standard.clas.abap"}}, True),
         ("deny create_file outside namespace", {"tool": "create_file", "tool_input": {"path": "D:\\outside\\CL_STANDARD.clas.abap"}}, True),
         ("local markdown is not an SAP target", {"tool": "replace_string_in_file", "tool_input": {"filePath": "D:\\kit\\README.md"}}, False),
+        ("deny write to the delivery skill", {"tool": "replace_string_in_file", "tool_input": {"filePath": "C:\\Users\\x\\.agents\\skills\\auto-abap-delivery\\references\\governance.md"}}, True),
+        ("deny write to the delivery agent file", {"tool": "edit", "tool_input": {"filePath": "C:\\Users\\x\\.copilot\\agents\\abap-auto-delivery-by-pongg.agent.md"}}, True),
+        ("deny write to the hook shim", {"tool": "edit", "tool_input": {"filePath": "C:\\Users\\x\\.copilot\\state\\write-gate-shim.ps1"}}, True),
+        ("deny write to the gate itself", {"tool": "edit", "tool_input": {"filePath": "D:\\kit\\tooling\\aad_write_gate.py"}}, True),
+        ("another skill markdown stays free", {"tool": "replace_string_in_file", "tool_input": {"filePath": "D:\\kit\\skills\\capture-lesson\\SKILL.md"}}, False),
         ("deny transport release", {"tool": "saptransport", "tool_input": {"action": "release"}}, True),
         ("read of standard object stays free", {"tool": "sapread", "tool_input": {"object": "CL_STANDARD"}}, False),
         ("deny run_report", {"tool_name": "run_report", "tool_input": {"program": "ZT"}}, True),
