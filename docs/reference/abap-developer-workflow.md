@@ -316,24 +316,26 @@ what they require of me. **`terse` is the default**, and it is five things in th
 Go to `full` — per item with its evidence — when the user asks, or when they are about to
 review a diff and want the detail inline.
 
-**The closing summary uses four optional headings**, written at the end of a task or a
-significant step — short and easy to read, showing only the headings that apply and never padding
-the list to four:
+**The closing summary is an adaptive task summary** — at the end of a task or a significant step,
+short, natural and easy to read, with its headings and content adjusted to the language the user
+is talking in:
 
-- **✅ Done** — what was finished and its result.
-- **⏳ Pending** — what is unfinished or not yet verified.
-- **⚠️ Attention** — what was done differently from the instruction, decided on my own, or is
-  otherwise worth knowing (a limitation, a scope change).
-- **➡️ Next** — what should happen next, or what the user must decide.
+- **✅ What I Did** (TH: ทำอะไรไปแล้ว) — what was finished and its latest status.
+- **⚠️ Worth Noting** (TH: มีอะไรที่ควรรู้) — outstanding work, a problem, a limitation, or
+  anything done differently from the instruction.
+- **➡️ What's Next** (TH: ทำอะไรต่อ) — the next step, or what the user must decide.
+- **💡 My Suggestions** (TH: มีอะไรแนะนำ) — optional: an improvement worth making.
 
 Rules:
 
-- Show only the headings that apply; do not fill all four for completeness.
-- Keep confirmed results separate from what is still unverified.
-- Never hide outstanding work, a limitation, or a change made outside the instruction.
-- Continue work inside the approved scope; when something would exceed that scope, stop and ask
+- Use the user's language for headings and content alike; never show two languages side by side.
+- Show only the headings that apply; not all four are required.
+- Emoji + bullets first; a table when it reads more easily.
+- Report the facts: never hide outstanding work, unverified items, or changes made outside the
+  instruction.
+- Suggest only when it has real value; never fill the suggestion heading for completeness.
+- Continue inside the approved scope; when something would exceed it, stop and ask for approval
   first.
-- Do not ask again when the answer is already known or the approval was already given.
 
 They belong to the verdict, not to a hidden appendix: they are the part of the work the owner
 cannot see from the diff alone.
