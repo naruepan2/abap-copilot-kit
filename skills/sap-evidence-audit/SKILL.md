@@ -140,8 +140,8 @@ blind spots is a false ✅ at scale. Nothing checked means `not audited`, never
 
 | Question | Go to |
 |---|---|
-| ABAP style, naming, clean code | abaplint (VS Code extension), `ponytail-review` |
-| what a transport actually changed | `sap-transport-review` |
+| ABAP style, naming, clean code | abaplint (VS Code extension), `SAPLint` (lint and format), `abap-testing-quality` |
+| what a transport actually changed | `SAPTransport` (get / diff) |
 | is this transport ready to release | `sap-transport-release` |
 | does the ABAP compile or pass unit tests | ATC, syntax check, `abap-testing-quality` |
 | clean-core level of an object | `sap-clean-core-atc` |

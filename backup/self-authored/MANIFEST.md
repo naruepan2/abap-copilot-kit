@@ -1,6 +1,6 @@
 # Self-authored backup — file manifest
 
-Snapshot: **2026-11-25; refreshed 2026-12-07, again 2026-12-09 for pingpong-help, pingpong-to-spec and its single architecture-flow template; refreshed 2026-12-25 for the pingpong-help inventory update and again 2026-12-25 for the V10.2 challenged-conclusion extension (13 live files across agents and kit skills); refreshed 2026-12-27 for the V10.3 merges in the delivery skill (7 files); refreshed 2026-12-28 for the adaptive task summary contract in the developer agent (1 file, twice the same day: heading names then the adaptive task summary wording).** Source paths use `~` notation, not machine-specific absolute paths.
+Snapshot: **2026-11-25; refreshed 2026-12-07, again 2026-12-09 for pingpong-help, pingpong-to-spec and its single architecture-flow template; refreshed 2026-12-25 for the pingpong-help inventory update and again 2026-12-25 for the V10.2 challenged-conclusion extension (13 live files across agents and kit skills); refreshed 2026-12-27 for the V10.3 merges in the delivery skill (7 files); refreshed 2026-12-28 for the adaptive task summary contract in the developer agent (twice the same day: heading names, then the final wording) and the dead skill handoffs in `sap-evidence-audit`.** Source paths use `~` notation, not machine-specific absolute paths.
 Live copies are authoritative. Restore only when the live copy is gone. Never edit the snapshot to change behaviour.
 
 ## Snapshot contents
@@ -38,14 +38,14 @@ Refreshed 2026-12-25 (agents and kit skills caught up with the live files):
 
 | source (live) | snapshot | SHA-256 at snapshot |
 |---|---|---|
-| ~/.copilot/agents/abap-developer-by-pongg.agent.md | backup/self-authored/agents/abap-developer-by-pongg.agent.md | `566ffc1debf3c451a36e110f9fd43d2c180953697e01eb9d7a4f14e0d5be08f8` |
+| ~/.copilot/agents/abap-developer-by-pongg.agent.md | backup/self-authored/agents/abap-developer-by-pongg.agent.md | `362cbc729ce88b2c4187131384e8ca58280c1efa0eadc1f659aa6e2958fba8ce` |
 | ~/.copilot/agents/sap-abap-reverse-engineer-by-pongg.agent.md | backup/self-authored/agents/sap-abap-reverse-engineer-by-pongg.agent.md | `6563e08bed70c5bef6d970554df7114dc7dba91deec7755f95f3ec3e50582f78` |
 | ~/.copilot/agents/sap-se38-report-tester-by-pongg.agent.md | backup/self-authored/agents/sap-se38-report-tester-by-pongg.agent.md | `4036d5a2eb9b4b2507cb02ebdedf00ca73a0431248d5715d53fc3a532e10a2d9` |
 | ~/.copilot/agents/sap-st22-dump-analysis-by-pongg.agent.md | backup/self-authored/agents/sap-st22-dump-analysis-by-pongg.agent.md | `63df66c17b191b0858d047dd941e41d3399075cd376bfd63f4e0697824c253cf` |
 | ~/.copilot/skills/capture-lesson/SKILL.md | backup/self-authored/copilot-skills/capture-lesson/SKILL.md | `92c256d1ac066b44bbccd8f66c991066d435a02d2da2778071faa5a15ff77b9c` |
 | ~/.copilot/skills/clean-core-decision-gates/SKILL.md | backup/self-authored/copilot-skills/clean-core-decision-gates/SKILL.md | `924dba29dc680474a33571b743a6637536e08f4b02af44350316490769317701` |
 | ~/.copilot/skills/sap-data-verify/SKILL.md | backup/self-authored/copilot-skills/sap-data-verify/SKILL.md | `fbc65274421d8edc0ef87ff0f41192564d89b9dd07b1d6dad69e85fde11d6ec4` |
-| ~/.copilot/skills/sap-evidence-audit/SKILL.md | backup/self-authored/copilot-skills/sap-evidence-audit/SKILL.md | `760d7aca53e35c6ca6d61ab54660059ce53db80f888eafb0922b54c1367ef0b3` |
+| ~/.copilot/skills/sap-evidence-audit/SKILL.md | backup/self-authored/copilot-skills/sap-evidence-audit/SKILL.md | `d6ed8e83290ac61d6fdf71fa26dc2581c5e2fe2ec85d097c47308d5e94dbcc52` |
 | ~/.copilot/skills/sap-new-program/SKILL.md | backup/self-authored/copilot-skills/sap-new-program/SKILL.md | `ce1275d7e769cce9fba1285c92dfa5a27f96a21f2a059f07e51db5d398ed880a` |
 | ~/.copilot/skills/sap-new-project/SKILL.md | backup/self-authored/copilot-skills/sap-new-project/SKILL.md | `56cf0bc4b350a9245a914aaa1ba6d988f66427237a38e64291dc8651ebfb0677` |
 | ~/.copilot/skills/sap-new-record/SKILL.md | backup/self-authored/copilot-skills/sap-new-record/SKILL.md | `dc035101864ce0438c1f7dccb469fb35b1fdb588d377f0e58a9042301c8d181f` |
@@ -63,11 +63,7 @@ Refreshed 2026-12-27 (V10.3 merges in the delivery skill, `~/.agents/skills/auto
 | ~/.agents/skills/auto-abap-delivery/assets/templates/APPROVAL_PACKAGE.json | backup/self-authored/agent-skills/auto-abap-delivery/assets/templates/APPROVAL_PACKAGE.json | `06981e66d2d56f32c7b5b06d8c6ef0551fed8cbf4b4b4a54d0a431d25375532e` |
 | ~/.agents/skills/auto-abap-delivery/scripts/validate_approval.py | backup/self-authored/agent-skills/auto-abap-delivery/scripts/validate_approval.py | `ca7d8b429b593930e38fe24bc8ebb8f034cb38ec3fef863df3dd94907ac2b44e` |
 
-Refreshed 2026-12-28 (adaptive task summary contract in the developer agent):
-
-| source (live) | snapshot | SHA-256 at snapshot |
-|---|---|---|
-| ~/.copilot/agents/abap-developer-by-pongg.agent.md | backup/self-authored/agents/abap-developer-by-pongg.agent.md | `362cbc729ce88b2c4187131384e8ca58280c1efa0eadc1f659aa6e2958fba8ce` |
+Refreshed 2026-12-28: the hashes of `abap-developer-by-pongg.agent.md` and `sap-evidence-audit/SKILL.md` above were updated in place.
 
 These are full SHA-256 digests of the live files at snapshot time; compare both files with the
 command in Integrity before a restore. The clone copies differ only by line-ending normalisation
